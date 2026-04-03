@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>MP-20251142695</name>
+    <queueMembers>
+        <users>
+            <user>sena.lee@wppmedia.com</user>
+        </users>
+    </queueMembers>
+</Queue>

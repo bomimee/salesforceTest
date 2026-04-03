@@ -1,0 +1,302 @@
+<!--
+  @description       : 
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 11-10-2023
+  @last modified by  : GeonSang.Park@sobetec.com
+-->
+<aura:component
+    implements="force:appHostable,flexipage:availableForAllPageTypes,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickActionWithoutHeader"
+    access="global" controller="CampaignDetailController">
+    <aura:attribute name="url" type="String" default="" />
+    <aura:attribute name="isNext" type="Boolean" default="false" />
+    <aura:attribute name="isTbodyOpen" type="Boolean" default="false" />
+    <aura:attribute name="isOpenPopUp" type="Boolean" default="false" />
+    <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]"/>
+    <aura:attribute name="mediaPlanListForOrder" type="List" default="[]" />
+    <aura:attribute name="mediaPlanListForOrderModal" type="List" default="[]" />
+    <aura:attribute name="newMediaPlanListForOrderModal" type="MediaPlan__c[]" default="[]"/>
+    <aura:attribute name="campaignId" type="String" default="" />
+
+    <aura:attribute name="buyerId" type="String" default="" />
+    <aura:attribute name="buyerName" type="String" default="" />
+    <aura:attribute name="selectedBuyer" type="sObject" default="{}" />
+    <aura:attribute name="excelRowData" type="Object" default="{}" />
+    <aura:attribute name="excelRowHeader" type="List" default="[]" />
+    <aura:attribute name="selectedBuyers" type="List" default="[]" />
+    <aura:attribute name="taxBillingType" type="String" default="Consignment" />
+    <aura:attribute name="comments" type="String" default="" />
+    <aura:attribute name="mediaType" type="String" default="TV" />
+    <aura:attribute name="bookingYear" type="String" default="" />
+    <aura:attribute name="bookingMonth" type="String" default="" />
+    <aura:attribute name="billingYear" type="String" default="" />
+    <aura:attribute name="billingMonth" type="String" default="" />
+    <aura:attribute name="yearList" type="List" default="[]" />
+    <aura:attribute name="monthList" type="List" default="[]" />    
+    <aura:attribute name="seaConMediaPlanObj" type="MediaPlan__c" default="{'sobjectType': 'MediaPlan__c'}" />
+
+    <!-- ExcelFile Upload -->
+    <ltng:require scripts="{!$Resource.sheetmin}" />
+    <aura:attribute name="content" type="List" default="[]" />
+    <aura:attribute name="btnClick" type="String" default="" />
+    <aura:attribute name="buttonDisabled" type="Boolean" default="false" />
+    <aura:attribute name="cancelButtonDisabled" type="Boolean" default="false" />
+    <aura:attribute name="checkCostClass" type="String" default="" />
+    <aura:attribute name="checkCost2Class" type="String" default="" />
+    <aura:attribute name="totalMediaCommissions" type="Integer" default="" />
+    <aura:attribute name="file" type="Object" />
+    <aura:attribute name="file2" type="Object" />
+    <aura:attribute name="required" type="Boolean" description="Shows if input is mandatory" default="false" />
+    <aura:attribute name="disabled" type="Boolean" description="Displays input disabled" default="false" />
+    <aura:attribute name="firstFileName" type="String" default="" required="false" />
+    <aura:attribute name="secondFileName" type="String" default="" required="false" />
+    <aura:attribute name="accept" type="String" default=".xls, .xlsx" />
+    <aura:attribute name="class" type="String" description="Additional styles" required="false" />
+    <aura:attribute name="stretchedDropzone" type="Boolean" description="Makes dropzone stretchable" default="false" />
+    <aura:attribute name="isLoading" type="Boolean" default="false" access="private" />
+    <aura:attribute name="fileSizeThreshold" type="Integer" description="Max file size in bytes, default 10mb" default="10000000" required="false" />
+    <aura:attribute name="messageFileSizeExceeded" type="String" default="File size exceeded" required="false" />
+    <aura:attribute name="messageNoFileSpecified" type="String" default="No file specified" required="false" />
+    <aura:attribute name="message" type="String" />
+
+    <aura:attribute name="allVendorList" type="Vendor__c[]" default="[]"/>
+
+    <!-- Event -->
+    <aura:registerEvent name="onImport" type="c:ExcelImportEvent" />
+
+    <!-- header Radio Box -->
+    <aura:attribute name="options" type="List" default="[{'label':'TV', 'value':'TV'}, {'label':'Radio','value':'Radio'}]" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <lightning:overlayLibrary aura:id="overlayLib" />
+
+    <aura:html tag="style">
+        .modal__container:has(.plan-for-order1){
+        width:200% !important;
+        max-width:none !important;
+        }
+        .cJntModalCmp .modal .modal__closeBtn{
+        display:none !important;
+        }        
+    </aura:html>
+
+    <c:JntModalCmp isOpen="{! v.isOpenPopUp}" title="Order Request" size="large">
+        <aura:if isTrue="{! v.isOpenPopUp}">
+            <aura:set attribute="body">
+                <aura:if isTrue="{! v.isNext == false}">
+                    <div><p style="font-weight: bold; color: red; font-size: large;">Please check the Billing Year &amp; Month </p></div>
+                    <aura:iteration var="orderMediaPlan" items="{!v.mediaPlanListForOrder}" indexVar="mediaPlanIdx">
+                        <div class="plan-for-order1">
+                            <div style="float: right;">
+                                <lightning:button name="cancelBtn" label="Remove File"
+                                    onclick="{! c.handleRemoveFile}" />
+                            </div>
+                            <!-- </div> -->
+                            <div style="display: flow-root;margin-top: 10px;margin-bottom: 10px">
+                                <div style="float: left;">
+                                    <p style="font-weight: bold;">소재별 거래명세표</p>
+                                    <lightning:input class="test" aura:id="excelBtn" type="file" accept="{!v.accept}"
+                                        multiple="false" onchange="{!c.onTableImport}" />
+                                    <p>{!v.firstFileName}</p>
+                                </div>
+                                <!-- <div style="float: right;">
+                                    <p style="font-weight: bold;">광고주별 인정신탁 수수료</p>
+                                    <lightning:input class="test" aura:id="excelBtn2" type="file" accept="{!v.accept}"
+                                        multiple="false" onchange="{!c.onTableSecondImport}" />
+                                    <p>{!v.secondFileName}</p>
+                                </div> -->
+                            </div>
+                            <!-- Media Plan Info -->
+                            <div class="mediaplan-info">
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Plan Name</label>
+                                    <p>{! orderMediaPlan.Name}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Plan Start Date</label>
+                                    <p>{! orderMediaPlan.StartDate__c}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Plan End Date</label>
+                                    <p>{! orderMediaPlan.EndDate__c}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Plan Gross Cost</label>
+                                    <ui:outputCurrency value="{! orderMediaPlan.GrossCost__c}" />
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Plan Media Commission</label>
+                                    <ui:outputCurrency value="{! orderMediaPlan.MediaCommission__c}" />
+                                </div>
+                                <div class="display-grid info-content2">
+                                    <label style="font-weight:bold;">Plan Tax Type</label>
+                                    <lightning:select aura:id="PlanTaxType" name="{!mediaPlanIdx}" variant="label-hidden" value="{!v.taxBillingType}"
+                                        onchange="{!c.onPlanTaxTypeChange}" class="label-hidden">
+                                        <option value="Consignment">Consignment</option>
+                                        <option value="Bilateral">Bilateral</option>
+                                    </lightning:select>
+                                </div>
+                            </div>
+                        </div>
+                    </aura:iteration>
+
+                    <aura:iteration items="{!v.mediaPlanListForOrderModal}" var="orderMediaPlanModal">
+                        <div class="display-grid">
+
+                            <div class="table-wrap" style="overflow-x: auto;">
+                                <table
+                                    class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped slds-table_col-bordered" >
+                                    <thead id="theadscroll">
+                                        <tr class="slds-text-title_caps" style="text-align-last: center;">
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Booking Year"
+                                                    style="text-transform:none;">
+                                                    Booking Year
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Booking Month"
+                                                    style="text-transform:none;">
+                                                    Booking Month
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Billing Year"
+                                                    style="text-transform:none;">
+                                                    Billing Year
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Billing Month"
+                                                    style="text-transform:none;">
+                                                    Billing Month
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Actual Cost" style="text-transform:none;">
+                                                    Actual Cost
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Media Commission"
+                                                    style="text-transform:none;">
+                                                    Media Commission
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Media" style="text-transform:none;">
+                                                    Media
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Vendor" style="text-transform:none;">
+                                                    Vendor
+                                                </div>
+                                            </th>
+                                            <th rowspan="1" scope="col">
+                                                <div class="slds-truncate" title="Description" style="text-transform:none;">
+                                                    Media Plan Remark
+                                                </div>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <!-- tbody -->
+                                    <tbody style="text-align-last: center;">
+                                        <aura:if isTrue="{!v.isTbodyOpen}">
+                                            <aura:iteration items="{!v.content}" var="row" indexVar="index" >
+                                                <tr>
+                                                    <td>
+                                                        <ui:outputDate value="{!v.bookingYear}" />
+                                                    </td>
+                                                    <td>
+                                                        <ui:outputDate value="{!v.bookingMonth}" />
+                                                    </td>
+                                                    <td>
+                                                        <lightning:select aura:id="billingYear" name="{!'index'+index}" variant="label-hidden" value="{!v.billingYear}">
+                                                            <aura:iteration var="year" items="{! v.yearList }">
+                                                                <option value="{! year}" >{! year }</option>
+                                                            </aura:iteration>
+                                                        </lightning:select>
+                                                    </td>
+                                                    <td>
+                                                        <lightning:select aura:id="billingMonth" name="{!'index'+index}" variant="label-hidden" value="{!v.billingMonth}">
+                                                            <aura:iteration var="month" items="{! v.monthList }">
+                                                                <option value="{! month}">{! month }</option>
+                                                            </aura:iteration>
+                                                        </lightning:select>
+                                                    </td>
+                                                    <td>
+                                                        <ui:outputCurrency value="{!row.billingCost}"  />
+                                                    </td>
+                                                    <td>
+                                                        <lightning:input type="number" name="{!'index'+index}" aura:id="inputMc" formatter="currency" value="{!row.mediaCommission}" onblur="{!c.handleChangeCommission}" />
+                                                    </td>
+                                                    <td>
+                                                        <c:Lookup objectType="Media__c"
+                                                            selectedRecordId="{!orderMediaPlanModal.Media__c}"
+                                                            selectedRecordTitle="{!orderMediaPlanModal.Media__r.Name}"
+                                                            selectedRecord="{!orderMediaPlanModal.Media__r}"
+                                                            readOnly="false" showFiveRecent="true" widthPX="100%"
+                                                            objectIconPath="custom:custom15">
+                                                        </c:Lookup>
+                                                        <!-- {!row.media} -->
+                                                    </td>
+                                                    <td>
+                                                        <!-- selectedRecord="{! orderMediaPlanModal.MediaVendorMapping__r}" -->
+                                                        <c:Lookup objectType="Vendor__c"
+                                                            selectedRecordId="{! row.vendorId}"
+                                                            selectedRecordTitle="{! row.vendorName}"
+                                                            readOnly="false" showFiveRecent="true" widthPX="100%"
+                                                            objectIconPath="custom:custom15" lookupConditionField="Media__c"
+                                                            lookupConditionVal="{! orderMediaPlan.Media__c}">
+                                                            <!--  lookupConditionField="Media__c"
+                                                        lookupConditionVal="{! orderMediaPlan.Media__c}" -->
+                                                        </c:Lookup>
+                                                    </td>
+                                                    <td><lightning:input type="text" aura:id="description" /></td>
+                                                </tr>
+                                            </aura:iteration>
+                                        </aura:if>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <aura:if isTrue="{!v.isTbodyOpen}">
+                                <div style="display: flex;
+                                justify-content: end;
+                                margin-right: 1rem;
+                                font-size: 20px;">
+                                    <label style="font-weight: bold;">Sum of Actual Cost : </label>&nbsp;
+                                    <ui:outputCurrency aura:id="checkCost"  class="{!v.checkCostClass}"
+                                        value="{! orderMediaPlanModal.totalCost}" />
+                                </div>
+                                <div style="display: flex;
+                                justify-content: end;
+                                margin-right: 1rem;
+                                font-size: 20px;">
+                                    <label style="font-weight: bold;">Sum of Media Commission : </label>&nbsp;
+                                    <ui:outputCurrency  aura:id="checkCost2" class="{!v.checkCost2Class}"
+                                        value="{! v.totalMediaCommissions}" />
+                                </div>
+                                <div style="display: flex;
+                                justify-content: end;
+                                margin-right: 1rem;
+                                font-size: 20px;
+                                color: red;">
+                                    <label style="font-weight: bold;">{! v.message}</label>
+                                </div>
+                            </aura:if>
+                        </div>
+                    </aura:iteration>
+                </aura:if>
+            </aura:set>
+        </aura:if>
+        <!-- footer -->
+        <aura:set attribute="footer">
+            <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.modalClose }" disabled="{! v.cancelButtonDisabled}" />
+            <lightning:button class="modal__button_create" label="Create" onclick="{! c.onClickCreate }" disabled="{! v.buttonDisabled}" />            
+        </aura:set>        
+    </c:JntModalCmp>
+    
+<lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide"/>
+</aura:component>

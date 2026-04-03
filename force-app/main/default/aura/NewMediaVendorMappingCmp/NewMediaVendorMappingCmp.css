@@ -1,0 +1,66 @@
+.THIS .slds-modal__container {
+  width: 37vw;
+  max-width: none;
+  min-width: 1024px;
+}
+.THIS .wrapper.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  column-gap: 2.5rem;
+  row-gap: 0.25rem;
+}
+.THIS .wrapper.grid>div {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.THIS .wrapper.grid>div>span {
+  width: 13rem;
+  font-weight: 600;
+}
+.THIS .media-code .slds-col>span {
+  width: 13rem;
+  font-weight: 600;
+}
+.THIS .wrapper.grid>div .cLookup {
+  width: 100%;
+}
+.THIS .wrapper.grid>div lightning-input {
+  width: 100%;
+}
+.THIS .wrapper.grid>div lightning-textarea{
+  width: 100%;
+}
+.THIS .wrapper.grid>div .slds-form-element {
+  width: 100%;
+}
+.THIS .wrapper.grid .slds-col>div {
+  width: 100%;
+}
+.THIS .wrapper.grid .required-dot {
+  color: red;
+}
+
+/* Media Code */
+.THIS .media-code {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.THIS .media-code .slds-col:first-child {
+  display: flex;
+  gap: 1rem;
+}
+.THIS .media-code .slds-col:last-child {
+  display: flex;
+  justify-content: flex-end;
+}
+/* 라벨 삭제 */
+.THIS .slds-form-element__label{ 
+  display: none;
+}
+.THIS .media-code lightning-grouped-combobox .slds-form-element__label{
+  display: none !important;
+}

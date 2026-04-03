@@ -1,0 +1,87 @@
+<template>
+  <div class="container" >
+    <lightning-spinner lwc:if={showSpinner} alternative-text="Loading" size="medium"></lightning-spinner>
+    <header class="header">
+      <div class="logo">
+        <!-- logo 값에 따라 이미지 스위치 -->
+        <!-- <template if:true={isGroupM}> -->
+        <img class="img" src={groupmLogo} alt="GROUPM" />
+        <!-- </template> -->
+        <!-- <template if:true={isEssence}>
+          <img class="img" src={essenceLogo} alt="ESSENCEMEDIACOM" />
+        </template>
+        <template if:true={isMindshare}>
+          <img class="img" src={mindshareLogo} alt="MINDSHARE" />
+        </template>
+        <template if:true={isWavemaker}>
+          <img class="img" src={wavemakerLogo} alt="WAVEMAKER" />
+        </template>
+        <template if:true={isLatelier}>
+          <img class="img" src={latelierLogo} alt="LATELIER" />
+        </template>
+        <template if:false={hasLogo}>
+          <img class="img" src={groupmLogo} alt="GROUPM" />
+        </template> -->
+      </div>
+    </header>
+
+    <!-- hasResponse = false 일 때 -->
+    <template lwc:if={hasResponse}>
+      <main>
+        <div class="contents">
+
+            <div class={viewWrapClass}>
+                <div class="contents center">
+                  <h1 class="alreadyKo">Request for Approval of Order Request Cancel</h1>
+                </div>
+                <!-- 완료 메시지 -->
+                <template lwc:if={isUpdateRecord}>
+                    <div class="thanks">Thank you !</div>
+                </template>
+                <template lwc:else>
+                  <!-- 버튼 영역 -->
+                  <div class="buttonWrap">
+                      <button id="btnSaveId"
+                              class="btnPrimary"
+                              onclick={handleApprove}
+                              >
+                          Approve
+                      </button>
+                      <button id="btnRejectId"
+                              class="btnGhostDanger"
+                              onclick={handleReject}
+                              >
+                          Reject
+                      </button>
+                  </div>
+
+                  <!-- 사유 입력 -->
+                  <textarea id="reasonTxtArea"
+                          class="reason"
+                          placeholder="사유를 입력해주세요."
+                          value={comment}
+                          oninput={handleInput}></textarea>
+                </template>
+                
+
+                
+            </div>
+          
+          
+          <!-- <template if:true={progressingImpossible}>
+            <h1 class="retryTitle">Please try after 30 seconds.</h1>
+          </template> -->
+        </div>
+      </main>
+    </template>
+    <!-- 처리완료된 건일때 -->
+    <template lwc:else>
+      <main>
+        <div class="contents center">
+          <h1 class="alreadyKo">이미 처리된 결재 내역입니다.</h1>
+          <h1 class="alreadyEn">The response has already been completed.</h1>
+        </div>
+      </main>
+    </template>
+  </div>
+</template>

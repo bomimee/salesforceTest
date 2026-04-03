@@ -1,0 +1,186 @@
+.THIS .black{
+    background-color: #F56170;
+  }
+  
+  /* Modal */
+  .THIS .modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9001;
+    background-color: rgba(0, 0, 0, 0.4);
+    /* background-color: rgba(254, 3, 3, 0.4); */
+  }
+  
+  /* Container */
+  .THIS .modal__container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    /* overflow-y: hidden; */
+    /* height: 100%; */
+    /* padding: 3rem 0; */
+    height: fit-content;
+
+    width: 50%;
+    max-width: 40rem;
+    min-width: 20rem;
+    transition: 0.1s;
+  }
+  .THIS .modal__container:has(.plan-for-order) {
+    width: 70vw;
+    max-width: none;
+  }
+  .THIS .modal__container:has(.plan-for-order1) {
+    width: 100%;
+    max-width: none;
+  }
+
+  .THIS .slds-modal__container{
+    padding: 0 !important;
+  }
+  
+  /* Header */
+  .THIS .modal__header {
+    position: relative;
+    padding: 1rem;
+    background-color: #fff;
+    border-top-right-radius: 0.25rem;
+    border-top-left-radius: 0.25rem;
+    border-bottom-color: rgb(229, 229, 229);
+    border-bottom-width: 2px;
+    border-bottom-style: solid;
+  }
+  .THIS .modal__header h1 {
+    /* font-family: 'Poppins'; */
+    font-weight: 500;
+    text-align: center;
+    color: #0A2756;
+    font-size: 1.25rem;
+  }
+  
+  /* Close Button */
+  .THIS .modal .modal__closeBtn {
+    position: absolute;
+    top: -28px;
+    right: 0;
+  }
+  .THIS .modal__closeBtn:hover {
+    cursor: pointer;
+  }
+  
+  /* Content */
+  .THIS .modal__content {
+    position: relative;
+    padding-bottom: 2.5rem;
+    height: auto; /* 임의 높이값 */
+    min-height: 6rem;
+    background-color: #fff;
+    border-bottom-right-radius: 0.25rem;
+    border-bottom-left-radius: 0.25rem;
+  }
+  
+  /* Footer */
+  .THIS .modal__footer {
+    /* position: absolute; */
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    height: 4rem;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(215, 218, 224, 0.9);
+    width: initial;
+    padding: 1rem;
+    z-index: 4;
+    
+  }
+  .THIS .modal__footer .modal-footer-left {
+    position: absolute;
+    left: 1rem;
+  }
+  .THIS .modal__footer .modal-footer-right {
+    position: absolute;
+    right: 1rem;
+  }
+  
+  .THIS .modal__footer button{
+    padding: 8px 16px;
+    line-height: normal;
+    /* font-family: 'Poppins', sans-serif; */
+    transition: 0.15s;
+  }
+  .THIS .modal__footer button:hover{
+    filter: brightness(0.9);
+  }
+  
+  /* Footer Button Variants */
+  .THIS .modal__footer .modal__button_create {
+    background-color: #0080FF;
+    border-color: #0080FF;
+    color: #fff;
+  }
+  
+  .THIS .modal__footer .modal__button_cancel {
+    background-color: #fff;
+    border-color: #D7DAE0;
+    color: #9CA5B4;
+  }
+  
+  .THIS .modal__footer .modal__button_delete {
+    background-color: #F56170;
+    border-color: #F56170;
+    color: #fff;
+  }
+  
+  .THIS .modal__footer .modal__button_new {
+    background-color: #0080FF;
+    border-color: #0080FF;
+    color: #fff;
+  }
+  
+  .THIS .modal__footer .modal__button_refresh {
+    background-color: #fff;
+    border-color: #D7DAE0;
+    color: #0080FF;
+    
+  }
+  
+  .THIS .modal__footer .modal__button_neutral {
+    background-color: #fff;
+    border-color: #D7DAE0;
+    color: #9CA5B4;
+    
+  }
+
+  /* c:billingCancelBtn Cancel Reason Modal BG */
+
+.THIS .cancelModal{
+  display: none;
+}
+
+.THIS .cancelModal.on{
+  display: block;
+
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  /* background: rgba(0, 0, 0, 0.25); */
+  background: rgba(255, 0, 0, 0.59);
+
+  z-index: 5;
+}
+
+.THIS .body-no-scroll{
+  overflow: hidden;
+}

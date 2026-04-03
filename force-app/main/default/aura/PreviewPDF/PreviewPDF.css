@@ -1,0 +1,25 @@
+.THIS .off{
+    display : none;
+}
+
+.THIS.off{
+    display : none;
+}
+.THIS .spinner-holder {
+    height : 100%;
+}
+.THIS.pdf-spinner{
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    display:block;
+}
+.THIS .spinner-select{
+    height: 500px;
+    top: 50%;
+    margin-top: -250px;
+}
+.THIS.edge-pdf iframe{
+    vertical-align:unset!important;
+}

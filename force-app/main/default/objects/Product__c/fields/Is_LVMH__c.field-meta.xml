@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_LVMH__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>LVMH의 경우 Product에 따라 법인명 / Address 다르게 PDF에 표현되어야 한다.</description>
+    <label>Is LVMH</label>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

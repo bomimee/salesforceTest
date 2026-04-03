@@ -1,0 +1,585 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 01-22-2026
+  @last modified by  : JangJunHee
+-->
+<apex:page standardController="Billing__c" Extensions="FeeBillingPDFController" showHeader="false" standardStylesheets="false"
+  sidebar="false" renderAs="pdf" applyHtmlTag="false" contentType="text/html;charset=UTF-8">
+
+  <!-- Static Resource -->
+  <apex:stylesheet value="{!URLFOR($Resource.PDFimage, 'PDFimage.zip')}" />
+
+  <head>
+    <meta charset="UTF-8" />
+    <link href="https://fonts.googleapis.com/css?family=Nanum+Gothic" rel="stylesheet" />
+
+    <style type="text / css">
+      /* STYLE SETTING STARTS */
+      @page { padding: 0; margin: 16px 24px; margin-bottom: 60px; size:A4; {!IF(pagelayout,'size: A4 landscape; padding: 0; ','size: A4 portrait; padding: 0; ')}
+
+        /* @bottom-left{ content: "Prepared by {!IF(PDFLogo ==null,'GroupM',PDFLogo)} Seoul"; font-family: Arial Unicode MS, Helvetica, sans-serif; font-size: 12px; margin-left: 8px;} */
+      @bottom-center{ content: counter(page); font-family: Arial Unicode MS, Helvetica, sans-serif; font-size: 10px; }
+      }
+      .pagebreak{page-break-inside:avoid;}
+      body {
+        font-family: Arial Unicode MS, Helvetica, sans-serif;
+        font-weight: 600;
+        font-size: 12px;
+        line-height: normal;
+        font-weight: 400; }
+      p, span, div, ul, li, tr, td, th, b, strong{ margin: 4px; padding: 0; }
+      /* STYLE SETTING ENDS */
+      /* Logo */
+      .logo{font-size: 10px; }
+      .logo .sub-text span b{
+        color: red;
+        font-weight: bold;
+      }
+      .logo .sub-text p{ width:210px; }
+
+      /* Title */
+      h1{
+        position: absolute;
+        left: 30%;
+        top: 48px;
+        font-weight: bold;
+        /* color: red;  */
+        text-align: center;
+        width: 320px;
+        /* border: 1px solid blue; */
+      }
+
+      /* Grid System Setting */
+      .col-left{float: left;}
+      .col-right{float: right;}
+      .size-1-of-2 {width: 48%;}
+
+      /* Row - Left */
+      .row{ overflow:hidden; margin-top: 16px; }
+      .row .col-left strong{font-weight: bold;}
+      .row .col-left p{} .row .col-left .address{ width:210px;}
+      /* Left Box */
+      .leftBox{ /* flex: 1; */ float: left }
+      .leftBox h3{ margin-bottom: 8px; font-weight: 500; margin-top: 0; }
+      .leftBox p{ margin: 4px; font-size: 10px; text-indent: 16px; }
+      /* Right Box */
+      .rightBox{ /* flex: 1; */ float: right; width: 48%; }
+      .rightBox div{border-top: 1px solid #000; }
+      .rightBox div p{ display: inline-block; font-weight: 1500; width: 40%; margin: 4px; }
+      .rightBox div span{ display: inline-block; }
+      .rightBox table tr th {width: 30%;}
+      /* Row - Right */
+      .row .col-right table{border-top: 0.5px solid #000; border-collapse: collapse; }
+      .row .col-right table th, .row .col-right table td{border-bottom: 0.1px
+      solid #000; border-top: 0.1px solid #000; padding: 4px; }
+      .row .col-right table th:first-child, .row .col-right table td:first-child { border-left: none; }
+      .row .col-right table th{ font-weight: bold; }
+      .row .col-right table td{ padding-left: 16px; }
+      .row .col-right table .mail{ color: #0563C1;text-decoration: underline; }
+      .currency{ text-align: right; margin-top: 24px; font-size: 11px; margin-bottom: 0; }
+
+      /* Table Body */
+      .table-body{ margin-top: 16px; width: 100%; }
+      .table-body table{ width: 100%; border-collapse: collapse;text-align: center; border: 1px solid #000; }
+      .table-body table th, .table-body table td{ padding: 5px; border: 0.1px solid #000; }
+      .table-body table .table-title{ font-weight: bold; }
+      .table-body table .tr-2 td{ background-color: #ddd;font-weight: bold; }
+      .table-body table .tr-3 td{ padding: 12px 5px; }
+      .table-body table .tr-4 th, .table-body table .tr-4 td{ background-color: #666; color: #fff; }
+      .table-body table .tr-5 th, .table-body table .tr-5 td{ background-color: #000; color: #fff; }
+      .note{ font-size: 11px; margin-top: 16px; }
+
+      /* Signature */
+      .sign{ width: 100%; margin-top: 24px;}
+      .sign .col-left{ width: 30%; border: 0.1px solid #000; }
+      .sign .col-left table{ border-collapse: collapse; height:100%; width: 100%; }
+      .sign .col-left table th, .sign .col-left table td{ border: 0.1px solid #000; text-align: center;padding: 4px; }
+      .sign .col-left table td{ height: 80px; }
+      .sign .col-right{ width: 50%; }
+
+      /* Info */
+      .info{ margin-top:16px; border: 1px solid #444444; padding: 8px; font-size: 11px; }
+      .info h3{ font-weight: bold; padding: 0; margin-bottom:4px; }
+      .info ul{ list-style: none; padding: 0; margin: 0; }
+      .info ul li{ padding: 2px 0; margin: 0; }
+      /* footer */
+      .footer{ position: fixed; left: 16px; bottom: 0; }
+      .footer span{ display: inline-block; width: 180px; height: 0.1px;background-color: #000; margin-bottom: 0; padding-bottom: 0; }
+      .footer p{ margin: 0; padding: 0; }
+      .table-body .table_title { width: 100%; height: 40px; text-align: center; padding: 10px 0 0 0; }
+
+    </style>
+  </head>
+
+  <body>
+    <div class="logo">
+      <div style="width: 40%;">
+        <apex:outputPanel rendered="{!PDFLogo == null}">
+          <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'GROUPM.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'GroupM'}">
+          <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'GROUPM.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'ESSENCEMEDIACOM'}">
+          <img style="width: 50%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'ESSENCEMEDIA.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'MINDSHARE'}">
+          <img style="width: 45%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'MINDSHARE.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'WAVEMAKER'}">
+          <img style="width: 45%;  object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'WAVEMAKER.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'LATELIER'}">
+          <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'LATERLIER.png')}" alt="Image" />
+        </apex:outputPanel>
+      </div>
+      <p style="color:#538CD5;">WPP Media Korea Inc</p>
+      <div>12F, KDB Life Tower</div>
+      <div>372 Hangang-daero, Yongsan-gu</div>
+      <div>Seoul, Korea</div>
+      <div>{!agencyInfoText}</div>
+    </div>
+    
+    <h1>Fee {!Title}</h1>
+    <!-- - developing... -->
+
+    <div class="row">
+      <div class="size-1-of-2 leftBox" style="font-size: 15px;">
+        <apex:outputPanel rendered="{!!isLanguage}">
+          <h3>To. {!clientName}</h3>
+          <p style="width:300px; text-indent: -5px;font-size: 12px; margin:0; padding:0;">{!clientAddress}</p>
+          <apex:outputPanel rendered="{!debTypeText != ''}">
+            <h6 style="margin:0; padding:0;">{!debTypeText}</h6>
+          </apex:outputPanel>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!isLanguage}">
+          <h3>To. {!engClientName}</h3>
+          <p style="width:300px; text-indent: -5px;font-size: 12px; margin:0; padding:0;">{!engClientAddress}</p>
+          <apex:outputPanel rendered="{!debTypeText != ''}">
+            <h6 style="margin:0; padding:0;">{!debTypeText}</h6>
+          </apex:outputPanel>
+        </apex:outputPanel>       
+      </div>
+
+      <div class="col-right size-1-of-2 rightBox">
+        <apex:outputPanel rendered="{!!isCustomField}">
+        <table style="font-size: 10px;">
+          <tr class="tr">
+            <th>Billing No.</th>
+            <td> {!invoiceName} </td>
+          </tr>
+          <tr style="display:{!IF(displayInvoiceNo, 'flex', 'none')}">
+                <th>Invoice No.</th>
+                <td> {!invoiceNo} </td>
+              </tr>
+          <tr>
+          <th>PO Number</th>
+          <td>
+            <apex:outputText value="{!poNumber}" escape="false" /> </td>
+          </tr>
+          <tr class="tr">
+            <th>Date</th>
+            <td> {!feeInvoiceDate} </td>
+          </tr>
+          <tr class="tr">
+            <th>Payment Due Date</th>
+            <td> {!paymentDueDate} </td>
+          </tr>
+          <tr class="tr">
+            <th>Account Contact</th>
+            <td>{!accountContact}</td>
+          </tr>
+          <tr class="tr" style="border: 1px solid #000;">
+            <th>Client Finance Contact</th>
+            <td>{!clientFinanceContact}</td>
+          </tr>
+        </table>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!isCustomField}">
+        <table style="font-size: 10px;">
+          <tr style="display: {!IF(fieldName1 != null, '','none')}">
+            <th style="width:40%;">{!fieldName1}</th>  
+            <td>{!fieldValue1}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName2 != null, '','none')}">
+            <th>{!fieldName2}</th>  
+            <td>{!fieldValue2}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName3 != null, '','none')}">
+            <th>{!fieldName3}</th>  
+            <td>{!fieldValue3}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName4 != null, '','none')}">
+            <th>{!fieldName4}</th>  
+            <td>{!fieldValue4}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName5 != null, '','none')}">
+            <th>{!fieldName5}</th>  
+            <td>{!fieldValue5}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName6 != null, '','none')}">
+            <th>{!fieldName6}</th>  
+            <td>{!fieldValue6}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName7 != null, '','none')}">
+            <th>{!fieldName7}</th>  
+            <td>{!fieldValue7}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName8 != null, '','none')}">
+            <th>{!fieldName8}</th>  
+            <td>{!fieldValue8}</td>
+          </tr>
+        </table>
+      </apex:outputPanel>
+      </div>
+    </div>
+
+
+    <div class="table-body">
+      <div class="table_title">
+        <apex:outputText value="{!invoiceTitle}" style="font-size: 20px; font-weight: 700; padding: 10px 0;" />
+      </div>
+      <div class="unit" style="width: 100%; text-align: end; font-size: 12px; margin-left: -1px;">
+        <apex:outputPanel rendered="{!forCurrency}">
+        <!--<apex:outputText value="(Unit:KRW)" /> &nbsp; -->
+          <apex:outputText value="({!ForeignCurrency} - Exchange Rate:{!ForeignCurrencyRate}) " />
+        </apex:outputPanel>
+      </div>
+      <div class="unit" style="width:100%; text-align:end;">
+        <apex:outputText rendered="{!!forCurrency}" value="(Unit:KRW)" />      
+      </div>
+      <apex:repeat value="{!itwWrapperList}" var="dataWrapper">
+        <apex:outputPanel rendered="{!PDFType == 'AC_O_M'}">
+          <table style="font-size: 10px;">
+            <thead>
+              <tr style="background: #d9d9d9; font-weight:bold; font-family: sans-serif;">
+                <apex:repeat value="{!selectedFieldLabels}" var="f">
+                  <th style="width:10%; padding: 5px 0;">{!f}</th>
+                </apex:repeat>
+              </tr>
+            </thead>
+            <tbody>
+              <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+                <apex:repeat value="{!data.bdListByType}" var="record">
+                  <tr>
+                    <apex:repeat value="{!selectedFields}" var="f">                    
+                      <td class="here" style="padding:1px;">
+                        <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'Amount'), CONTAINS(f,'Foreign_Currency'), CONTAINS(f, 'Description')),true,false)}" value="{!record[f]}" escape="false" />
+                        <!-- Amount Start -->
+                        <apex:outputText rendered="{!IF(CONTAINS(f,'FM_Amount'),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                          <apex:param value="{!record[f]}"/>
+                        </apex:outputText>
+                        
+                        <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Foreign_Currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                        <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left;"/>
+                        <!-- Amount End -->
+                      </td>
+                    </apex:repeat>
+                  </tr>
+                </apex:repeat>
+              </apex:repeat>
+            </tbody>
+            <tfoot>
+              <tr style="background-color:#D9D9D9; font-weight:bold;">
+                <td colspan="{!colspanNumber}">Total Amount</td>
+                <td align="right"> {!dataWrapper.totalMediaCost} </td>
+
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+                <td></td>
+              </tr>
+              <tr style="background-color:#d9d9d9; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber}">VAT</td>
+                <td align="right"> {!dataWrapper.VATCost}</td>
+
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+                <td></td>
+              </tr>
+              <tr style="background-color:#595959;  color:#fff; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber}">Grand Total</td>
+                <td align="right"> {!dataWrapper.GrandTotal} </td>
+
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFType == 'G_AC_O_M'}">
+          <table style="font-size: 10px; ">
+            <thead>
+              <tr style="background: #d9d9d9; font-weight: bold; font-family: sans-serif;">
+                <apex:repeat value="{!selectedFieldLabels}" var="f">
+                  <th style="width:10%; padding: 5px 0;">{!f}</th>
+                </apex:repeat>
+              </tr>
+            </thead>
+            <tbody>
+              <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+                <apex:repeat value="{!data.bdListByType}" var="record">
+                  <tr>
+                    <apex:repeat value="{!selectedFields}" var="f">                    
+                      <td class="here" style="padding:1px;">
+                        <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'Amount'), CONTAINS(f,'Foreign_Currency'), CONTAINS(f, 'Description')),true,false)}" value="{!record[f]}" escape="false" />
+                        <!-- Amount Start -->
+                        <apex:outputText rendered="{!IF(CONTAINS(f,'FM_Amount'),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                          <apex:param value="{!record[f]}"/>
+                        </apex:outputText>
+                        <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Foreign_Currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                        <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left;"/>
+                        <!-- Amount End -->
+                      </td>
+                    </apex:repeat>
+                  </tr>
+                </apex:repeat>
+                <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                  <td colspan="{!colspanNumber}">{!data.mediaType}</td>
+                  
+                  <td align="right"> {!data.agencyComm} </td>
+                  
+                  <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.agencyComm_Foreign}</td>                
+                  <td></td>
+                </tr>
+              </apex:repeat>
+            </tbody>
+            <tfoot>
+              <tr style="background-color:#D9D9D9; font-weight:bold;">
+                <td colspan="{!colspanNumber}">Total Amount</td>
+                <td align="right"> {!dataWrapper.totalMediaCost} </td>
+
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+                <td></td>
+              </tr>
+              <tr style="background-color:#d9d9d9; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber}">VAT</td>
+                <td align="right"> {!dataWrapper.VATCost}</td>
+
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+                <td></td>
+              </tr>
+              <tr style="background-color:#595959;  color:#fff; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber}">Grand Total</td>
+                <td align="right"> {!dataWrapper.GrandTotal} </td>
+
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFType == 'AC_O_T'}">
+        <table style="font-size: 10px;">
+          <thead>
+            <tr style="background-color: #d9d9d9; font-weight: bold; font-family: sans-serif;">
+              <th style="padding: 5px 0;">Category</th>
+              <th style="padding: 5px 0;">Remarks</th>
+              <th style="padding: 5px 0;">Amount</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{!ACCategory}</td>
+              <td style="text-align: left">{!ACRemarks}</td>
+              <td align="right">{!dataWrapper.totalMediaCost}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+            </tr>
+          </tbody>
+
+          <tfoot>
+              <tr style="background-color:#D9D9D9; font-weight:bold;">
+                <td colspan="{!colspanNumber + 1}">Total Amount</td>
+                <td align="right"> {!dataWrapper.totalMediaCost} </td>
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+              </tr>
+              <tr style="background-color:#d9d9d9; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber + 1}">VAT</td>
+                <td align="right"> {!dataWrapper.VATCost}</td>
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+              </tr>
+              <tr style="background-color:#595959;  color:#fff; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber + 1}">Grand Total</td>
+                <td align="right"> {!dataWrapper.GrandTotal} </td>
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+              </tr>
+            </tfoot>
+        </table>
+        
+      </apex:outputPanel>  
+        
+        <apex:outputPanel rendered="{!PDFType == 'G_AC_O_T'}">
+        <table style="font-size: 10px;">
+          <thead>
+            <tr style="background-color: #d9d9d9; font-weight: bold; font-family: sans-serif;">
+              <th style="padding: 5px 0;">Category</th>
+              <th style="padding: 5px 0;">Remarks</th>
+              <th style="padding: 5px 0;">Amount</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.nbdwList}" var="item">
+            <tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left">{!item.Remarks}</td>
+              <td align="right">{!item.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!item.TotalAgencyComm_Foreign}</td>
+            </tr>
+          </apex:repeat>
+          </tbody>
+
+          <tfoot>
+              <tr style="background-color:#D9D9D9; font-weight:bold;">
+                <td colspan="{!colspanNumber + 1}">Total Amount</td>
+                <td align="right"> {!dataWrapper.totalMediaCost} </td>
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+              </tr>
+              <tr style="background-color:#d9d9d9; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber + 1}">VAT</td>
+                <td align="right"> {!dataWrapper.VATCost}</td>
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+              </tr>
+              <tr style="background-color:#595959;  color:#fff; font-weight:bold; font-family: sans-serif;">
+                <td colspan="{!colspanNumber + 1}">Grand Total</td>                
+                <td align="right"> {!dataWrapper.GrandTotal} </td>
+                <td style="text-align:right; display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+              </tr>
+            </tfoot>
+        </table>
+        
+      </apex:outputPanel>  
+        <br/>
+      </apex:repeat>
+      <div class="table__footer pagebreak">
+        <div class="pagebreak">
+          <apex:outputPanel rendered="{!isGoogleFooter == ''}">
+            {!defaultFooter}
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!isGoogleFooter != '' }" >
+            <apex:outputText value="{!isGoogleFooter}" escape="false"/>
+          </apex:outputPanel>
+        </div>
+
+        <div class="table__footer pagebreak" style="display:{!IF(AND(optInClient, isNexusMedia), 'block', 'none')}; ">
+          <div class="pagebreak" style="margin-top: 7px;">
+            <span style="font-size: 12px;">{!optInSubject}</span> {!optInFooter}
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- <span class="note">Please note that taxed are not included</span> -->
+
+    <div class="pagebreak">
+      <!-- Info -->
+
+      <!-- 2025.07.07 bankInfo 수정 후 -->
+        <div style="display:{!IF(BankInfo == '', 'none', '')};width:50%; border:1px solid #444444" class="pagebreak">
+          <apex:outputText value="{!bankInfoHTML}" escape="false"/>
+        </div>
+
+      <!-- 2025.07.07 bankInfo 수정 전 
+        <div style="display:{!IF(BankInfo == 'HSBC', '', 'none')}; width:50%; margin-top:10px; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> HSBC SEOUL
+          <br/> HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> GROUPM KOREA INC.
+          <br/> Bank Account : 002-777613-221 (KRW account)
+          <br/> Swift Code : HSBCKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'Shinhan', '', 'none')}; width:50%; margin-top:10px; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> Shinhan Bank
+          <br/> DTSI INC.
+          <br/> Bank Account : 140-007-674719 (KRW account)
+          <br/> Swift Code : SHBKKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'HSBC USD', '', 'none')}; width:50%; margin-top:10px; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> HSBC SEOUL
+          <br/> HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> GROUPM KOREA INC.
+          <br/> Bank Account : 002-777613-298 (USD account)
+          <br/> Swift Code : HSBCKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'SHB', '', 'none')}; width:50%; margin-top:10px; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> SHB
+          <br/> 124, Sejong-daero, JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> KOBACO
+          <br/> Account No : 180-002-389493 (KRW)
+          <br/> Swift Code : KKRSEE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'KEB HANA BANK', '', 'none')}; width:50%; margin-top:10px; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> KEB HANA BANK
+          <br/> SBS BR, SBS Broadcasting Center Mok 1(il)-dong Yangcheon-gu Seoul, South Korea
+          <br/> SBS M&amp;C
+          <br/> Account No : 650-008906-465(KRW)
+          <br/> Swift Code : KOEXKRSE
+          <br/>
+        </div>
+      -->
+
+      <!-- Signature -->
+      <!-- margin-top:{!IF(NameplateStamp != '', '100px','0')} -->
+      <div class="sign" style="display:{!IF(NameplateStamp == '', 'none','')};">
+
+        <div class="col-left size-1-of-2'">
+          <table style="font-size: 10px;">
+            <tr>
+              <th style="font-family: Arial Unicode MS, sans-serif;">서 명</th>
+            </tr>
+            <tr>
+              <td>
+                <div style=" text-align: center;">
+                  <apex:outputPanel rendered="{!empSignature != null}">
+                    <apex:image width="200px" height="50px" url="{!empSignature}" />
+                  </apex:outputPanel>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="col-right size-1-of-2'">
+          <table style="font-size: 10px;">
+            <tr>
+              <td></td>
+              <td style="width:250px; border-color: #fff;"></td>
+              <td style="border-color: #fff;">
+                <apex:outputPanel rendered="{!NameplateStamp == 'DTSI Eng'}">
+                  <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'DTSI_Eng.png')}" alt="Image" />
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!NameplateStamp == 'DTSI Kor'}">
+                  <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'DTSI_Kor.png')}" alt="Image" />
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!NameplateStamp == 'GroupM Eng'}">
+                  <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'GroupM_Eng.png')}" alt="Image" />
+                </apex:outputPanel>
+                <apex:outputPanel rendered="{!NameplateStamp == 'GroupM Kor'}">
+                  <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'GroupM_Kor.png')}" alt="Image" />
+                </apex:outputPanel>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </body>
+
+
+</apex:page>

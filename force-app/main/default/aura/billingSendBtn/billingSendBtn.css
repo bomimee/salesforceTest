@@ -1,0 +1,312 @@
+.THIS .slds-docked-form-footer {
+    width: 100%;
+    /* margin-bottom: 155px; */
+}
+
+.THIS .hideCls {
+    display: none !important;
+}
+
+.THIS .ShowCls {
+    display: block;
+}
+
+.THIS .slds-docked-form-footer {
+    position: static;
+}
+
+/* Billing Check */
+
+.THIS .table-wrap {
+    border: 1px solid #e66464;
+    /* max-width: 60rem; */
+    min-width: 72rem;
+}
+
+.THIS .table-wrap table,
+.THIS .table-wrap tr,
+.THIS .table-wrap td,
+.THIS .table-wrap th {
+    border: 1px solid #e66464;
+    border-collapse: collapse;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.THIS .table-wrap th,
+.THIS .table-wrap td {
+    padding: 0.25rem;
+}
+
+.THIS .table-wrap th {
+    color: #e66464;
+}
+
+.THIS .table-wrap table {
+    width: 100%;
+    height: 100%;
+    /* background-color: red; */
+}
+
+.THIS .table-wrap table td {
+    padding: 0.75px;
+    text-align: start;
+}
+
+.THIS .table-wrap table .title {
+    font-size: 18px;
+    width: 50.6%;
+    color: #e66464;
+    font-weight: bold;
+}
+
+.THIS .table-wrap table .title span {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.THIS .table-wrap .last-cell {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.THIS .table-wrap .last-cell p {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.THIS .table-wrap .last-cell p span.checked {
+    font-weight: bold;
+}
+
+.THIS .table-wrap .last-cell p span.checked:before {
+    content: '[';
+    margin-right: 4px;
+}
+
+.THIS .table-wrap .last-cell p span.checked:after {
+    content: ']';
+    margin-left: 4px;
+}
+
+/* Table 5 */
+.THIS .table-wrap .table5 th {
+    width: 10%;
+}
+
+/* Table 6 */
+.THIS .table-wrap .table6 th {
+    width: 14%;
+}
+
+
+.THIS .modal__container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: max-content;
+    max-width: 80rem !important;
+    min-width: 68rem;
+    transition: 0.1s;
+}
+
+.THIS .modal__container:has(.container-fluid lightning-radio-group) {
+    min-width: 34rem;
+}
+
+.THIS .modal__container:has(.width-con) {
+    min-width: 68rem !important;
+}
+
+.THIS .slds-card__body {
+    margin-bottom: 0;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 0;
+    text-align: start;
+}
+
+/* Table Password */
+
+.THIS .table-password {
+    width: 30%;
+    margin-top: 1.5rem;
+}
+
+.THIS .table-password .slds-form-element__label {
+    display: block;
+    text-align: start;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+
+/* Footer Buttons */
+
+.THIS .modal__footer {
+    flex-direction: row-reverse;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+}
+
+.THIS .slds-button_destructive {
+    /* Prev Button */
+    background-color: #fff;
+    color: #485E85;
+    border-color: #B0B7C2;
+
+    height: 2.25rem;
+}
+
+.THIS .slds-button_neutral {
+    /* Cancel Button */
+    background-color: #fff;
+    border-color: #B0B7C2;
+}
+
+
+.THIS .breakLine {
+    width: 25%;
+    height: 0.25rem;
+    background-color: #eee;
+    margin: 2rem auto;
+}
+
+
+
+/* Cancel Reason Modal */
+
+/* c:billingCancelBtn Cancel Reason Modal BG */
+
+.THIS .cancelModal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.25);
+
+    z-index: 5;
+}
+
+.THIS .cancelReason {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 20rem;
+
+    background-color: #fff;
+    border-radius: 0.25rem;
+    padding: 1rem;
+    box-shadow: 0px 30px 40px -20px rgba(0, 0, 0, 0.30);
+
+    z-index: 6;
+}
+
+.THIS .cancelReason .footer {
+    flex-direction: row-reverse;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+
+    font-size: 13px;
+
+    /* background-color: rgba(215, 218, 224, 0.9); */
+}
+
+.THIS .cancelReason .modal__closeBtn {
+    top: -24px;
+    right: -12px;
+}
+
+.THIS .table-wrap .slds-form-element__label {
+    display: none !important;
+}
+
+/* 공급받는자 담당자 2023-10-11 */
+.THIS .manager-wrap {
+    /* margin-top: 2rem; */
+    display: flex;
+    align-items: center;
+    border: 1px solid #CADBF0;
+    height: 11rem;
+    margin-bottom: 2rem;
+}
+
+.THIS .manager-wrap .title {
+    background-color: #F2F6FA;
+    padding: 0 2rem;
+    text-align: center;
+    height: 100%;
+    line-height: 11rem;
+}
+
+.THIS .manager-wrap .manager-input {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: 2rem;
+}
+
+.THIS .manager-wrap .manager-input .input-wrap {
+    display: flex;
+    gap: 1rem;
+}
+
+.THIS .manager-wrap .manager-input .slds-input {
+    border-radius: 0 !important;
+    border: 1px solid #839DBA;
+    min-height: 1.75rem !important;
+    line-height: 1.75rem !important;
+    width: 13rem !important;
+}
+
+.THIS .manager-wrap .manager-input .input-wrap-email .slds-input {
+    width: 15rem !important;
+}
+
+.THIS .textAlignEnd {
+    padding-right: 1rem !important;
+    text-align: right !important;
+}
+
+.THIS .textAlignEnd .slds-input {
+    text-align: end;
+    padding-right: 0 !important;
+}
+
+.THIS .align-end {
+    text-align: end !important;
+    padding: 0 0.75rem !important;
+}
+
+.THIS .container-fluid fieldset .slds-radio {
+    margin-bottom: 0.25rem;
+}
+
+.THIS .cancel-next {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* 📛 테스트 중입니다. */
+.THIS textarea {
+    overflow: hidden; 
+    resize: none; 
+    width: 100%;
+    /* border: none; */
+    padding: 4px;
+  }

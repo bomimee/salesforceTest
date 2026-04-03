@@ -1,0 +1,172 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 05-21-2024
+  @last modified by  : geonsang.park@sobetec.com 
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   05-21-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global"
+  controller="BillingController">
+  <aura:attribute name="isShow" type="Boolean" default="false" />
+  <aura:attribute name="billingObj" type="Billing__c" default="{sobjectType:'Billing__c'}" />
+  <aura:attribute name="attachmentListForBilling" type="Attachment[]" default="[]" />
+  <aura:attribute name="attachementListClientConfirmBilling" type="Attachment[]" default="[]" />
+  <aura:attribute name="clientConfirmedCocument" type="ContentDocumentLink[]" default="[]" />
+  <aura:attribute name="isEditUnable" type="Boolean" default="false" />
+  <aura:handler name="init" value="{! this }" action="{!c.init}" />
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:registerEvent name="compEvent" type="c.BillingEvent"/>
+  <aura:method name="deleteAction" action="{!c.handleAttachDelete}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+  <aura:method name="actionRefresh" action="{!c.doRefresh}" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+
+  <aura:html tag="style">
+    .slds-modal__container:has(.cBillingClientConfirmed) {
+    width: 45rem;
+    min-width:none;
+    max-width:none;
+    }
+
+    .slds-modal__container:has(.cBillingClientConfirmed .modal-contents.approved) {
+      width: fit-content;
+      }
+
+    .slds-modal__content:has(.cBillingClientConfirmed) {
+    height: fit-content !important;
+    max-height:none !important;
+    padding: 0;
+    overflow: auto;
+    overflow-y: clip;
+    }
+  </aura:html>
+  <!-- <div class="wrapper"> -->
+  <!-- <div class="header">
+            <h1>Billing Client Confirmed</h1>
+        </div> -->
+
+  <!-- <div class="body">
+      <div class="icon-div"> -->
+  <!-- <lightning:icon iconName='utility:warning' alternativeText='warning' size='large' title='warning'></lightning:icon> -->
+  <!-- <lightning:icon iconName='action:check' alternativeText='check' size='medium' title='check'></lightning:icon>
+      </div>
+      <div class="text-div">
+        <h1>Billing Client Confirmed</h1>
+        <aura:if isTrue="{!v.isShow == true}"> -->
+  <!-- Email Sent true -->
+  <!-- <div>Would you like to process this billing as Client Confirmed?</div> -->
+
+  <!-- EmailSenct false -->
+  <!-- <aura:set attribute="else"> -->
+  <!-- <div class="warning">The billing has not yet been emailed to the client.</div>
+            <div class="warning">그래도 Confirmed 처리하시겠습니까?</div> -->
+  <!-- <div>Would you like to process this billing as Client Confirmed?</div>
+          </aura:set>
+        </aura:if>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.close}" />
+      <lightning:button aura:Id="confirmedBtn" variant="brand" label="Confirmed" onclick="{!c.confirmed}" />
+    </div>
+  </div> -->
+
+  <div class="text-div">
+      <div class="modal-header">
+        <h1>Billing Client Confirmed</h1>
+      </div>
+      <div class="modal-contents">
+        <div class="file-table">
+          <lightning:fileUpload label="" multiple="true" recordId="{!v.billingObj.Id}"
+            onuploadfinished="{!c.handleUploadFinished}" disabled="{!v.isEditUnable}" />
+          <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped">
+            <thead>
+              <tr class="slds-text-title_caps">
+                <th scope="col">
+                  <div class="slds-truncate" title="File Name" style="text-transform:none;">
+                    File Name
+                  </div>
+                </th>
+                <th scope="col">
+                  <div class="slds-truncate" title="Created Date" style="text-transform:none;">
+                    Created Date
+                  </div>
+                </th>
+                <th scope="col">
+                  <div class="slds-truncate" title="Created Date" style="text-transform:none;">
+                    Action
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <aura:iteration var="attachmentObj" items="{!v.attachementListClientConfirmBilling}">
+                <tr>
+                  <td data-label="File Name">
+                    <ui:outputURL value="{!'/servlet/servlet.FileDownload?file=' + attachmentObj.Id}"
+                      label="{!attachmentObj.Name}" target="_blank" />
+                  </td>
+                  <td data-label="Created Date">
+                    <ui:outputDateTime value="{!attachmentObj.CreatedDate}" format="yyyy-MM-dd H:mm" />
+                  </td>
+                  <td data-label="Delete Action">
+                    <lightning:buttonIcon iconName="utility:delete" variant="bare" value="{!attachmentObj.Id}"
+                      onclick="{!c.handleDeleteFile}" />
+                  </td>
+                </tr>
+              </aura:iteration>
+              <aura:iteration var="contentDocumentLinkObj" items="{!v.clientConfirmedCocument}">
+                <tr>
+                  <td data-label="File Name">
+                    <ui:outputURL
+                      value="{!'/sfc/servlet.shepherd/version/download/' + contentDocumentLinkObj.ContentDocument.LatestPublishedVersionId}"
+                      label="{!contentDocumentLinkObj.ContentDocument.LatestPublishedVersion.PathOnClient}"
+                      target="_blank" />
+                  </td>
+                  <td data-label="Created Date">
+                    <ui:outputDateTime
+                      value="{!contentDocumentLinkObj.ContentDocument.LatestPublishedVersion.ContentModifiedDate}"
+                      format="yyyy-MM-dd H:mm" />
+                  </td>
+                  <td data-label="Delete Action">
+                    <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                      value="{!contentDocumentLinkObj.ContentDocumentId}" onclick="{! c.handleDeleteFile }" />
+                  </td>
+                </tr>
+              </aura:iteration>
+            </tbody>
+          </table>
+        </div>
+        <div class="commentDiv">
+          <lightning:textarea class="popUpComments" value="{!v.billingObj.ApprovedComment__c}" label="Comments" required="true"
+            maxlength="255" />
+        </div>
+      </div>
+
+      <!-- <aura:set attribute="else">
+
+        <div class="modal-contents approved">
+          <lightning:icon iconName='action:check' alternativeText='check' size='medium' title='check'></lightning:icon>
+          <div class="approved-text">
+            <h2>Billing Client Confirmed</h2>
+            <div class="warning">The billing has not yet been emailed to the client.</div>
+            <div class="warning">그래도 Confirmed 처리하시겠습니까?</div>
+            <div>Would you like to process this billing as Client Confirmed?</div>
+          </div>
+
+        </div>
+      </aura:set> -->
+
+    <div class="modal-footer">
+      <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.close}" />
+      <lightning:button label="Send" variant="brand" onclick="{!c.confirmed}" />
+    </div>
+  </div>
+</aura:component>

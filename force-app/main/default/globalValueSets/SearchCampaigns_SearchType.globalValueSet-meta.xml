@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>My Campaign</fullName>
+        <default>true</default>
+        <label>My Campaign</label>
+    </customValue>
+    <customValue>
+        <fullName>All</fullName>
+        <default>false</default>
+        <label>All</label>
+    </customValue>
+    <description>Search Type for Search Campaigns from Campaign</description>
+    <masterLabel>SearchCampaigns_SearchType</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

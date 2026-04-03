@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>HSBC</label>
+    <protected>false</protected>
+    <values>
+        <field>Info_HTML__c</field>
+        <value xsi:type="xsd:string">* Bank Information
+&lt;br/&gt; HSBC SEOUL
+&lt;br/&gt; HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+&lt;br/&gt; WPP MEDIA KOREA INC.
+&lt;br/&gt; Bank Account : 002-777613-221 (KRW account)
+&lt;br/&gt; Swift Code : HSBCKRSE
+&lt;br/&gt;</value>
+    </values>
+</CustomMetadata>

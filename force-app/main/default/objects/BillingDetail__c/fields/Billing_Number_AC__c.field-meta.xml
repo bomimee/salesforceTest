@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Billing_Number_AC__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(ISBLANK(ACBillingNumberFinal__c), IF(ISBLANK(ACBillingNumber__c), &apos;&apos;, ACBillingNumber__c), ACBillingNumberFinal__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Billing Number (AC)</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

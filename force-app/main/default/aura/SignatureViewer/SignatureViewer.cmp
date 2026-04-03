@@ -1,0 +1,28 @@
+<aura:component controller="SignatureContainerController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global">
+    
+    <aura:attribute name="recordId" type="String" default=""/>
+    <aura:attribute name="signatureData" type="string" default=""/>
+    <aura:attribute name="isLoaded" type="Boolean" default="false"/>
+    <aura:attribute name="hasSign" type="Boolean" default="false"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+     <aura:handler event="force:refreshView" action="{!c.doInit}" />
+    <aura:if isTrue="{!v.hasSign}">
+        <div class="mb-signature-container slds-box">
+            <div class="mb-signature-pad-readonly">
+                <aura:if isTrue="{!v.isLoaded}">
+                    
+                    <img alt="Signature - None" src="{!v.signatureData}"/>
+                    
+                    <aura:set attribute="else">
+                        <lightning:spinner />
+                    </aura:set>
+                </aura:if>
+            </div>
+        </div>
+        <div class="slds-col" style ="display:flex;justify-content:center; margin-top: 10px;">
+            <div>
+                <button style="min-width:102px;" class="slds-button slds-button_destructive"   onclick="{!c.deleteSign}">Delete Signature</button>
+            </div>
+        </div >
+    </aura:if>
+</aura:component>

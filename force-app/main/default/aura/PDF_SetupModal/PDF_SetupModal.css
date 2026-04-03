@@ -1,0 +1,15 @@
+.THIS {
+}
+.THIS .off {
+    display:none;
+}
+
+.THIS #modal-content-id-1{
+    min-height: 17rem;
+}
+
+.THIS #modal-content-id-1 .slds-dropdown-trigger_click.slds-is-open .slds-dropdown{
+    width: 608px;
+    height: 11rem;
+    overflow-y: scroll;
+}

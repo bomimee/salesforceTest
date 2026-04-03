@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ApprovalStatus__c</fullName>
+    <label>Approval Status</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Approval application</fullName>
+                <default>true</default>
+                <label>Approval application</label>
+            </value>
+            <value>
+                <fullName>Approved by Mgr</fullName>
+                <default>false</default>
+                <label>Approved by Mgr</label>
+            </value>
+            <value>
+                <fullName>Rejectioned by Mgr</fullName>
+                <default>false</default>
+                <label>Rejectioned by Mgr</label>
+            </value>
+            <value>
+                <fullName>Approved by Finance</fullName>
+                <default>false</default>
+                <label>Approved by Finance</label>
+            </value>
+            <value>
+                <fullName>Rejectioned by Finance</fullName>
+                <default>false</default>
+                <label>Rejectioned by Finance</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

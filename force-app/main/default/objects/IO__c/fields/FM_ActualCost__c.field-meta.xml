@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FM_ActualCost__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(
+MediaPlanDetail__r.ActualCost__c &gt;= 1000000000,
+TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c / 1000000000)) &amp; &quot;,&quot;,
+&quot;&quot;) &amp;
+IF(
+MediaPlanDetail__r.ActualCost__c &gt;= 1000000,
+TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c / 1000000)) &amp; &quot;,&quot;,
+&quot;&quot;) &amp;
+IF(
+MediaPlanDetail__r.ActualCost__c &gt;= 1000,
+RIGHT(TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c / 1000)), 3) &amp; &quot;,&quot;,
+&quot;&quot;) &amp;
+IF(
+MediaPlanDetail__r.ActualCost__c &lt;= -1000000000,
+TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c / 1000000000)) &amp; &quot;,&quot;,
+&quot;&quot;) &amp;
+
+IF(
+MediaPlanDetail__r.ActualCost__c &lt;= -1000000,
+TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c / 1000000)) &amp; &quot;,&quot;,
+&quot;&quot;) &amp;
+IF(
+MediaPlanDetail__r.ActualCost__c &lt;= -1000,
+RIGHT(TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c / 1000)), 3) &amp; &quot;,&quot;,
+&quot;&quot;) &amp;
+IF(
+AND(MediaPlanDetail__r.ActualCost__c &gt; -1000, MediaPlanDetail__r.ActualCost__c &lt; 0),
+&quot;-&quot;,
+&quot;&quot;) &amp;
+RIGHT(TEXT(FLOOR(MediaPlanDetail__r.ActualCost__c )), 3)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Actual Cost</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,174 @@
+<aura:component controller="CustomLookupController"
+                access="global">
+
+    <aura:registerEvent name="sendValue" type="c:ChildToParentEvent"/>
+
+    <!-- 외부에서 읽을 선택된 User Id / Name -->
+    <aura:attribute name="selectedUserId"   type="Id"/>
+    <aura:attribute name="selectedUserName" type="String"/>
+
+    <!-- 내부 사용 속성 -->
+    <aura:attribute name="searchKey"        type="String"/>
+    <aura:attribute name="results"          type="User[]"/>
+    <aura:attribute name="isDropdownOpen"   type="Boolean" default="false"/>
+    <aura:attribute name="isLoading"        type="Boolean" default="false"/>
+
+    <div class="slds-form-element custom-user-lookup">
+        <div class="lookup-wrapper">
+            <label class="slds-form-element__label">
+                담당자 (User)
+            </label>
+
+            <div class="slds-form-element__control">
+                <div class="slds-combobox_container">
+
+                    <!-- 🔹 slds-is-open 동적 클래스: Expression 안에서만 문자열 + 처리 -->
+                    <div class="{!'slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click' +
+                                (v.isDropdownOpen ? ' slds-is-open' : '')}"
+                        aria-expanded="{!v.isDropdownOpen}"
+                        role="combobox">
+
+                        <!-- ✅ 선택된 값이 있을 때: Pill 형태 -->
+                        <aura:if isTrue="{!not(empty(v.selectedUserId))}">
+                            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_left-right"
+                                role="none">
+
+                                <!-- 왼쪽 User 아이콘 -->
+                                <span class="slds-icon_container slds-combobox__input-entity-icon" title="User">
+                                    <lightning:icon iconName="standard:user"
+                                                    size="small"
+                                                    alternativeText="User"/>
+                                </span>
+
+                                <!-- 선택 Pill -->
+                                <div class="slds-pill_container">
+                                    <span class="slds-pill" role="option" tabindex="0">
+                                        <span class="slds-pill__label">{!v.selectedUserName}</span>
+
+                                        <button class="slds-button slds-button_icon slds-pill__remove"
+                                                title="삭제"
+                                                onclick="{!c.clearSelection}">
+                                            <lightning:icon iconName="utility:close"
+                                                            size="x-small"
+                                                            alternativeText="Remove"/>
+                                            <span class="slds-assistive-text">Remove</span>
+                                        </button>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- 🔻 선택된 값이 없을 때: 검색 Input -->
+                            <aura:set attribute="else">
+                                <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_left-right"
+                                    role="none">
+
+                                    <!-- 왼쪽 User 아이콘 -->
+                                    <span class="slds-icon_container slds-combobox__input-entity-icon" title="User">
+                                        <lightning:icon iconName="standard:user"
+                                                        size="small"
+                                                        alternativeText="User"/>
+                                    </span>
+
+                                    <!-- 검색 입력 -->
+                                    <lightning:input aura:id="lookupInput"
+                                                    name="lookupInput"
+                                                    class="slds-input slds-combobox__input"                                                    
+                                                    placeholder="사용자 검색"
+                                                    value="{!v.searchKey}"
+                                                    onfocus="{!c.onFocus}"
+                                                    onkeyup="{!c.onKeyUp}"
+                                                    autocomplete="off"/>
+
+                                    <!-- 오른쪽 Search 아이콘 -->
+                                    <!-- <span class="slds-icon_container slds-input__icon slds-input__icon_right"
+                                        title="Search"
+                                        onclick="{!v.onClick}"
+                                        >
+                                        <lightning:icon iconName="utility:search"
+                                                        size="x-small"
+                                                        alternativeText="Search"/>
+                                    </span> -->
+                                </div>
+                            </aura:set>
+                        </aura:if>
+
+                        <!-- 🔽 Dropdown (검색 결과 리스트) -->
+                        <div class="slds-dropdown slds-dropdown_length-with-icon-7 slds-dropdown_fluid">
+                            <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+
+                                <!-- 로딩 중 -->
+                                <aura:if isTrue="{!v.isLoading}">
+                                    <li class="slds-listbox__item">
+                                        <div class="slds-media slds-listbox__option slds-listbox__option_plain">
+                                            <div class="slds-media__body">
+                                                <span class="slds-listbox__option-text">
+                                                    검색 중...
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </li>
+
+                                    <!-- 로딩 아님 -->
+                                    <aura:set attribute="else">
+
+                                        <!-- 결과 있음 -->
+                                        <aura:if isTrue="{!not(empty(v.results))}">
+                                            <aura:iteration items="{!v.results}" var="u">
+                                                <li class="slds-listbox__item" role="presentation" key="{!u.Id}">
+                                                    <div class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_has-meta"
+                                                        role="option"
+                                                        onclick="{!c.selectRecord}">
+
+                                                        <!-- 왼쪽 User 아이콘 -->
+                                                        <span class="slds-media__figure">
+                                                            <span class="slds-icon_container">
+                                                                <lightning:icon iconName="standard:user"
+                                                                                size="small"
+                                                                                alternativeText="User"/>
+                                                            </span>
+                                                        </span>
+
+                                                        <div class="slds-media__body">
+                                                            <span class="slds-listbox__option-text slds-listbox__option-text_entity">
+                                                                {!u.Name}
+                                                            </span>
+                                                            <span class="slds-listbox__option-meta slds-listbox__option-meta_entity">
+                                                                {!u.Email}
+                                                            </span>
+                                                        </div>
+
+                                                        <!-- 선택 시 Id를 읽기 위한 hidden span -->
+                                                        <span class="hidden-user-id" style="display:none;">
+                                                            {!u.Id}
+                                                        </span>
+                                                    </div>
+                                                </li>
+                                            </aura:iteration>
+
+                                            <!-- 결과 없음 -->
+                                            <aura:set attribute="else">
+                                                <li class="slds-listbox__item">
+                                                    <div class="slds-media slds-listbox__option slds-listbox__option_plain">
+                                                        <div class="slds-media__body">
+                                                            <span class="slds-listbox__option-text"
+                                                            onclick="{!c.selectRecord}">
+                                                                검색 결과가 없습니다.
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </aura:set>
+                                        </aura:if>
+
+                                    </aura:set>
+                                </aura:if>
+
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</aura:component>

@@ -1,0 +1,103 @@
+<!--
+  @description       : 
+  @author            : deokjun.kim@sobetec.com
+  @group             : 
+  @last modified on  : 06-24-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<aura:component
+  implements="force:appHostable,flexipage:availableForRecordHome,flexipage:availableForAllPageTypes,force:hasSObjectName,lightning:isUrlAddressable,force:lightningQuickActionWithoutHeader"
+  access="global" controller="BillingPublishController">
+
+  <aura:attribute name="billingDetailIDS" type="List" default="[]" />
+  <aura:attribute name="samartBillingNumber" type="String" default="" />
+  <aura:attribute name="isHidden" type="Boolean" default="True" />
+
+  <aura:attribute name="costOPS" type="List" default="[]" />
+  <aura:attribute name="costType" type="String" default="" />
+
+  <aura:attribute name="isLoading" type="boolean" default="false" />
+  <aura:handler name="change" value="{!v.isHidden}" action="{!c.isHiddenChange}" />
+
+  <aura:attribute name="currPageNum" type="Integer" default="1" />
+  <aura:attribute name="isActive" type="String" default="" />
+
+  <aura:attribute name="columns" type="List" />
+  <aura:attribute name="previewData" type="Object" />
+
+  <aura:attribute name="cancelReason" type="String" />
+
+  <aura:attribute name="styleClass" type="String" default="cancelModal"/>
+
+  <aura:handler name="init" action="{!c.doInit}" value="{!this}" />
+
+  <aura:handler name="passVariablesEvent" event="c.PassVariablesEvent" action="{! c.handlePassVariablesEvent}" />
+  <aura:registerEvent name="compEvent" type="c.BillingEvent"/>
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <c:JntModalCmp isOpen="{!NOT(v.isHidden)}" title="Cancel" size="medium" styleClass="{!v.styleClass}">    
+
+    <aura:set attribute="body">
+        <aura:if isTrue="{!v.isLoading}">
+            <lightning:spinner alternativeText="Loading" size="medium" />
+        </aura:if>
+      <lightning:card>
+        <div class="container-fluid">
+
+          <div aura:id="CostOP" style="text-align: center;">
+            <lightning:radioGroup name="radioGroup1" label="" options="{!v.costOPS}" value="{!v.costType}"
+              variant="label-hidden" type="radio" />
+          </div>
+
+          <div aura:id="Preview" class="hideCls" style="height: 300px">
+            <h4 style="color:red">※해당 세금계산서 내에 기재된 하기 목록들이 일괄 취소됩니다.</h4>
+            <lightning:datatable keyField="id" data="{! v.previewData }" columns="{! v.columns }"
+              hideCheckboxColumn="true" />
+          </div>          
+
+
+        </div>
+      </lightning:card>
+
+      <!-- <div class="cancelModal"></div> -->
+
+      <div aura:id="CancelReason" class="cancelReason hideCls">
+        <lightning:icon class="slds-button_icon slds-modal__close modal__closeBtn" iconName='utility:close'
+              alternativeText='Close' variant='inverse' onclick="{!c.onClickPrev}" size='x-small'></lightning:icon>
+        <div class="body">
+          <lightning:textarea name="input1" label="Cancel Reason" required="true" value="{!v.cancelReason}" />
+        </div>
+        <div class="footer">
+          <div class="cancel-next">
+            <lightning:button aura:Id="submitBtn" variant="brand" label="Submit" onclick="{!c.cancelBill}" />
+          </div>
+
+          <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.onClickPrev}" />
+        </div>
+      </div>
+    </aura:set>
+
+    <aura:set attribute="footer">
+
+      <!-- <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.onClickClose}" />
+
+      <lightning:button variant="destructive" label="Prev" class="hideCls" aura:id="PrevBtn"
+        onclick="{!c.onClickPrev}" />
+      <lightning:button aura:Id="nextBtn" variant="brand" label="Next" onclick="{!c.onClickNext}" />
+      <lightning:button aura:Id="submitBtn" variant="brand" label="Submit" class="hideCls" /> -->
+
+
+      <!-- Start -->
+
+      <div class="cancel-next">
+        <lightning:button variant="destructive" label="Prev" class="hideCls" aura:id="PrevBtn"
+          onclick="{!c.onClickPrev}" />
+        <lightning:button aura:Id="nextBtn" variant="brand" label="Next" onclick="{!c.onClickNext}" />
+      </div>
+
+      <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.onClickClose}" />
+
+      <!-- End -->
+
+    </aura:set>
+  </c:JntModalCmp>
+</aura:component>

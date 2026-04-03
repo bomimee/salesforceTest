@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Campaign_Type</fullName>
+    <columns>NAME</columns>
+    <columns>ClientName__c</columns>
+    <columns>Product__c</columns>
+    <columns>StartDate__c</columns>
+    <columns>EndDate__c</columns>
+    <columns>Agency__c</columns>
+    <columns>CTC__c</columns>
+    <columns>Balance__c</columns>
+    <columns>Currency__c</columns>
+    <columns>ForeignCurrencyRate__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Campaign__c.Campaign</value>
+    </filters>
+    <label>Campaign Type</label>
+</ListView>

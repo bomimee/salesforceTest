@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Campaign_End_Date</fullName>
+    <active>true</active>
+    <errorConditionFormula>EndDate__c &gt; Campaign__r.EndDate__c</errorConditionFormula>
+    <errorDisplayField>EndDate__c</errorDisplayField>
+    <errorMessage>The end date must be less than the campaign end date.</errorMessage>
+</ValidationRule>

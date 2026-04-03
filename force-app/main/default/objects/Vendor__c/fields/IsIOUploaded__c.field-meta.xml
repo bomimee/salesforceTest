@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsIOUploaded__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>거래명세표 올리는 Vendor &amp; MC 입력(Gross Cost 입력가능)</description>
+    <label>Is MC Input</label>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

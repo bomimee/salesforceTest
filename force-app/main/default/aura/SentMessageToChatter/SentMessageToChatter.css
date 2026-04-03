@@ -1,0 +1,43 @@
+.THIS .textCls textarea{
+    height : 120px;
+}
+
+.THIS .theme-popover {
+    width: 35rem;
+}
+
+.THIS.cPopUpPage {
+    right: -100%;
+    transform: translateX(-99%);
+}
+
+.THIS .contents {
+    padding: 1rem;
+}
+
+.THIS .contents .to {
+    font-size: 14px;
+    font-weight: 600;
+    background: #f1f3f5;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+.THIS .contents .lookup {
+    padding: 0.5rem;
+}
+
+.THIS .contents .textarea {
+    padding: 0 0.5rem;
+}
+
+.THIS .contents .slds-lookup__list {
+    overflow-x: clip;
+}
+
+.THIS .footer {
+    margin: 0;
+    padding: 1rem 0.5rem;
+    border-top: 1px solid #c9c9c9;
+    text-align: right;
+}

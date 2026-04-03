@@ -1,0 +1,304 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 03-29-2024
+  @last modified by  : GeonSang.Park@UserSettingsUnder.SFDoc
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,force:hasRecordId" access="global"
+  controller="CreateMediaPlanController">
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+  <aura:attribute name="isNext" type="Boolean" default="false" />
+  <aura:attribute name="btnDisabled" type="Boolean" default="false" />
+  <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="mediaPlanObj" type="MediaPlan__c" default="{'sobjectType': 'MediaPlan__c'}" />
+  <aura:attribute name="mediaTypeOptionsFee" type="List" default="[]" />
+  <aura:attribute name="mediaTypeOptionsTraditional" type="List" default="[]" />
+  <aura:attribute name="mediaTypeOptionsNexus" type="List" default="[]" />
+  <aura:attribute name="mediaTypeOptionsDigital" type="List" default="[]" />
+  <aura:attribute name="groupingResult" type="List" default="[]" />
+  <aura:attribute name="mediaSubtypeOptions" type="List" default="[]" />
+  <aura:attribute name="mediaTypeSelect" type="String" default="" />
+  <aura:attribute name="mediaType" type="String" default="" />
+  <aura:attribute name="mediaTypeName" type="String" default="" />
+  <aura:attribute name="mediaSubtype" type="String" default="" />
+  <aura:attribute name="mediaTypeBiddable" type="String" default="" />
+  <aura:attribute name="mediaTypeTraditional" type="String" default="" />
+  <aura:attribute name="mediaTypeNonBiddable" type="String" default="" />
+  <aura:attribute name="mediaTypeDigital" type="String" default="" />
+  <aura:attribute name="mediaTypeNexus" type="String" default="" />
+  <aura:attribute name="fieldList" type="List" default="[]" />
+
+  <!-- handler -->
+  <aura:handler name="init" value="{! this}" action="{! c.doInit}" />
+
+  <aura:html tag="style">
+  </aura:html>
+  <c:JntModalCmp isOpen="{! v.isOpen}" title="New Media Plan" size="medium">
+    <!-- first page -->
+    <aura:if isTrue="{! v.isNext == false}">
+      <aura:set attribute="body">
+        <aura:if isTrue="{! v.isOpen}">
+          <span class="content-div">
+            <div class="split-screen">
+              <aura:if isTrue="{! v.campaignObj.RecordType.Name != 'Fee'}">
+                <!-- <div class="left-content"> -->
+
+                  <!-- Left content -->
+                  <!-- <div class="split-screen__half">
+                    <div class="title">Traditional</div>
+                    <div>
+                      <lightning:radioGroup aura:id="MediaTypeTraditional__c" name="mediaTypeRadioTraditional"
+                        options="{! v.mediaTypeOptionsTraditional}" value="{! v.mediaTypeTraditional}"
+                        onchange="{! c.handleMediaTypeTraditional}" type="radio" />
+                    </div>
+                  </div> -->
+                  <!-- Bottom content -->
+                  <!-- <div class="split-screen__half">
+                    <div class="title">GroupM Nexus Media Solutions</div>
+                    <div style="color: red; font-weight: bold; margin-bottom: 0.5rem;">하기 미디어 타입들은 전부 buying process skip 입니다.</div>
+                    <div>
+                      <lightning:radioGroup aura:id="MediaTypeNuxus__c" name="mediaTypeRadioNexus"
+                        options="{! v.mediaTypeOptionsNexus}" value="{! v.mediaTypeNexus}"
+                        onchange="{! c.handleMediaTypeNexus}" type="radio" />
+                    </div>
+                  </div>
+                </div> -->
+                <!-- Right content -->
+                <!-- <div class="split-screen__half">
+                  <div class="title">Digital</div>
+                  <div style="color: red; font-weight: bold; margin-bottom: 0.5rem;">하기 미디어 타입들은 전부 buying process skip 입니다.</div>
+                  <div>
+                    <lightning:radioGroup aura:id="MediaTypeDigital__c" name="mediaTypeRadioNonBiddable"
+                      options="{! v.mediaTypeOptionsDigital}" value="{! v.mediaTypeDigital}"
+                      onchange="{! c.handleMediaTypeDigital}" type="radio" />
+                  </div>
+                </div> -->
+                <div class="left-content">
+                  <aura:iteration items="{!v.groupingResult}" var="mediaTypeList" indexVar="idx">
+                    <aura:if isTrue="{! OR(idx == 0, idx == 2)}">
+                      <div class="split-screen__half">
+                        <div class="title">{!mediaTypeList.name}</div>
+                        <aura:if isTrue="{!idx == 2}">
+                          <div style="color: red; font-weight: bold; margin-bottom: 0.5rem;">하기 미디어 타입들은 전부 buying process skip 입니다.</div>
+                        </aura:if>
+                        <div>
+                          <lightning:radioGroup aura:id="groupingMediaTypes" name="mediaTypeRadioTraditional" onchange="{! c.handleMediaType}"
+                            options="{!mediaTypeList.data}" value="{! v.mediaTypeSelect}" type="radio" />
+                        </div>
+                      </div>
+                    </aura:if>
+                  </aura:iteration>
+                </div>
+
+                <aura:iteration items="{!v.groupingResult}" var="mediaTypeList" indexVar="idx">
+                  <aura:if isTrue="{!idx == 1}">
+                    <div class="split-screen__half">
+                      <div class="title">{!mediaTypeList.name}</div>
+                      <div style="color: red; font-weight: bold; margin-bottom: 0.5rem;">하기 미디어 타입들은 전부 buying process skip 입니다.</div>
+                      <div>
+                        <lightning:radioGroup aura:id="groupingMediaTypes" name="mediaTypeRadioTraditional" onchange="{! c.handleMediaType}"
+                          options="{!mediaTypeList.data}" value="{! v.mediaTypeSelect}" type="radio" />
+                      </div>
+                    </div>
+                  </aura:if>
+                </aura:iteration>
+
+                <!-- </div> -->
+
+                <!-- Fee -->
+                <aura:set attribute="else">
+                  <div class="split-screen__half">
+                    <div class="title">Fee</div>
+                    <div>
+                      <lightning:radioGroup aura:id="MediaTypeFee__c" name="mediaTypeRadioFee"
+                        options="{! v.mediaTypeOptionsFee}" value="{! v.mediaType}" onchange="{! c.handleMediaTypeFee}"
+                        type="radio" />
+                    </div>
+                  </div>
+                </aura:set>
+              </aura:if>
+            </div>
+          </span>
+        </aura:if>
+      </aura:set>
+    </aura:if>
+
+    <!-- second page -->
+    <aura:if isTrue="{! v.isNext}">
+      <aura:set attribute="body">
+        <div class="new-media-plan" style="display: grid; grid-template-columns:1fr 1fr; gap:1rem;">
+          <aura:if isTrue="{! v.isOpen}">
+            <span>
+              <label><span class="requiredClass">*</span>Media</label>
+              <c:Lookup objectType="Media__C" aura:id="mediaLookup" label=""
+                selectedRecordId="{! v.mediaPlanObj.Media__c}" selectedRecordTitle="{! v.mediaPlanObj.Media__r.Name}"
+                selectedRecord="{! v.mediaPlanObj.Media__r}" showFiveRecent="true" objectIconPath="custom:custom15"
+                lookupConditionField="Media_Type_Code__c" lookupConditionVal="{! v.mediaType}"
+                lookupDataClear="{!c.handleLookupClear}">
+              </c:Lookup>
+              <!-- <c:Lookup objectType="Media__C" aura:id="mediaLookup"
+                                label=""
+                                selectedRecordId="{! v.mediaPlanObj.Media__c}"
+                                selectedRecordTitle="{! v.mediaPlanObj.Media__r.Name}"
+                                selectedRecord="{! v.mediaPlanObj.Media__r}"
+                                readOnly="{! v.mediaSubtype == ''? true : false}"
+                                showFiveRecent="true"
+                                objectIconPath="custom:custom15"
+                                lookupConditionField="MediaType__c"
+                                lookupConditionVal="{! v.mediaType}"
+                                lookupConditionField2="MediaSubType__c"
+                                lookupConditionVal2="{! v.mediaSubtype}"
+                                lookupDataClear="{!c.handleLookupClear}"
+                                >
+                            </c:Lookup> -->
+            </span>
+            <span>
+              <label><span class="requiredClass">*</span>Media Subtype</label>
+              <lightning:select aura:id="MediaSubtype__c" name="MediaSubtype__c" class="label-hidden"
+                variant="label-hidden" onchange="{!c.onChangeMediaSubtype}">
+                <option value="">choose media subtype</option>
+                <aura:iteration items="{!v.mediaSubtypeOptions}" var="option">
+                  <option value="{! option.value}">{! option.label}</option>
+                </aura:iteration>
+              </lightning:select>
+            </span>
+            <span>
+              <label><span class="requiredClass">*</span>Vendor</label>
+              <c:Lookup objectType="MediaVendorMapping__c" aura:id="vendorLookup" label=""
+                selectedRecordId="{!v.mediaPlanObj.MediaVendorMapping__c}"
+                selectedRecordTitle="{!v.mediaPlanObj.MediaVendorMapping__r.MediaVendor__r.Name}"
+                selectedRecord="{!v.mediaPlanObj.MediaVendorMapping__r}"
+                readOnly="{! v.mediaPlanObj.Media__c == null? true : false}" showFiveRecent="true"
+                objectIconPath="custom:custom15" lookupConditionField="Media__c"
+                lookupConditionVal="{! v.mediaPlanObj.Media__c}">
+              </c:Lookup>
+            </span>
+
+            <span></span>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="StartDate__c">
+                <span>
+                  <label class="show"><span class="requiredClass">*</span>Start Date</label>
+                  <lightning:input type="date" aura:id="StartDate__c" name="StartDate__c"
+                    value="{! v.mediaPlanObj.StartDate__c}" min="{! v.campaignObj.StartDate__c}" format="yyyy-MM-dd"
+                    max="{! v.campaignObj.EndDate__c}" variant="label-hidden" dateStyle="short" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="EndDate__c">
+                <span>
+                  <label class="show"><span class="requiredClass">*</span>End Date</label>
+                  <lightning:input type="date" aura:id="EndDate__c" name="EndDate__c"
+                    value="{! v.mediaPlanObj.EndDate__c}" min="{! v.campaignObj.StartDate__c}" format="yyyy-MM-dd"
+                    max="{! v.campaignObj.EndDate__c}" variant="label-hidden" dateStyle="short" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="DigitalMediaName__c">
+                <span>
+                  <label class="show">Digital Media Name</label>
+                  <lightning:input aura:id="DigitalMediaName__c" value="{! v.mediaPlanObj.DigitalMediaName__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="MediaProduct__c">
+                <span>
+                  <label class="show">Media Product</label>
+                  <lightning:input aura:id="MediaProduct__c" value="{! v.mediaPlanObj.MediaProduct__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="Description__c">
+                <span>
+                  <label class="show">Media Plan Remark</label>
+                  <lightning:input aura:id="Description__c" value="{! v.mediaPlanObj.Description__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="DigitalChannel__c">
+                <span>
+                  <label class="show">Digital Channel</label>
+                  <lightning:input aura:id="DigitalChannel__c" value="{! v.mediaPlanObj.DigitalChannel__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="Position__c">
+                <span>
+                  <label class="show">Position</label>
+                  <lightning:input aura:id="Position__c" value="{! v.mediaPlanObj.Position__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="Quantity__c">
+                <span>
+                  <label class="show">Quantity</label>
+                  <lightning:input aura:id="Quantity__c" value="{! v.mediaPlanObj.Quantity__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="MaterialForm__c">
+                <span>
+                  <label class="show">Material Form</label>
+                  <lightning:input aura:id="MaterialForm__c" value="{! v.mediaPlanObj.MaterialForm__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <aura:if isTrue="{! v.fieldList.length > 0}">
+              <c:AuraIfContains items="{! v.fieldList}" element="Category__c">
+                <span>
+                  <label class="show">Category</label>
+                  <lightning:input aura:id="Category__c" value="{! v.mediaPlanObj.Category__c}"
+                    variant="label-hidden" />
+                </span>
+              </c:AuraIfContains>
+            </aura:if>
+          </aura:if>
+        </div>
+      </aura:set>
+    </aura:if>
+
+    <!-- footer -->
+    <aura:set attribute="footer">
+      <aura:if isTrue="{! v.isNext == false}">
+        <div class="modal-footer-right">
+          <lightning:button class="modal__button_create" label="Next" onclick="{! c.onClickNext }" />
+          <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+        </div>
+
+        <aura:set attribute="else">
+          <div class="modal-footer-right">
+            <lightning:button variant="brand" label="Back" onclick="{! c.onClickBack}" disabled="{! v.btnDisabled}"/>
+            <lightning:button class="modal__button_create" label="Create" onclick="{! c.onClickCreate }" disabled="{! v.btnDisabled}"/>
+            <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" disabled="{! v.btnDisabled}"/>
+          </div>
+        </aura:set>
+      </aura:if>
+    </aura:set>
+  </c:JntModalCmp>
+</aura:component>

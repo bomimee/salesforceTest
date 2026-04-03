@@ -1,0 +1,7 @@
+.THIS .spinnerOverlay {
+  position: fixed;      /* 뷰포트 기준 */
+  inset: 0;             /* top:0; right:0; bottom:0; left:0 */
+  z-index: 99999;       /* 드롭다운/모달보다 높게 */
+}
+
+.THIS .spinner-modal .slds-modal__container { background: transparent; box-shadow: none; }

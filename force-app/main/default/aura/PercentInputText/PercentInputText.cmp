@@ -1,0 +1,13 @@
+<aura:component >
+    <aura:attribute name="labelClass"   type="String"   default=""      access="global" />
+    <aura:attribute name="value"        type="String"   default=""      access="global" />
+    <aura:attribute name="title"        type="String"   default=""      access="global" />
+    <aura:attribute name="formatNum"    type="Integer"  default="0"     access="global" />
+    <aura:attribute name="disabled"     type="Boolean"  default="false" access="global" />
+
+    <aura:registerEvent name="change"   type="c:PercentChangeEvent"/>
+
+    <div>
+		<lightning:input type="text" name="{!v.labelClass}" value="{!v.value}" title="{!v.title}" autocomplete="off" onblur="{!c.onBlurText}" onfocus="{!c.onFocusText}" pattern="^[\d,\s]+([.]\d{1,})?[%％]?" disabled="{!v.disabled}"/>
+    </div>
+</aura:component>

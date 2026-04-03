@@ -1,0 +1,915 @@
+<!--
+  @description       :
+  @author            : geonsang.park@sobetec.com
+  @group             :
+  @last modified on  : 02-12-2026
+  @last modified by  : JangJunHee
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   03-08-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" controller="CampaignEditController">
+  <aura:html tag="style">
+    .toggleBox .intoggleBox>div {
+    height: 49%;
+    overflow: auto;
+    }
+    .toggleBox .intoggleBox>div:nth-child(2) .panel .panelHeader {color: #FF6516;}
+
+    .cCampaignEditSubTabForEstimate .progress-bar{
+    width: calc(100vw - 3rem);
+    position: sticky;
+    left: 0;
+    }
+
+  </aura:html>
+  <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="estimateList" type="Estimate__c[]" default="[]" />
+  <aura:attribute name="estimateObj" type="Estimate__c" default="{'sobjectType': 'Estimate__c'}" />
+  <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="mediaPlanListForEstimate" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="attachmentListForEstimate" type="Attachment[]" default="[]" />
+  <aura:attribute name="attachmentListForEstimateForClientConfirmed" type="Attachment[]" default="[]" />
+  <aura:attribute name="clientConfirmedCocument" type="ContentDocumentLink[]" default="[]" />
+  <aura:attribute name="approvalHistoryList" type="ProcessInstance[]" default="[]" />
+  <aura:attribute name="estimateObjIdForPath" type="String" default="" />
+  <aura:attribute name="isOpenPopUp" type="Boolean" default="false" />
+  <aura:attribute name="popUpComments" type="String" default="" />
+  <aura:attribute name="isOpenClientApproval" type="Boolean" default="false" />
+  <aura:attribute name="isOpenRejectedApproval" type="Boolean" default="false" />
+  <aura:attribute name="approvalComment" type="Object" default="{}" />
+  <!-- <aura:attribute name="taxRatePercent" type="String" default="" /> -->
+
+  <aura:attribute name="doApprChk" type="Boolean" default="false" />
+  <aura:attribute name="isEditUnable" type="Boolean" default="true" />
+  <aura:attribute name="isShowStandardButton" type="Boolean" default="true" />
+  <aura:attribute name="isShowDellButton" type="Boolean" default="false" />
+  <aura:attribute name="approverId" type="String" default="" />
+  <aura:attribute name="approverName" type="String" default="" />
+  <aura:attribute name="supRoleUsers" type="User[]" default="[]" />
+  <aura:attribute name="lookupErrorNum" type="Integer" default="0" />
+  <aura:attribute name="buyerGroups" type="QueueSobject[]" default="[]" />
+  <aura:attribute name="openIOPDF" type="Boolean" default="false" />
+  <aura:attribute name="openQuotationPDF" type="Boolean" default="false" />
+  <aura:attribute name="openSendEmail" type="Boolean" default="false" />
+  <aura:attribute name="isSendCheck" type="Boolean" default="false" />
+  <aura:method name="actionRefresh" action="{!c.doRefresh}" />
+  <aura:method name="refreshFromChild" action="{!c.doRefresh}" access="public" />
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:method name="deleteAction" action="{!c.handleAttachDelete}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+  <lightning:navigation aura:id="navService" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <aura:attribute name="parents" type="Aura.Component" />
+
+  <aura:handler name="init" value="{! this }" action="{!c.init}" />
+  <!-- <aura:handler name="change" value="{!v.estimateObj.Id}" action="{!c.doEstimateIdChange}"/> -->
+
+  <aura:if isTrue="{!v.estimateObj.Id != null &amp;&amp; v.estimateObj.Id != ''}">
+    <div>
+      <!-- Header -->
+      <div class="titleHeader">
+        <lightning:card iconName="standard:task">
+          <aura:set attribute="title">
+            <div class="slds-grid slds-wrap">
+              <div class="slds-col slds-no-flex">
+                <div style="font-size:0.7rem;">Estimate</div>
+                <div style="font-size:1.2rem;font-weight:bold;">
+                  <ui:outputURL value="{!'/' + v.estimateObj.Id}" label="{!v.estimateObj.Name}" target="_blank" />
+                </div>
+              </div>
+            </div>
+          </aura:set>
+          <aura:set attribute="actions">
+            <lightning:button label="Refresh" iconName="utility:refresh" onclick="{!c.doRefresh}"
+              disabled="{!v.isEditUnable}" />
+
+            <aura:if isTrue="{!v.estimateObj.Status__c == 'Draft'}">
+              <lightning:button label="Manager Approval" iconName="standard:approval" variant="brand"
+                onclick="{!c.openApproval}" disabled="{!v.isEditUnable}" />
+            </aura:if>
+
+            <lightning:button label="Estimate PDF" iconName="action:add_file" variant="brand"
+              onclick="{!c.openQuotationPDF}" disabled="{!v.isEditUnable}" />
+
+            <aura:if isTrue="{!v.estimateObj.Status__c == 'Client Approval'}">
+              <lightning:button label="Send Email for approval" iconName="action:approval" variant="brand"
+                onclick="{!c.doSendEmail}" disabled="{!v.isEditUnable}" />
+              <lightning:button label="Client Approved" iconName="action:approval" variant="brand"
+                onclick="{!c.doClientConfirmed}" disabled="{!v.isEditUnable}" />
+              <lightning:button label="Client Rejected" iconName="action:close" variant="destructive"
+                onclick="{!c.doReject}" disabled="{!v.isEditUnable}" />
+            </aura:if>
+
+            <aura:if isTrue="{!v.estimateObj.Status__c == 'Draft'}">
+              <lightning:button label="Delete" iconName="action:delete" variant="destructive"
+                onclick="{!c.doDelEstimate}" disabled="{!v.isEditUnable}" />
+            </aura:if>
+
+            <lightning:button label="Report" onclick="{!c.goToReport}" disabled="{!v.isEditUnable}" />
+
+            <div style="float:right;padding-left:0.3rem;">
+              <c:SentMessageToChatter campaignId="{!v.campaignObj.Id}" estimateId="{!v.estimateObj.Id}"
+                campaignRType="{! v.campaignObj.RecordType.Name}" />
+            </div>
+          </aura:set>
+        </lightning:card>
+      </div>
+
+      <br />
+
+      <div class="slds-col progress-bar">
+        <div style="padding: 0rem .75rem;">
+          <c:JntPath currPathVal="{!v.estimateObj.Status__c}" />
+        </div>
+      </div>
+
+      <br />
+
+      <div class="slds-grid slds-wrap contentWrap">
+        <div class="slds-col">
+          <lightning:tabset>
+            <lightning:tab>
+              <aura:set attribute="label">
+                <div style="text-transform:none;">Detail</div>
+              </aura:set>
+              <!-- Estimate Detail 화면 -->
+              <div style="padding:0 0.5rem;" class="detailWrap">
+                <c:JntPanelCmp model="simple" columns="4">
+                  <div class="detail-div">
+                    <p>[Planner] Requester</p>
+                    <aura:if isTrue="{!not(empty(v.approvalComment.plannerRequestDate))}">
+                      <!--{!v.estimateObj.Status__c != 'Draft'}"--> 
+                      <aura:if isTrue="{!v.estimateObj.Status__c != 'Draft'}">
+                        <ui:outputText value="{!v.estimateObj.PreparedBy__r.Name + ' / ' + v.approvalComment.plannerRequestDate}" />
+                      </aura:if>
+                        <aura:set attribute="else">
+                            <ui:outputText value="" />
+                        </aura:set>
+                    </aura:if>
+                    <!-- <c:Lookup objectType="User" label="[Planner] Requester" selectedRecordId="{!v.estimateObj.PreparedBy__c}"
+                      selectedRecordTitle="{!v.estimateObj.PreparedBy__r.Name}"
+                      selectedRecord="{!v.estimateObj.PreparedBy__r}" readOnly="true" showFiveRecent="true" widthPX=""
+                      objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+                  </div>
+                  <div class="plannerComment">
+                    <p>[Planner] Requester Comment</p>
+                    <aura:if isTrue="{!v.estimateObj.Status__c != 'Draft'}">
+                      <ui:outputText value="{!v.approvalComment.plannerComment}" />
+                    </aura:if>
+                    <!-- <ui:inputDate label="Prepared Date" value="{!v.estimateObj.PreparedDate__c}"
+                      displayDatePicker="true" disabled="true" format="yyyy-MM-dd" /> -->
+                  </div>
+                  <div>
+                    <p class="form-label">[Planner] Manual VAT <lightning:helptext content="EstimatePDF에 표시되는 VAT가 입력한 VAT 값 그대로 표시되며, Grand Total도 자동 계산됩니다." /></p>
+                    <lightning:input type="number" value="{!v.estimateObj.VAT__c}"
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" onchange="{!c.handleVATChange}" />
+                    <!-- <c:Lookup objectType="User" label="Confirmed by" selectedRecordId="{!v.estimateObj.ConfirmedBy__c}"
+                      selectedRecordTitle="{!v.estimateObj.ConfirmedBy__r.Name}"
+                      selectedRecord="{!v.estimateObj.ConfirmedBy__r}" readOnly="true" showFiveRecent="true" widthPX=""
+                      objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+                  </div>
+                  <div class="confirmedDate" >
+                    <!-- <p>[Planner] PO number <lightning:helptext content="" style="display:none;" /></p> -->
+                    <p class="form-label">[Planner] PO number </p>
+                    <lightning:input label="PO number" value="{!v.estimateObj.PONo__c}" maxlength="60"
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" />
+                    <!-- <ui:inputDate label="Confirmed Date" value="{!v.estimateObj.ConfirmedDate__c}"
+                      displayDatePicker="true" disabled="true" format="yyyy-MM-dd" /> -->
+                  </div>
+                  <div class="sectionTopGap">
+                    <p>[Manager] Approver</p>
+                    <aura:if isTrue="{!not(empty(v.estimateObj.ConfirmedBy__r.Name))}">
+                        <ui:outputText value="{!v.estimateObj.ConfirmedBy__r.Name + ' / ' + v.approvalComment.managerRequestDate}" />
+                        <aura:set attribute="else">
+                            <ui:outputText value="" />
+                        </aura:set>
+                    </aura:if>
+                    <!-- <c:Lookup objectType="User" label="[Manamer Approver]" selectedRecordId="{!v.estimateObj.ConfirmedBy__c}"
+                      selectedRecordTitle="{!v.estimateObj.ConfirmedBy__r.Name}"
+                      selectedRecord="{!v.estimateObj.ConfirmedBy__r}" readOnly="true" showFiveRecent="true" widthPX=""
+                      objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+                  </div>
+                    
+                  <div>
+                    <!-- <lightning:input label="Approval Status" value="{!v.estimateObj.ClientApprovalStatus__c}"
+                      maxlength="60" disabled="true" /> -->
+                    <p>[Manager] Approval Status</p>
+                    <!-- <br /> -->
+                    <ui:outputText value="{!v.estimateObj.ManagerApprovalStatus__c}" />
+                  </div>
+                  <div>
+                    <p>[Manager] Approval Comment</p>
+                    <aura:if isTrue="{!v.estimateObj.Status__c != 'Draft'}">
+                      <ui:outputText value="{!v.approvalComment.managerComment}" />
+                    </aura:if>
+                    <!-- <p>PO No</p>
+                    <lightning:input label="PO No." value="{!v.estimateObj.PONo__c}" maxlength="60"
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" /> -->
+                  </div>
+                  <!-- <lightning:select label="Format" value="{!v.estimateObj.Pattern__c}"
+                                        disabled="{!v.estimateObj.Status__c != 'Draft Plan' &amp;&amp; v.estimateObj.Status__c != 'Manager Approval' &amp;&amp; v.estimateObj.Status__c != 'Client Approval'}"
+                                        onchange="{!c.changeFormate}">
+                                        <option value="Standard (Net/AC)">Standard (Net/AC)</option>
+                                        <option value="Media Gross (Media Gross/Net/AC)">Media Gross (Media
+                                            Gross/Net/AC)</option>
+                                        <option value="AC percentage (Net/AC%/AC)">AC percentage (Net/AC%/AC)</option>
+                                        <option value="GroupM">GroupM</option>
+                                    </lightning:select> -->
+
+                  <div>
+                  </div>                  
+                  <div class="sectionTopGap">
+                    <p>[Client] Approver</p>
+                    <aura:if isTrue="{! v.estimateObj.Status__c == 'Draft' }">
+                        <ui:outputText value="" />
+                        <!--ConfirmedBy__c-->
+                        <aura:set attribute="else">
+                          <aura:if isTrue="{! v.estimateObj.Client_Approval__c == 'From Client' }">
+                            <ui:outputText value="{! v.estimateObj.ClientName__c +' / ' +v.estimateObj.Client_Approval_Date__c }" />
+                            <aura:set attribute="else">
+                              <ui:outputText value="{! v.estimateObj.Client_Approval_By__r.Name + ' / ' + v.estimateObj.Client_Approval_Date__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </aura:set>
+                    </aura:if>
+                  </div>
+                  <div>
+                    <p>[Client] Approval Status</p>
+                    <aura:if isTrue="{! v.estimateObj.Status__c == 'Draft' }">
+                        <ui:outputText value="" />
+                        <!--ConfirmedBy__c-->
+                        <aura:set attribute="else">
+                          <aura:if isTrue="{! v.estimateObj.Client_Approval__c == 'From Client' }">
+                            <!-- <ui:outputText value="{! v.estimateObj.ClientName__c}" /> -->
+                            <ui:outputText value="Approved by Client" />
+                            <aura:set attribute="else">
+                              <!-- <ui:outputText value="{! v.estimateObj.Client_Approval_By__r.Name}" /> -->
+                              <ui:outputText value="Approved by Planner" />
+                            </aura:set>
+                          </aura:if>
+                        </aura:set>
+                    </aura:if>
+                    <!-- <c:Lookup objectType="User" label="[Client] Approver"
+                      selectedRecordId="{!v.estimateObj.Client_Approval_By__c}"
+                      selectedRecordTitle="{!v.estimateObj.Client_Approval_By__r.Name}"
+                      selectedRecord="{!v.estimateObj.Client_Approval_By__c}" readOnly="true" showFiveRecent="true"
+                      widthPX="" objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+                    <!-- <p>Estimate Created Date</p>
+                    <ui:outputDate value="{!v.estimateObj.EstimateCreatedDate__c}" format="yyyy-MM-dd" /> -->
+                    <!-- <p>Email Sent</p>
+                    <ui:outputCheckbox value="{!v.estimateObj.EmailSent__c}" /> -->
+                  </div>
+                  <div>                    
+                    <p>[Client]  Approval Comment</p>
+                    <ui:outputText value="{!v.estimateObj.ApprovedComment__c}" />
+                    <!-- <p>Estimate Created</p>
+                    <ui:outputCheckbox value="{!v.estimateObj.EstimateCreated__c}" /> -->
+                  </div>
+                  <div></div>                  
+                  <div class="sectionTopGap">
+                    <p>[Details] Estimate Created</p>
+                    <ui:outputText value="{!v.estimateObj.CreatedBy.Name + ' / ' + v.estimateObj.FM_CreatedDate__c}" />
+                    <!-- <p>[Client] Email sent Date</p>
+                     //CreatedDate
+                     
+                    <aura:if isTrue="{!v.estimateObj.EmailSent__c}">
+                      <ui:outputDate value="{!v.estimateObj.EmailSentDate__c}" format="yyyy-MM-dd" />
+                    </aura:if> -->
+                  </div>
+                  <div>
+                    <!-- <p>[Client] Email Sent</p>
+                    <ui:outputCheckbox value="{!v.estimateObj.EmailSent__c}" /> -->
+                    <p>[Details] Estimate Version</p>
+                    <ui:outputText value="{!v.estimateObj.Version__c}" />
+                  </div>
+                  <div>
+                    <p>[Details] Email Sent</p>
+                    <ui:outputCheckbox value="{!v.estimateObj.EmailSent__c}" />
+                    <!-- <p>[Client] Email sent Date</p>
+                    <aura:if isTrue="{!v.estimateObj.EmailSent__c}">
+                      <ui:outputDate value="{!v.estimateObj.EmailSentDate__c}" format="yyyy-MM-dd" />
+                    </aura:if> -->
+                  </div>
+                  <div>
+                    <!-- <p>Estimate PO Number</p>
+                    <lightning:input label="Estimate PO Number" value="{!v.estimateObj.PONo__c}" maxlength="60"
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" /> -->
+                  </div>
+                  <div>
+                    <!-- <c:Lookup objectType="Contact" label="Client Contact" readOnly="{!v.estimateObj.Status__c != 'Draft'}"
+                      selectedRecordId="{!v.estimateObj.Contact__c}"
+                      selectedRecordTitle="{!v.estimateObj.Contact__r.Name}"
+                      selectedRecord="{!v.estimateObj.Contact__r}" showFiveRecent="true" widthPX=""
+                      objectIconPath="custom:custom103" lookupConditionField="Client__c"
+                      lookupConditionVal="{!v.estimateObj.Campaign__r.Client__c}" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+
+                    <!-- <p></p>
+                    <c:Lookup objectType="User" label="Client Approval By"
+                      selectedRecordId="{!v.estimateObj.Client_Approval_By__c}"
+                      selectedRecordTitle="{!v.estimateObj.Client_Approval_By__r.Name}"
+                      selectedRecord="{!v.estimateObj.Client_Approval_By__c}" readOnly="true" showFiveRecent="true"
+                      widthPX="" objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+                  </div>
+                  <!-- <div>
+                    My Self<br />
+                    <ui:outputCheckbox value="{!v.estimateObj.Myself__c}" />
+                  </div> -->
+                  <div>
+                    <!-- <lightning:textarea value="{!v.estimateObj.Comments__c}" label="Comments" maxlength="255"
+                      messageWhenTooLong="Up to 255 characters." disabled="{!v.estimateObj.Status__c != 'Draft'}" /> -->
+                    <!-- <p>Final Approval</p>
+                    <ui:outputText value="{!v.estimateObj.Approval_Status__c}" /> -->
+                  </div>
+                  <div>
+                    <!-- <p>[Client] EmailApprover</p>
+                    <ui:outputText value="{!v.estimateObj.EmailApprover__c}" /> -->
+                    <!-- <p>Client Reject Reason</p> -->
+                    <!-- <lightning:textarea value="{!v.estimateObj.ClientRejectReason__c}" label="Client Rejected Reason" maxlength="255"
+                      messageWhenTooLong="Up to 255 characters."
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" /> -->
+                    <!-- <ui:outputText value="{!v.estimateObj.ClientRejectReason__c}" /> -->
+                  </div>
+                  <div>
+                    <!-- <p>Client Approved Comment</p> -->
+                    <!-- <lightning:textarea value="{!v.estimateObj.ApprovedComment__c}" label="Client Approved Comment" maxlength="255"
+                       messageWhenTooLong="Up to 255 characters."
+                       disabled="{!v.estimateObj.Status__c != 'Draft'}" /> -->
+                    <!-- <ui:outputText value="{!v.estimateObj.ApprovedComment__c}" /> -->
+                  </div>
+                  <div>
+                    <!-- <lightning:textarea value="{!v.estimateObj.Comments__c}" label="Comments" maxlength="255"
+                      messageWhenTooLong="Up to 255 characters." disabled="{!v.estimateObj.Status__c != 'Draft'}" /> -->
+                  </div>
+                  <!-- <div> 24. 06. 04 Client Contact PDF에서 선택 할 수 있도록 변경
+                    <c:Lookup objectType="Contact" label="Client Contact" readOnly="{!v.estimateObj.Status__c != 'Draft'}"
+                      selectedRecordId="{!v.estimateObj.Contact__c}"
+                      selectedRecordTitle="{!v.estimateObj.Contact__r.Name}"
+                      selectedRecord="{!v.estimateObj.Contact__r}" showFiveRecent="true" widthPX=""
+                      objectIconPath="custom:custom103" lookupConditionField="Client__c"
+                      lookupConditionVal="{!v.estimateObj.Campaign__r.Client__c}" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup>
+                  </div> -->
+                  <!-- <div>
+                    <c:Lookup objectType="Employee__c" label="Account Contact" readOnly="{!v.estimateObj.Status__c != 'Draft'}"
+                      selectedRecordId="{!v.estimateObj.Employee__c}" selectedRecordTitle="{!v.estimateObj.Employee__r.Name}"
+                      selectedRecord="{!v.estimateObj.Employee__r}"
+                      showFiveRecent="true" widthPX="" objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup>
+                  </div> -->
+                  <div>
+                    <!-- <p>VAT
+                      <lightning:helptext content="EstimatePDF에 표시되는 VAT가 입력한 VAT 값 그대로 표시되며, Grand Total도 자동 계산됩니다." />
+                    </p> -->
+                    <!-- <lightning:input type="number" value="{!v.estimateObj.VAT__c}"
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" onchange="{!c.handleVATChange}" /> -->
+                  </div>
+
+                </c:JntPanelCmp>
+
+                <div class="titleBox">
+                  Estimate Information
+                  <lightning:helptext
+                    content="광고주 양식에 맞게 견적서 정보란(우측 상단)을 수정할 경우 사용해 주세요. 예시) 필드명1: Product, 필드값1: Jewerly" />
+                </div>
+                <c:JntPanelCmp model="simple" columns="2">
+
+                  <div class="field-wrap">
+                    <div class="PDF_Field">
+                      <lightning:input name="field_1" value="{!v.estimateObj.PDF_Field1__c}" placeholder="필드명 1"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_1" value="{!v.estimateObj.PDF_Field_Value1__c}" placeholder="필드값 1"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_2" value="{!v.estimateObj.PDF_Field2__c}" placeholder="필드명 2"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_2" value="{!v.estimateObj.PDF_Field_Value2__c}" placeholder="필드값 2"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_3" value="{!v.estimateObj.PDF_Field3__c}" placeholder="필드명 3"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_3" value="{!v.estimateObj.PDF_Field_Value3__c}" placeholder="필드값 3"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_4" value="{!v.estimateObj.PDF_Field4__c}" placeholder="필드명 4"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_4" value="{!v.estimateObj.PDF_Field_Value4__c}" placeholder="필드값 4"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_5" value="{!v.estimateObj.PDF_Field5__c}" placeholder="필드명 5"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_5" value="{!v.estimateObj.PDF_Field_Value5__c}" placeholder="필드값 5"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_6" value="{!v.estimateObj.PDF_Field6__c}" placeholder="필드명 6"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_6" value="{!v.estimateObj.PDF_Field_Value6__c}" placeholder="필드값 6"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_7" value="{!v.estimateObj.PDF_Field7__c}" placeholder="필드명 7"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_7" value="{!v.estimateObj.PDF_Field_Value7__c}" placeholder="필드값 7"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="field_8" value="{!v.estimateObj.PDF_Field8__c}" placeholder="필드명 8"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                    <div class="PDF_Field">
+                      <lightning:input name="value_8" value="{!v.estimateObj.PDF_Field_Value8__c}" placeholder="필드값 8"
+                        onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                  </div>
+
+                  <div class="account-input">
+                    <div>
+                      <c:Lookup objectType="Employee__c" label="Account Contact"
+                        readOnly="{!v.estimateObj.Status__c != 'Draft'}" selectedRecordId="{!v.estimateObj.Employee__c}"
+                        selectedRecordTitle="{!v.estimateObj.Employee__r.Name}"
+                        selectedRecord="{!v.estimateObj.Employee__r}" showFiveRecent="true" widthPX=""
+                        objectIconPath="custom:custom103" errorNum="{!v.lookupErrorNum}">
+                      </c:Lookup>
+                    </div>
+                    <div style="display: flex; flex-direction:column;gap:2px;margin-top:3px;">
+                      <span>Account Contact Email</span>
+                      <lightning:input value="{!v.estimateObj.Account_Contact_Email__c}"
+                        placeholder="수동으로 입력 시 Account Contact Email 입력해 주세요." onchange="{!c.handlePDFFieldChange}" />
+                    </div>
+                  </div>
+                </c:JntPanelCmp>
+                <div class="titleBox">
+                  Total Costs</div>
+                <c:JntPanelCmp model="simple" columns="6">
+                  <!-- <div class="total-costs"> -->
+                  <div class="totalCostField">
+                    <span class="title">Total Gross Cost</span>
+                    <ui:outputCurrency value="{!v.estimateObj.TotalMediaCost__c}" />
+                  </div>
+                  <div class="totalCostField">
+                    <span class="title">Total Media Net Cost</span>
+                    <ui:outputCurrency value="{!v.estimateObj.TotalMediaNetCost__c}" />
+                  </div>
+                  <div class="totalCostField">
+                    <span class="title">Total AC Amount</span>
+                    <ui:outputCurrency value="{!v.estimateObj.TotalACAmount__c}" />
+                  </div>
+                  <div class="totalCostField">
+                    <span class="title">Total Client Cost</span>
+                    <ui:outputCurrency value="{!v.estimateObj.Total__c}" />
+                  </div>
+                  <!-- <div class="totalCostField">
+                    <lightning:select label="Tax Rate" value="{!v.estimateObj.TaxRate__c}"
+                      disabled="{!v.estimateObj.Status__c != 'Draft'}" onchange="{!c.applyTax}">
+                      <option value="0">0</option>
+                      <option value="10">10</option>
+                    </lightning:select>
+
+                  </div> -->
+                  <div class="totalCostField">
+                    <span class="title">Total VAT</span>
+                    <ui:outputCurrency value="{! (v.estimateObj.TotalAndTax__c - v.estimateObj.Total__c) }" />
+                  </div>
+
+                  <div class="totalCostField">
+                    <span class="title">Total Client Cost Including Tax</span>
+                    <ui:outputCurrency value="{!v.estimateObj.TotalAndTax__c}" />
+                  </div>
+
+                </c:JntPanelCmp>
+                <div class="titleBox">
+                  Media Plan</div>
+                <div class="mediaPlanWrap">
+                <aura:if isTrue="{! v.campaignObj.RecordType.Name == 'Fee'}">
+                  <c:FeeCampaignEditSubTabForMediaPlan aura:id="MediaPlanOfEstimate"
+                    mediaPlanList="{!v.mediaPlanListForEstimate}" isEstimate="true" pageRows="50" pageRowsOK="50" />
+
+                  <aura:set attribute="else">
+                    <c:CampaignEditSubTabForMediaPlan aura:id="MediaPlanOfEstimate"
+                      mediaPlanList="{!v.mediaPlanListForEstimate}" isEstimate="true" pageRows="50" pageRowsOK="50" />
+                  </aura:set>
+                </aura:if>
+                </div>
+              </div>
+            </lightning:tab>
+
+            <lightning:tab>
+              <aura:set attribute="label">
+                <div style="text-transform:none;">Attachements</div>
+              </aura:set>
+              <div style="padding:0 0.5rem; display: flex; flex-direction:column; gap: 1.5rem;">
+                <lightning:fileUpload label="" multiple="true" recordId="{!v.estimateObj.Id}"
+                  onuploadfinished="{!c.handleUploadFinished}" disabled="{!v.isEditUnable}" />
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped">
+                  <thead>
+                    <tr class="slds-text-title_caps">
+                      <th scope="col">
+                        <div class="slds-truncate" title="File Name" style="text-transform:none;">
+                          File Name
+                        </div>
+                      </th>
+                      <th scope="col">
+                        <div class="slds-truncate" title="Created Date" style="text-transform:none;">
+                          Created Date
+                        </div>
+                      </th>
+                      <th scope="col">
+                        <div class="slds-truncate" title="Created Date" style="text-transform:none;">
+                          Action
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <aura:iteration var="attachmentObj" items="{!v.attachmentListForEstimate}">
+                      <tr>
+                        <td data-label="File Name">
+                          <ui:outputURL value="{!'/servlet/servlet.FileDownload?file=' + attachmentObj.Id}"
+                            label="{!attachmentObj.Name}" target="_blank" />
+                        </td>
+                        <td data-label="Created Date">
+                          <ui:outputDateTime value="{!attachmentObj.CreatedDate}" format="yyyy-MM-dd H:mm" />
+                        </td>
+                        <td data-label="Delete Action">
+                          <lightning:buttonIcon iconName="utility:delete" variant="bare" value="{!attachmentObj.Id}"
+                            onclick="{!c.handleDeleteFile}" />
+                        </td>
+                      </tr>
+                    </aura:iteration>
+                    <aura:iteration var="contentDocumentLinkObj" items="{!v.estimateObj.ContentDocumentLinks}">
+                      <tr>
+                        <td data-label="File Name">
+                          <ui:outputURL
+                            value="{!'/sfc/servlet.shepherd/version/download/' + contentDocumentLinkObj.ContentDocument.LatestPublishedVersionId}"
+                            label="{!contentDocumentLinkObj.ContentDocument.LatestPublishedVersion.PathOnClient}"
+                            target="_blank" />
+                        </td>
+                        <td data-label="Created Date">
+                          <ui:outputDateTime
+                            value="{!contentDocumentLinkObj.ContentDocument.LatestPublishedVersion.ContentModifiedDate}"
+                            format="yyyy-MM-dd H:mm" />
+                        </td>
+                        <td data-label="Delete Action">
+                          <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                            value="{!contentDocumentLinkObj.ContentDocumentId}" onclick="{! c.handleDeleteFile }" />
+                        </td>
+                      </tr>
+                    </aura:iteration>
+                  </tbody>
+                </table>
+              </div>
+            </lightning:tab>
+
+            <lightning:tab onactive="{!c.handleActive}" id="estimateHistory">
+              <aura:set attribute="label">
+                <div style="text-transform:none;">History</div>
+              </aura:set>
+            </lightning:tab>
+
+          </lightning:tabset>
+        </div>
+        <!-- table toggle -->
+        <div>
+          <!-- toggle button -->
+
+          <!-- toggle contents -->
+          <div class="toggleTable" aura:id="changeClass">
+            <div onclick="{!c.applyCSS}" class="toggleBtn">
+              <lightning:icon iconName='utility:chevronleft' alternativeText='chevronleft' size='x-small'
+                title='chevronleft'></lightning:icon>
+            </div>
+            <!-- <div onclick="{!c.removeCSS}" class="closeBtn">
+              <lightning:icon iconName='utility:close' alternativeText='close' size='small' title='close'>
+              </lightning:icon>
+            </div> -->
+            <div class="toggleBox">
+              <div class="slds-col intoggleBox">
+                <c:JntPanelCmp title="Estimate" styleType="Style051" columns="1">
+                  <div style="margin-top:0.2rem;">
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped">
+                      <thead>
+                        <tr class="slds-text-title_caps">
+                          <th scope="col">
+                            <div class="slds-truncate" title="Estimate No." style="text-transform:none;">
+                              Estimate No.
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Status" style="text-transform:none;">
+                              Status
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Version" style="text-transform:none;">
+                              Version
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Total" style="text-transform:none;">
+                              Total Client Cost
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Prepared by" style="text-transform:none;">
+                              Prepared by
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Prepared Date" style="text-transform:none;">
+                              Prepared Date
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Confirmed Date" style="text-transform:none;">
+                              Confirmed Date
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Confirmed Date" style="text-transform:none;">
+                              Email Sent
+                            </div>
+                          </th>
+                          <th scope="col">
+                            <div class="slds-truncate" title="Estimate Created Date" style="text-transform:none;">
+                              Estimate Created Date
+                            </div>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <aura:iteration var="iterEstimateObj" items="{!v.estimateList}">
+                          <tr>
+                            <td data-label="Media Plan No.">
+                              <a href="javascript:void(0);" id="{!iterEstimateObj.Id}"
+                                onclick="{!c.exEstimate}">{!iterEstimateObj.Name}</a>
+                            </td>
+                            <td data-label="Status">
+                              <ui:outputText value="{!iterEstimateObj.Status__c}" />
+                            </td>
+                            <td data-label="Version">
+                              <ui:outputNumber value="{!iterEstimateObj.Version__c}" />
+                            </td>
+                            <td data-label="Total">
+                              <ui:outputCurrency value="{!iterEstimateObj.Total__c}" />
+                            </td>
+                            <td data-label="Prepared by">
+                              <ui:outputText value="{!iterEstimateObj.PreparedBy__r.Name}" />
+                            </td>
+                            <td data-label="Prepared Date">
+                              <ui:outputDate value="{!iterEstimateObj.PreparedDate__c}" format="yyyy-MM-dd" />
+                            </td>
+                            <td data-label="Confirmed Date">
+                              <ui:outputDate value="{!iterEstimateObj.ConfirmedDate__c}" format="yyyy-MM-dd" />
+                            </td>
+                            <td data-label="Email Sent">
+                              <ui:outputCheckbox value="{!iterEstimateObj.EmailSent__c}" />
+                            </td>
+                            <td data-label="Estimate Created Date">
+                              <ui:outputDate value="{!iterEstimateObj.EstimateCreatedDate__c}" format="yyyy-MM-dd" />
+                            </td>
+                          </tr>
+                        </aura:iteration>
+                      </tbody>
+                    </table>
+                  </div>
+                </c:JntPanelCmp>
+                <c:JntPanelCmp title="Workflow History" styleType="Style051" columns="1">
+                  <div style="margin-top:0.2rem;">
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped">
+                      <thead>
+                        <tr class="slds-text-title_caps">
+                          <th scope="col" style="min-width:10rem;">
+                            <div class="slds-truncate" title="Step Name" style="text-transform:none;">
+                              Step Name
+                            </div>
+                          </th>
+                          <th scope="col" style="min-width:10rem;">
+                            <div class="slds-truncate" title="Date" style="text-transform:none;">
+                              Date
+                            </div>
+                          </th>
+                          <th scope="col" style="min-width:10rem;">
+                            <div class="slds-truncate" title="Status" style="text-transform:none;">
+                              Status
+                            </div>
+                          </th>
+                          <th scope="col" style="min-width:10rem;">
+                            <div class="slds-truncate" title="Assigned To" style="text-transform:none;">
+                              Assigned To
+                            </div>
+                          </th>
+                          <th scope="col" style="min-width:10rem;">
+                            <div class="slds-truncate" title="Comments" style="text-transform:none;">
+                              Comments
+                            </div>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <aura:iteration var="processObj" items="{!v.approvalHistoryList}">
+                          <aura:iteration var="processHistoryObj" items="{!processObj.StepsAndWorkitems}">
+                            <tr>
+                              <td data-label="Step Name">
+                                <ui:outputText value="{!processHistoryObj.ProcessNode.Name}" />
+                              </td>
+                              <td data-label="Date">
+                                <ui:outputDateTime value="{!processHistoryObj.CreatedDate}" format="yyyy-MM-dd H:mm" />
+                              </td>
+                              <td data-label="Status">
+                                <ui:outputText value="{!processHistoryObj.StepStatus}" />
+                              </td>
+                              <td data-label="Assigned To">
+                                <ui:outputText value="{!processHistoryObj.Actor.Name}" />
+                              </td>
+                              <td data-label="Comments">
+                                <ui:outputText value="{!processHistoryObj.Comments}" />
+                              </td>
+                            </tr>
+                          </aura:iteration>
+                        </aura:iteration>
+                      </tbody>
+                    </table>
+                  </div>
+                </c:JntPanelCmp>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aura:if>
+  <c:PopUpPage id="approval-popover" isOpen="{!v.isOpenPopUp}" title="Manager Approval">
+    <!-- 2023-11-06 -->
+    <div name="{! v.approverId}" class="approverDiv">
+      <span>Approver</span>
+      <span>{! v.approverName}</span>
+    </div>
+    <div class="commentDiv">
+      <lightning:textarea class="popUpComments" value="{!v.popUpComments}" label="Comments" maxlength="255" />
+    </div>
+    <!--
+    <lightning:select label="Approver" value="{!v.approverId}" required="true">
+      <option value="">== None ==</option>
+      <aura:iteration items="{!v.supRoleUsers}" var="supRoleUser">
+        <option value="{!supRoleUser.Id}" text="{!supRoleUser.Name}"></option>
+      </aura:iteration>
+    </lightning:select>
+    -->
+    <div class="approval-btn">
+      <lightning:button label="Send" variant="brand" onclick="{!c.doApproval}" disabled="{!v.doApprChk}" />
+    </div>
+  </c:PopUpPage>
+  <!-- <c:PreviewPDF isOpen="{!v.openIOPDF}" /> -->
+  <aura:if isTrue="{!v.isOpenClientApproval}">
+    <div class="slds-backdrop slds-backdrop_open"></div>
+    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+      style="padding: 100px; height: auto;" aria-describedby="modal-content-id-1"
+      class="slds-modal slds-fade-in-open slds-modal_medium">
+      <div class="slds-modal__container" style="max-width: 45rem; width: 70%; min-width: 40rem;">
+        <header class="slds-modal__header">
+          <h2 id="modal-heading-01" class="slds-text-heading_medium">Client Approval</h2>
+          <button class="slds-button slds-modal__close closeIcon slds-button--icon-bare slds-button--icon-inverse"
+            onclick="{!c.doClose}">
+            <lightning:icon iconName='utility:close' alternativeText='close' variant='inverse' size='Small'
+              title='close'></lightning:icon>
+          </button>
+        </header>
+        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+          <div style="padding:0 0.5rem; display: flex; flex-direction:column; gap: 1.5rem;">
+            <lightning:fileUpload label="" multiple="true" recordId="{!v.estimateObj.Id}"
+              onuploadfinished="{!c.handleUploadFinished}" disabled="{!v.isEditUnable}" />
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped">
+              <thead>
+                <tr class="slds-text-title_caps">
+                  <th scope="col">
+                    <div class="slds-truncate" title="File Name" style="text-transform:none;">
+                      File Name
+                    </div>
+                  </th>
+                  <th scope="col">
+                    <div class="slds-truncate" title="Created Date" style="text-transform:none;">
+                      Created Date
+                    </div>
+                  </th>
+                  <th scope="col">
+                    <div class="slds-truncate" title="Created Date" style="text-transform:none;">
+                      Action
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <aura:iteration var="attachmentObj" items="{!v.attachmentListForEstimateForClientConfirmed}">
+                  <tr>
+                    <td data-label="File Name">
+                      <ui:outputURL value="{!'/servlet/servlet.FileDownload?file=' + attachmentObj.Id}"
+                        label="{!attachmentObj.Name}" target="_blank" />
+                    </td>
+                    <td data-label="Created Date">
+                      <ui:outputDateTime value="{!attachmentObj.CreatedDate}" format="yyyy-MM-dd H:mm" />
+                    </td>
+                    <td data-label="Delete Action">
+                      <lightning:buttonIcon iconName="utility:delete" variant="bare" value="{!attachmentObj.Id}"
+                        onclick="{!c.handleDeleteFile}" />
+                    </td>
+                  </tr>
+                </aura:iteration>
+                <aura:iteration var="contentDocumentLinkObj" items="{!v.clientConfirmedCocument}">
+                  <tr>
+                    <td data-label="File Name">
+                      <ui:outputURL
+                        value="{!'/sfc/servlet.shepherd/version/download/' + contentDocumentLinkObj.ContentDocument.LatestPublishedVersionId}"
+                        label="{!contentDocumentLinkObj.ContentDocument.LatestPublishedVersion.PathOnClient}"
+                        target="_blank" />
+                    </td>
+                    <td data-label="Created Date">
+                      <ui:outputDateTime
+                        value="{!contentDocumentLinkObj.ContentDocument.LatestPublishedVersion.ContentModifiedDate}"
+                        format="yyyy-MM-dd H:mm" />
+                    </td>
+                    <td data-label="Delete Action">
+                      <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                        value="{!contentDocumentLinkObj.ContentDocumentId}" onclick="{! c.handleDeleteFile }" />
+                    </td>
+                  </tr>
+                </aura:iteration>
+              </tbody>
+            </table>
+          </div>
+          <div class="commentDiv">
+            <lightning:textarea class="popUpComments" value="{!v.estimateObj.ApprovedComment__c}" label="Comments"
+              maxlength="255" required="true" />
+          </div>
+        </div>
+        <footer class="slds-modal__footer">
+          <div style="text-align:right;padding-top:0.2rem;">
+            <lightning:button label="Send" variant="brand" onclick="{!c.doCheckSisFileConditions}" />
+          </div>
+        </footer>
+      </div>
+    </section>
+  </aura:if>
+  <aura:if isTrue="{!v.isOpenRejectedApproval}">
+    <div class="slds-backdrop slds-backdrop_open"></div>
+    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+      style="padding: 100px; height: auto;" aria-describedby="modal-content-id-1"
+      class="slds-modal slds-fade-in-open slds-modal_medium">
+      <div class="slds-modal__container" style="max-width: 45rem; width: 70%; min-width: 40rem;">
+        <header class="slds-modal__header">
+          <h2 id="modal-heading-01" class="slds-text-heading_medium">Client Rejected</h2>
+          <button class="slds-button slds-modal__close closeIcon slds-button--icon-bare slds-button--icon-inverse"
+            onclick="{!c.doClose}">
+            <lightning:icon iconName='utility:close' alternativeText='close' variant='inverse' size='Small'
+              title='close'></lightning:icon>
+          </button>
+        </header>
+        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+          <div class="commentDiv">
+            <lightning:textarea class="popUpComments" value="{!v.estimateObj.ClientRejectReason__c}"
+              label="Rejected Reason" maxlength="255" required="true" />
+          </div>
+        </div>
+        <footer class="slds-modal__footer">
+          <div style="text-align:right;padding-top:0.2rem;">
+            <lightning:button label="Submit" variant="brand" onclick="{!c.clientRejectedReason}" />
+          </div>
+        </footer>
+      </div>
+    </section>
+  </aura:if>
+
+  <c:QuotationPDF isOpen="{!v.openQuotationPDF}" recordId="{!v.estimateObj.Id}" />
+
+  <c:SendEmailWithTemplate isOpen="{!v.openSendEmail}" isSendCheck="{!v.isSendCheck}" recordId="{!v.estimateObj.Id}"
+    pageName="QuotationPDF" tempName="Estimate_Approval" targetObj="Estimate" parent="{! this }" />
+  <!-- <c:SendEstimateEmail isOpen="{!v.openSendEmail}" recordId="{!v.estimateObj.Id}" /> -->
+  <lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide" />
+</aura:component>

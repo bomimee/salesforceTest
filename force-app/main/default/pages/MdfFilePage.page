@@ -1,0 +1,10 @@
+<!-- <apex:page contenttype="application/x-www-form-urlencoded" controller="MdfFileController" action="{!exec}" > -->
+<apex:page contenttype="{!feedFileName}" controller="MdfFileController" action="{!exec}" >
+    <apex:outputText value="{!bom}"/>
+    <apex:outputText value="{!header}"/>
+    <apex:repeat value="{!mdfDataList}" var="mdfObjList">
+        <apex:repeat value="{!mdfObjList}" var="billlingDetailObj">
+            <apex:outputText value="{!billlingDetailObj}"/>
+        </apex:repeat>
+    </apex:repeat>
+</apex:page>

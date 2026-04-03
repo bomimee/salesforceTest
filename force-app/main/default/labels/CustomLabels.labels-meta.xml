@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Bilateral_Tax_Invoice</fullName>
+        <categories>Billing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BilateralTaxInvoice</shortDescription>
+        <value>Bilateral Tax Invoice</value>
+    </labels>
+    <labels>
+        <fullName>BillingDetailReportId</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Billing Detail Report Id</shortDescription>
+        <value>00O0T000000LocZUAS</value>
+    </labels>
+    <labels>
+        <fullName>CampaignList_RowsPerPage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>CampaignList_RowsPerPage</shortDescription>
+        <value>30</value>
+    </labels>
+    <labels>
+        <fullName>CustomerLandingURL</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>CustomerLandingURL</shortDescription>
+        <value>https://groupmkoreainc.my.salesforce-sites.com/ClientEstimateApproval?</value>
+    </labels>
+    <labels>
+        <fullName>DefaultFooter</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>DefaultFooter</shortDescription>
+        <value>Please note that Agency is buying terrestrial TV and general TV channels from KOBACO, SBS M&amp;C and independent general TV stations. Digital Media is purchased through the authorized representatives of the publishers. Such representatives, including m2Digital Inc. and dtsi Inc., both of which are Part of WPP Group, shall receive and retain the remuneration from the publishers in accordance with the standard market practice.</value>
+    </labels>
+    <labels>
+        <fullName>DigitalMediaType</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>DigitalMediaType</shortDescription>
+        <value>Digi Content,Digi Content (M2digital),Digi Others,Digi Others (M2digital),Digital(M2digital)_Biddable,Digital_Biddable,eComm,eComm (M2digital),SEM,SEM (M2digital),SEO,SEO (M2digital),Social(M2digital)_Biddable,Social_Biddable,Digital(M2digital)_Non Biddable,Digital_Non Biddable,Social(M2digital)_Non Biddable,Social_Non Biddable</value>
+    </labels>
+    <labels>
+        <fullName>EditUnableRoles</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>EditUnableRoles</shortDescription>
+        <value>CEO,CTO,CFO,Buyer,Finance</value>
+    </labels>
+    <labels>
+        <fullName>FeeMediaType</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>FeeMediaType</shortDescription>
+        <value>Fee (unrelated to media type),Fee (unrelated to digital media type),RDT Fee (Traditional),RDT Fee (Digital)</value>
+    </labels>
+    <labels>
+        <fullName>IOPlanDetailReportId</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>IOPlanDetailReportId</shortDescription>
+        <value>00O0T000000LxNJUA0</value>
+    </labels>
+    <labels>
+        <fullName>MDFAgency</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>MDFAgency</shortDescription>
+        <value>WAVEMAKER:MEAL,ESSENCEMEDIACOM:MC,MINDSHARE:MS</value>
+    </labels>
+    <labels>
+        <fullName>MDF_RowsPerPage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>MDF_RowsPerPage</shortDescription>
+        <value>30</value>
+    </labels>
+    <labels>
+        <fullName>MDSToken</fullName>
+        <categories>COMMON</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>MDS Token</shortDescription>
+        <value>V4YNvYUx2BuuuyV+RvA34rYuFFsMj5vGsVBgP2gt+KM=</value>
+    </labels>
+    <labels>
+        <fullName>MediaPlanFieldList</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Media Plan Field List</shortDescription>
+        <value>ACType__c,AC__c,ActualCost__c,AgencyCommission__c,BillingInputType__c,Category__c,CTC__c,Client__c,Description__c,EndDate__c,Estimate__c,GrossCost__c,IPTVProduct__c,MC__c,MaterialForm__c,Material__c,MediaCommission__c,MediaNet__c,MediaSubtype__c,MediaType__c,MediaVendorMapping__c,Media__c,MonthlyCost__c,Name,PartnerAmount__c,PartnerType__c,Partner__c,Period__c,Position__c,Product__c,Quantity__c,StartDate__c,Status__c,UnitPrice__c,Vendor__c</value>
+    </labels>
+    <labels>
+        <fullName>MediaPlan_RowsPerPage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>MediaPlan_RowsPerPage</shortDescription>
+        <value>20</value>
+    </labels>
+    <labels>
+        <fullName>MonthlyCostReportId</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>MonthlyCostReportId</shortDescription>
+        <value>00O0T000000LtoLUAS</value>
+    </labels>
+    <labels>
+        <fullName>NotStandardIO</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>NotStandardIO</shortDescription>
+        <value>CableTV,Magazine,Newspaper,Outdoor,Fee,Digital,All,Cable TV</value>
+    </labels>
+    <labels>
+        <fullName>OptIn_NexusMedia</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>OptIn NexusMedia</shortDescription>
+        <value>means media acquired by WPP Media at its own cost and/or risk and media sold as part of the Flex programme or otherwise as non-disclosed inventory and/or as part of proprietary product offering. It is often alternatively referred to as, Inventory Media, Non-Disclosed or Non-Traditional Media or Prop Media, Inventory Media Services, Owned Media, Assemblage. It includes the following proprietary products: Xaxis, Finecast, Inca, Light Reaction, Plista. References in this media plan to these product names and to “Flex”, “WPP Media-owned” or “Kinetic-Owned” media should be taken as disclosures of proprietary media (or the equivalent term in your Master Services Agreement).</value>
+    </labels>
+    <labels>
+        <fullName>OptIn_NexusMedia_Subject</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>OptIn NexusMedia Subject</shortDescription>
+        <value>Proprietary Media</value>
+    </labels>
+    <labels>
+        <fullName>Order_RowsPerPage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Order_RowsPerPage</shortDescription>
+        <value>20</value>
+    </labels>
+    <labels>
+        <fullName>QuotationSetting</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>QuotationSetting</shortDescription>
+        <value>EM,MEAL,MINDSHARE,MS,Group M</value>
+    </labels>
+    <labels>
+        <fullName>RowsPerPage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RowsPerPage</shortDescription>
+        <value>20</value>
+    </labels>
+    <labels>
+        <fullName>Search_RowsPerPage</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Search_RowsPerPage</shortDescription>
+        <value>30</value>
+    </labels>
+    <labels>
+        <fullName>Start_Year</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Start Year</shortDescription>
+        <value>2023</value>
+    </labels>
+    <labels>
+        <fullName>consignment_tax_invoice</fullName>
+        <categories>Billing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>consignment_tax_invoice</shortDescription>
+        <value>Consignment Tax Invoice</value>
+    </labels>
+</CustomLabels>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Category__c</fullName>
+    <description>인터페이스 업무 영역 구분</description>
+    <label>Category</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>거래처 관리</fullName>
+                <default>false</default>
+                <label>거래처 관리</label>
+            </value>
+            <value>
+                <fullName>출고정보</fullName>
+                <default>false</default>
+                <label>출고정보</label>
+            </value>
+            <value>
+                <fullName>출지발행</fullName>
+                <default>false</default>
+                <label>출지발행</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,148 @@
+<!--
+  @description       :
+  @author            : geonsang.park@sobetec.com
+  @group             :
+  @last modified on  : 02-06-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   02-06-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" controller="CampaignEditController">
+  <aura:handler name="init" value="{! this }" action="{!c.init}" />
+
+  <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="estimateId" type="String" default="" />
+  <aura:attribute name="isLoaded" type="Boolean" default="false" />
+  <aura:attribute name="estimateHistoryList" type="EstimateHistory__c[]" default="[]" />
+  <!-- <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]"/> -->
+
+  <div style="padding:0 0.5rem;">
+    <aura:if isTrue="{!v.estimateHistoryList != null &amp;&amp; v.estimateHistoryList.length != 0}">
+      <lightning:accordion activeSectionName="{!v.estimateHistoryList[0].Id}">
+        <aura:iteration var="estimateHistoryObj" items="{!v.estimateHistoryList}">
+          <lightning:accordionSection name="{!estimateHistoryObj.Id}"
+            label="{!'Version-' + estimateHistoryObj.Version__c}">
+            <c:JntPanelCmp model="simple" columns="4">
+              <div class="totalCostDiv">
+                <span class="title">Prepared by</span>
+                <ui:outputText value="{!estimateHistoryObj.PreparedBy__r.Name}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Prepared Date</span>
+                <ui:outputDate value="{!estimateHistoryObj.PreparedDate__c}" format="yyyy-MM-dd" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Confirmed by</span>
+                <ui:outputText value="{!estimateHistoryObj.ConfirmedBy__r.Name}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Confirmed Date</span>
+                <ui:outputDate value="{!estimateHistoryObj.ConfirmedDate__c}" format="yyyy-MM-dd" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Manager Approval Status</span>
+                <ui:outputText value="{!estimateHistoryObj.ManagerApprovalStatus__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">PO No</span>
+                <ui:outputText value="{!estimateHistoryObj.PONo__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Email Sent</span>
+                <ui:outputCheckbox value="{!estimateHistoryObj.EmailSent__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Estimate Created Date</span>
+                <ui:outputDate value="{!estimateHistoryObj.EstimateCreatedDate__c}" format="yyyy-MM-dd" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Estimate Created</span>
+                <ui:outputCheckbox value="{!estimateHistoryObj.EstimateCreated__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Version</span>
+                <ui:outputText value="{!estimateHistoryObj.Version__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Client Approval</span>
+                <ui:outputText value="{!estimateHistoryObj.Client_Approval__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Client Approval Date</span>
+                <ui:outputDate value="{!estimateHistoryObj.Client_Approval_Date__c}" format="yyyy-MM-dd" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Client Approval by</span>
+                <ui:outputText value="{!estimateHistoryObj.Client_Approval_By__r.Name}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Final Approval</span>
+                <ui:outputText value="{!estimateHistoryObj.Approval_Status__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Client Reject Reason</span>
+                <ui:outputText value="{!estimateHistoryObj.ClientRejectReason__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Client Approved Comment</span>
+                <ui:outputText value="{!estimateHistoryObj.ApprovedComment__c}" />
+              </div>
+              <div class="totalCostDiv">
+                <span class="title">Comments</span>
+                <ui:outputTextArea value="{!estimateHistoryObj.Comments__c}" />
+              </div>
+            </c:JntPanelCmp>
+            <div
+              style="background-color:#f5deb3;padding:0.1rem 0rem 0rem 0.8rem;border-radius:5px;height:1.8rem;font-size:1.2rem;">
+              Total Costs</div>
+            <c:JntPanelCmp model="simple" columns="5">
+              <div class="mediaPlanDiv">
+                <span class="title">Total Gross Cost</span>
+                <ui:outputCurrency value="{!estimateHistoryObj.TotalMediaCost__c}" />
+              </div>
+              <div class="mediaPlanDiv">
+                <span class="title">Total Media Net Cost</span>
+                <ui:outputCurrency value="{!estimateHistoryObj.TotalMediaNetCost__c}" />
+              </div>
+              <div class="mediaPlanDiv">
+                <span class="title">Total AC Amount</span>
+                <ui:outputCurrency value="{!estimateHistoryObj.TotalACAmount__c}" />
+              </div>
+              <div class="mediaPlanDiv">
+                <span class="title">Total Client Cost</span>
+                <ui:outputCurrency value="{!estimateHistoryObj.Total__c}" />
+              </div>
+              <!-- <div class="mediaPlanDiv">
+                <span class="title">Tax Rate</span>
+                <ui:outputText value="{!estimateHistoryObj.TaxRate__c}" />
+              </div> -->
+              <div class="mediaPlanDiv">
+                <span class="title">Total Client Cost Including Tax</span>
+                <ui:outputCurrency value="{!estimateHistoryObj.TotalAndTax__c}" />
+              </div>
+            </c:JntPanelCmp>
+
+            <aura:if isTrue="{! v.isLoaded}">
+              <div
+                style="background-color:#f5deb3;padding:0.1rem 0rem 0rem 0.8rem;border-radius:5px;height:1.8rem;font-size:1.2rem;">
+                Media Plan</div>
+              <aura:if isTrue="{! v.campaignObj.RecordType.Name == 'Fee'}">
+                <c:FeeCampaignEditSubTabForMediaPlan aura:id="MediaPlanOfEstimate"
+                  mediaPlanList="{! estimateHistoryObj.MediaPlanHistory__r}" isEstimate="true" pageRows="20"
+                  pageRowsOK="20" />
+
+                <aura:set attribute="else">
+                  <c:CampaignEditSubTabForMediaPlan aura:id="MediaPlanOfEstimate"
+                    mediaPlanList="{! estimateHistoryObj.MediaPlanHistory__r}" isEstimate="true" pageRows="20"
+                    pageRowsOK="20" />
+                </aura:set>
+              </aura:if>
+            </aura:if>
+          </lightning:accordionSection>
+        </aura:iteration>
+      </lightning:accordion>
+    </aura:if>
+  </div>
+  <lightning:spinner aura:id="mySpinner" variant="brand" />
+</aura:component>

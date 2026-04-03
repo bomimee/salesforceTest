@@ -1,0 +1,14 @@
+<aura:component  implements="force:appHostable,flexipage:availableForAllPageTypes" access="global" controller="CampaignListController">
+    <lightning:tabset>
+            <lightning:tab onactive="{!c.handleActive}" id="Campaigns">
+                <aura:set attribute="label">
+                    <div>Campaign</div>
+                </aura:set>
+            </lightning:tab>
+            <lightning:tab onactive="{!c.handleActive}" id="Billings">
+                <aura:set attribute="label">
+                    <div>Billing</div>
+                </aura:set>
+            </lightning:tab>
+    </lightning:tabset>
+</aura:component>

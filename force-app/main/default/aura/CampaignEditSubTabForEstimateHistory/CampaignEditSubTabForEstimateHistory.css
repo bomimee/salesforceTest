@@ -1,0 +1,14 @@
+.THIS {
+}
+
+.THIS .cJntPanelCmp .totalCostDiv .title,
+.THIS .cJntPanelCmp .mediaPlanDiv .title{
+  font-weight: 600;
+}
+
+.THIS .cJntPanelCmp .mediaPlanDiv,
+.THIS .cJntPanelCmp .totalCostDiv{
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}

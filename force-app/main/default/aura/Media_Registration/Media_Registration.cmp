@@ -1,0 +1,295 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 11-12-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   03-04-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component
+    implements="force:appHostable,force:hasRecordId,lightning:actionOverride,lightning:isUrlAddressable,flexipage:availableForRecordHome,force:lightningQuickActionWithoutHeader"
+    access="global" controller="MediaRegistrationController">
+
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="btnDisabled" type="Boolean" default="false" />
+    <aura:attribute name="callbackType" type="String" default="" />
+    <aura:attribute name="selectRecordId" type="String" default="" />
+    <aura:attribute name="host" type="String" />
+    <!-- first attribute -->
+    <aura:attribute name="agency" type="String" default="" description="에이전시" />
+    <aura:attribute name="requestName" type="String" description="요청자" />
+    <aura:attribute name="requestId" type="String" description="요청자Id" />
+    <aura:attribute name="requestType" type="String" default="" description="요청형태" />
+    <aura:attribute name="status" type="String" default="" description="상태" />
+    <aura:attribute name="statusDisabled" type="Boolean" default="true" />
+    <aura:attribute name="regDate" type="String" description="등록일" />
+    <aura:attribute name="modDate" type="String" description="수정일" />
+    <aura:attribute name="limitDate" type="String" description="등록일+2" />
+    <aura:attribute name="closeDate" type="String" description="희망마감일" />
+    <aura:attribute name="chargePerson" type="String" default="" description="담당자" />
+    <aura:attribute name="chargeList" type="List" description="담당자" default="[{'label':'--선택--','value':'none'},
+                                                            {'label':'FINANCE', 'value':'FINANCE'},
+                                                            {'label':'NEXUS','value':'NEXUS'}]" />
+    <aura:attribute name="typeList" type="List" description="요청형태 리스트" default="[{'label':'--선택--','value':'none'},
+                                                            {'label':'등록', 'value':'registration'},
+                                                            {'label':'수정','value':'modify'}]" />
+    <aura:attribute name="statusList" type="List" description="상태 리스트" default="[{'label':'--선택--','value':'none'},
+                                                            {'label':'요청사항 등록', 'value':'register'},
+                                                            {'label':'반려','value':'reject'},
+                                                            {'label':'작업 진행 중','value':'inProgress'},
+                                                            {'label':'작업 완료','value':'complete'}]" />
+
+    <!-- 요청시 필요한 attr -->
+    <aura:attribute name="mediaTypeOptions" type="List" description="미디어타입 리스트"
+        default="[{'label':'None','value':'none'}]" />
+    <aura:attribute name="mediaType" type="String" description="선택한 미디어타입" default="" />
+    <aura:attribute name="mediaTypeCode" type="String" default="" description="선택한 미디어타입 코드" />
+    <aura:attribute name="mediaCode" type="String" default="" description="선택한 미디어의 코드" />
+    <aura:attribute name="mediaRecordId" type="String" description="선택한 미디어의 아이디" />
+    <aura:attribute name="creditorCode" type="String" default="" description="선택한 벤더의 코드" />
+    <aura:attribute name="vendorSkip" type="String" default="" description="선택한 벤더의 skip buying 체크" />
+    <aura:attribute name="mediaSkip" type="Boolean" default="false" description="신규등록 할 미디어의 skip buying 체크" />
+    <aura:attribute name="creditorRecordId" type="String" description="선택한 벤더의 아이디" />
+    <aura:attribute name="regMediaName" type="String" description="신규등록 할 미디어의 이름" />
+    <aura:attribute name="mcPercent" type="Integer" description="MediaCommission" />
+    <aura:attribute name="mrRemark" type="String" />
+
+    <lightning:navigation aura:id="navService" />
+    <lightning:overlayLibrary aura:id="overlayLib" />
+    <lightning:notificationsLibrary aura:id="notifLib" />
+    <aura:handler name="change" event="c:LookupChangeEvent" action="{!c.handleGetSelectRecordData}" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <aura:html tag="style">
+        .cMedia_Registration .cJntModalCmp .modal__content,
+        .slds-modal__content{
+        max-height: calc(100vh - 15rem) !important;
+        }
+        .cMedia_Registration.cJntModalCmp .modal__closeBtn {
+        display: none;
+        background:red !important;
+        }
+    </aura:html>
+
+    <c:JntModalCmp isOpen="{!v.isOpen}" title="Media Registration" size="medium">
+        <aura:set attribute="body">
+            <!-- <lightning:input name="Request Name" aura:id="requestName" value="{!v.requestName}" /> -->
+            <div class="wrapper grid">
+                <div>
+                    <span>요청자</span>
+                    <c:Lookup objectType="User" label="요청자" aura:id="userLookup" readOnly="true" showFiveRecent="true"
+                        widthPX="" selectedRecord="{!v.requestId}" selectedRecordId="{!v.requestId}"
+                        selectedRecordTitle="{!v.requestName}" objectIconPath="custom:custom15"
+                        errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup>
+                </div>
+                <div>
+                    <span>요청형태</span>
+                    <lightning:select value="{!v.requestType}" onchange="{!c.handelRequestTypeChange}">
+                        <aura:iteration items="{!v.typeList}" var="item">
+                            <option value="{!item.value}">{!item.label}</option>
+                        </aura:iteration>
+                    </lightning:select>
+                </div>
+                <div>
+                    <span>Agency</span>
+                    <lightning:input aura:id="requestType" value="{!v.agency}" disabled="true" />
+                </div>
+                <div>
+                    <span>상태</span>
+                    <lightning:select value="{!v.status}" disabled="true">
+                        <aura:iteration items="{!v.statusList}" var="item">
+                            <option value="{!item.value}">{!item.label}</option>
+                        </aura:iteration>
+                    </lightning:select>
+                </div>
+                <div>
+                    <span>담당자</span>
+                    <lightning:select value="{!v.chargePerson}">
+                        <aura:iteration items="{!v.chargeList}" var="item">
+                            <option value="{!item.value}">{!item.label}</option>
+                        </aura:iteration>
+                    </lightning:select>
+                </div>
+                <div>
+                    <span>등록일</span>
+                    <lightning:input type="date" aura:id="regDate" value="{!v.regDate}" displayDatePicker="true"
+                        disabled="true" onchange="{!c.handleDateChange}" />
+                </div>
+                <div>
+                    <span>완료 예정일</span>
+                    <lightning:input type="date" aura:id="closeDate" value="{!v.limitDate}" disabled="true"
+                        dateStyle="short" />
+                </div>
+                <div>
+                    <span>수정일</span>
+                    <ui:inputDate format="yyyy-MM-dd" displayDatePicker="true" disabled="true" value="{!v.modDate}" />
+                </div>
+            </div>
+            <!-- <lightning:select label="Agency" value="{!v.agency}">
+                        <aura:iteration items="{!v.agencyList}" var="item">
+                            <option value="{!item.value}">{!item.label}</option>
+                        </aura:iteration>
+                    </lightning:select> -->
+
+
+
+
+
+
+            <aura:if isTrue="{!v.requestType == 'registration'}">
+                <div>
+                    <div class="title">
+                        Media 등록 정보
+                    </div>
+                    <div class="title-info">
+                        <div>
+                            <span>Media Name</span>
+                            <lightning:input name="Name" value="{!v.regMediaName}" required="true"/>
+                        </div>
+                        <div>
+                            <span>Media Type Name</span>
+                            <lightning:select aura:id="mediaType" variant="label-hidden"
+                                onchange="{! c.onChangeMediaType}" value="{!v.mediaType}" class="label-hidden" required="true">
+                                <aura:iteration var="item" items="{! v.mediaTypeOptions}">
+                                    <option value="{! item.value}">{! item.label}</option>
+                                </aura:iteration>
+                            </lightning:select>
+                        </div>
+                        <div style="padding: 0.5rem 0;">
+                            <span>Media Type Code</span>
+                            <ui:outputText aura:id="mediaTypeCode" value="{!v.mediaTypeCode}" />
+                        </div>
+                        <div>
+                            <span>Vendor Name(Creditor Name) </span>
+                            <!-- lookupConditionField="Media__r.Media_Type_Code__c" lookupConditionVal="{!v.mediaType}" -->
+                            <c:Lookup objectType="Vendor__c" label="Vendor Name (Creditor Name)"
+                            aura:id="vendorLookup" readOnly="false" showFiveRecent="true" widthPX=""
+                            lookupDataClear="{!c.handleClear}" objectIconPath="custom:custom15"
+                                errorNum="{!v.lookupErrorNum}">
+                            </c:Lookup>
+                        </div>
+
+                        <!-- <span>Vendor Name (Creditor Name)</span> -->
+                        <div style="padding: 0.5rem 0;">
+                            <span>Vendor Code (Creditor Code)</span>
+                            <ui:outputText aura:id="creditorCode" value="{!v.creditorCode}" />
+                        </div>
+                        <div style="padding: 0.5rem 0;">
+                            <span>Vendor Skip</span>
+                            <ui:outputCheckbox aura:id="vendorSkip" value="{!v.vendorSkip}" />
+                        </div>
+                        <div style="padding: 0.5rem 0;">
+                            <span>Media Skip</span>
+                            <ui:inputCheckbox aura:id="mediaSkip" value="{!v.mediaSkip}" change="{!c.handleMediaSkip}" />
+                        </div>
+                        <div>
+                            <span>Media Commission %</span>
+                            <lightning:input type="percent" name="MCPercent" value="{!v.mcPercent}" required="true" placeholder="Agency Commission 입력하지 마세요!" />
+                        </div>
+                        <div>
+                            <span>Remark</span>
+                            <lightning:textarea name="remark" value="{!v.mrRemark}" />
+                        </div>
+
+                    </div>
+                </div>
+                <aura:set attribute="else">
+                    <aura:if isTrue="{!v.requestType == 'modify'}">
+                        <div>
+                            <div class="title">
+                                Media 수정 정보
+                            </div>
+                            <div class="title-info">
+                                <div>
+                                        <span>Media Type Name</span>
+                                        <lightning:select aura:id="mediaType" variant="label-hidden"
+                                            onchange="{! c.onChangeMediaType}" value="{!v.mediaType}"
+                                            class="label-hidden">
+                                            <aura:iteration var="item" items="{! v.mediaTypeOptions}">
+                                                <option value="{! item.value}">{! item.label}</option>
+                                            </aura:iteration>
+                                        </lightning:select>
+                                    </div>
+                                    <div style="padding: 0.5rem 0;">
+                                        <span>Media Type Code</span>
+                                        <ui:outputText aura:id="mediaTypeCode" value="{!v.mediaTypeCode}" />
+                                    </div>
+                                <div>
+                                    
+                                    <span>Media Name(전)</span>
+                                    <c:Lookup objectType="Media__c" label="Media Name(전)" aura:id="mediaLookup"
+                                        readOnly="false" showFiveRecent="true" widthPX=""
+                                        lookupDataClear="{!c.handleMediaClear}"
+                                        lookupConditionField="Media_Type_Code__c" lookupConditionVal="{!v.mediaType}"
+                                        objectIconPath="custom:custom15" errorNum="{!v.lookupErrorNum}">
+                                    </c:Lookup>
+                                </div>
+                                <div>
+                                    <span>Media Name(후)</span>
+                                    <lightning:input name="Name" value="{!v.regMediaName}" placeholder="변경 시 입력해주세요." />
+                                </div>
+                                <div style="padding: 0.5rem 0;">
+                                    <span>Media Code</span>
+                                    <ui:outputText aura:id="mediaCode" value="{!v.mediaCode}" />
+                                </div>
+
+
+
+                                <!-- <span>Vendor Name (Creditor Name)</span> -->
+                                <!-- <span>Media Name(전)</span> -->
+
+
+
+                                <!-- lookupDataClear="{!c.handleClear}" -->
+                                <div>
+                                    <span>Vendor Name(Creditor Name) </span>
+                                    <c:Lookup objectType="MediaVendorMapping__c" label="Vendor Name (Creditor Name)"
+                                        aura:id="vendorLookup" readOnly="true" showFiveRecent="true" widthPX=""
+                                        lookupConditionField="Media__c" lookupConditionVal="{!v.mediaRecordId}"
+                                        lookupDataClear="{!c.handleClear}" objectIconPath="custom:custom15"
+                                        errorNum="{!v.lookupErrorNum}">
+                                    </c:Lookup>
+                                </div>
+                                <div>
+                                    <span>Vendor Code (Creditor Code)</span>
+
+                                    <ui:outputText aura:id="creditorCode" value="{!v.creditorCode}" />
+                                </div>
+                                <div>
+                                    <span>Vendor Skip</span>
+
+                                    <ui:outputCheckbox aura:id="vendorSkip" value="{!v.vendorSkip}" />
+                                </div>
+                                <div style="padding: 0.5rem 0;">
+                                    <span>Media Skip</span>
+                                    <ui:inputCheckbox aura:id="mediaSkip" value="{!v.mediaSkip}" />
+                                </div>
+                                <div>
+                                    <span>Media Commission %</span>
+                                    <lightning:input type="percent" name="MCPercent" value="{!v.mcPercent}" placeholder="Agency Commission 입력하지 마세요!" />
+                                </div>
+                                <div>
+                                    <span>Remark</span>
+                                    <lightning:textarea name="remark" value="{!v.mrRemark}" />
+                                </div>
+
+                            </div>
+                        </div>
+                    </aura:if>
+                </aura:set>
+            </aura:if>
+        </aura:set>
+        <aura:set attribute="footer">
+            <div class="modal-footer-right">
+                <lightning:button class="modal__button_create" label="Create" onclick="{! c.onClickCreate }"
+                    disabled="{! v.btnDisabled}" />
+                <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }"
+                    disabled="{! v.btnDisabled}" />
+            </div>
+        </aura:set>
+    </c:JntModalCmp>
+
+</aura:component>

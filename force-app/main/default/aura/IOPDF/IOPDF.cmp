@@ -1,0 +1,111 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId"
+  access="global" controller="IOPDFController">
+  <aura:attribute name="recordId" type="String" />
+  <aura:attribute name="name" type="String" />
+  <aura:attribute name="isLoaded" type="boolean" default="false" />
+  <aura:attribute name="vfHost" type="String" default='' />
+  <aura:attribute name="url" type="String" default="" />
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+  <aura:attribute name="IOIds" type="String" default="" />
+  <aura:attribute name="isMobile" type="boolean" default="false" />
+  <aura:attribute name="isSettingOpen" type="Boolean" default="false" />
+  <aura:attribute name="ableOptionField" type="List" default="[]" />
+  <aura:attribute name="selectedField" type="List" default="[]" />
+
+  <!-- <aura:handler name="init" value="{!this}" action="{!c.init}" /> -->
+  <aura:handler name="change" value="{!v.isOpen }" action="{! c.init}" />
+
+  <!-- Revive Modal Background Scroll -->
+  <!-- <aura:handler name="closeModalEvent" event="c:PassVariablesEvent" action="{!c.closeModal2}"/> -->
+
+  <!-- <aura:html tag="style">
+        .cJntModalCmp .slds-modal__container:has(.cIOPDF){
+
+        }
+    </aura:html> -->
+
+    <aura:html tag="style">
+      .modalInModal:has(#modal-heading-01){
+        background-color: rgba(0, 0, 0, 0.25);
+      }
+    </aura:html>
+
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <c:JntModalCmp isOpen="{! v.isOpen}" title="Preview PDF" size="medium">
+    <aura:set attribute="body">
+      <aura:if isTrue="{! v.isOpen}">
+        <div aura:id="ex_content" class="frame_wrap">
+          <div aura:id="Guide"
+            style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+            Please Wait...
+          </div>
+          <aura:if isTrue="{!not(v.isMobile)}">
+            <div aura:id="frame" class="off">
+              <iframe name="pdfpage" aura:id="pdfpage" src="{!v.url}" onload="{!c.handleIframeLoad}" width="100%"
+                frameBorder="0" id="pdfpage" />
+
+            </div>
+          </aura:if>
+          <aura:if isTrue="{!v.isMobile}">
+            <div aura:id="mobileFrame" class="off"
+              style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+              <!-- <c:PI_PDF_Detail PDFDataWrapper="{!v.PDFDataWrapper}" PDFType="OfferSheet" />-->
+            </div>
+          </aura:if>
+          <lightning:spinner alternativeText="Loading" size="medium" variant="brand"
+            class="spinner-save backgroundSpinner off" aura:id="spinner" />
+        </div>
+      </aura:if>
+    </aura:set>
+    <aura:set attribute="footer">
+      <div class="QPDF-footer">
+        <lightning:buttonIcon iconName="utility:settings" alternativeText="Settings" onclick="{!c.handleSetting}"
+          size='Large' variant="label-hidden" />
+      </div>
+      <div>
+        <lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleClose}" />
+      </div>
+      <!-- <div aura:id="SelectedBtn" class="modal-footer slds-modal__footer slds-size_1-of-1"> 
+                <aura:if isTrue="{!!v.isMobile}" >
+                    <div style="float:left">
+                        <lightning:buttonIcon  iconName="utility:settings"  variant="border-filled" alternativeText="Settings" title="Settings" onclick="{! c.handleSetting }" />
+                    </div>
+                </aura:if>
+                <lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleClose}"/>
+               <lightning:button variant="Brand" class="slds-button" label="{!$Label.c.Save}" onclick="{!c.handleSave}"/>
+            </div> -->
+    </aura:set>
+
+  </c:JntModalCmp>
+
+  <!-- Setting Modal in PDF Modal -->
+  <aura:if isTrue="{! v.isSettingOpen }">
+    <div role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+      class="slds-modal slds-fade-in-open modalInModal">
+      <div class="slds-modal__container">
+        <div class="slds-modal__header">
+          <h2 id="modal-heading-01" class="slds-text-heading_medium">Settings</h2>
+        </div>
+        <div class="slds-modal__content" aura:id="choiceRadio3">
+          <div class="slds-m-around_xx-large">
+            <lightning:dualListbox aura:id="selectField" name="Field" label="Select Field" sourceLabel="Available Field"
+              selectedLabel="Selected Field" options="{!v.ableOptionField }" value="{!v.selectedField}"
+              onchange="{!c.handleFieldChange}" />
+          </div>
+        </div>
+        <div class="slds-modal__footer">
+          <lightning:button variant="neutral" label="Cancel" onclick="{! c.closeModal }" />
+          <lightning:button variant="brand" label="Save" onclick="{!c.handleSelectedList}" />
+        </div>
+      </div>
+    </div>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+  </aura:if>
+
+
+
+
+</aura:component>

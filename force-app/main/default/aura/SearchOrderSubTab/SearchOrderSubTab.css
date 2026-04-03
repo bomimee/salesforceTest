@@ -1,0 +1,290 @@
+.THIS {
+  /* background-color: #F8F9FA; */
+  /* height: calc(100vh - 12.8rem); */
+  display: flex;
+  flex-direction: column;  
+}
+
+.THIS:has(.campaign){
+  height: calc(100vh - 13rem);
+}
+
+.THIS::-webkit-scrollbar {
+  height: 14px;
+  width: 14px;
+}
+.THIS::-webkit-scrollbar-thumb {
+  outline: none;
+  border-radius: 1.2rem;
+  border: 4px solid transparent;
+  box-shadow: inset 6px 6px 0 rgba(34, 34, 34, 0.15);
+}
+.THIS::-webkit-scrollbar-thumb:hover {
+  border: 4px solid transparent;
+  box-shadow: inset 6px 6px 0 rgba(34, 34, 34, 0.3);
+}
+.THIS::-webkit-scrollbar-track {
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.THIS div table.neutralTable {
+  table-layout: fixed;
+  border-bottom: 1px solid #c0c0c0;
+  border-top: 1px solid #c0c0c0;
+  /*border-right:1px solid #c0c0c0;*/
+  border-spacing: 0px;
+}
+
+.THIS div table.neutralTable th {
+  border-left: 1px solid #c0c0c0;
+  border-top: 0px solid #c0c0c0;
+  background-color: #69B076;
+  padding: 0px 2px;
+  height: 1rem;
+  text-align: left;
+  color: #FFFFFF;
+}
+
+.THIS div table.neutralTable td {
+  /*border-top:1px solid #c0c0c0;*/
+  border-bottom: 1px solid #c0c0c0;
+  border-left: 1px solid #c0c0c0;
+  padding: 2px;
+  height: 1.5rem;
+  word-wrap: break-word;
+  white-space: normal;
+}
+
+.THIS div table.neutralTable thead {
+  display: block;
+  width: calc(100% - 17px);
+  overflow-x: hidden;
+}
+
+.THIS div table.neutralTable thead tr {
+  display: table-row;
+}
+
+.THIS div table.neutralTable tbody tr {
+  display: table-row;
+}
+
+.THIS div table.neutralTable tbody {
+  display: block;
+  min-height: 180px;
+  max-height: 500px;
+  width: 100%;
+  overflow-y: scroll;
+  overflow-x: scroll;
+}
+
+.THIS div table.neutralTable td.plan {
+  padding-left: 2rem;
+}
+
+.THIS div table.neutralTable td.mediaplan {
+  padding-left: 4rem;
+}
+
+.THIS div table.neutralTable td.centerCol,
+.THIS div table.neutralTable th.centerCol {
+  text-align: center;
+}
+
+.THIS div table.neutralTable td.noLine {
+  border-top: 0px;
+}
+
+.THIS div table.neutralTable tr.estimateLine td {
+  background-color: #D9F9DF;
+}
+
+.THIS div table.neutralTable tr.bookingItemLine td {
+  background-color: #FFF4F4;
+}
+
+.THIS div table.neutralTable tr.bookingItemLineForBilling td {
+  background-color: rgb(225, 243, 237);
+}
+
+.THIS div table.neutralTable tr.fontNormal th,
+.THIS div table.neutralTable tr th.fontNormal {
+  font-weight: normal;
+}
+
+.THIS div table.neutralTable label.slds-m-right_xxx-small {
+  margin-right: 0rem;
+}
+
+.THIS div table.neutralTable label.slds-form-element__label {
+  display: none;
+}
+
+.THIS div table.neutralTable .uiInput--checkbox input,
+.THIS div table.neutralTable input.uiInput--checkbox {
+  display: inline-block;
+}
+
+.THIS input[type="number"]::-webkit-outer-spin-button,
+.THIS input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0;
+}
+
+.THIS .cancelBtn {
+  background-color: #ffa500;
+  border-color: #ffa500;
+  color: #FFF;
+}
+
+.THIS .cancelReBtn {
+  background-color: #d2b48c;
+  border-color: #d2b48c;
+  color: #FFF;
+}
+
+.THIS .cancelDelBtn {
+  background-color: #c0c0c0;
+  border-color: #c0c0c0;
+  color: #FFF;
+}
+
+.THIS .borderBottom {
+  border-bottom: 1px solid #c0c0c0;
+}
+
+/* Serach Box Toggle */
+.THIS .searchbox-wrapper {
+  /* position: sticky;
+  z-index: 5;
+  padding: 0.5rem;
+  top: 47px;
+  background-color: #fff; */
+}
+
+
+.THIS .SearchBox{
+  position: relative;
+  border-radius: 0.5rem;
+  border: 1px solid #D7DAE0;
+  /* overflow: hidden; */
+  background-color: #fff;
+  margin: 0.5rem;
+  width: calc(100vw - 3.8rem);
+}
+
+.THIS .panelHeader{
+  width: 17%;
+  min-width:13rem;
+  color: #0080FF;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 16px 24px;
+  border-radius: 0.5rem 0.5rem 0 0;
+  cursor: pointer;
+}
+
+.THIS .panelStyle050{
+  border: none !important;
+  margin: 0 !important;
+  margin-top: 1rem !important;
+}
+
+
+.THIS .chevrondownBtn svg{
+  fill: #0080FF;
+}
+
+/* Buttons  */
+.THIS .button-div{
+  /* margin: 1.25rem; */
+  /* width: 100%; */
+  display: flex;
+  justify-content: space-between;
+  margin: 0.75rem;
+  width: calc(100vw - 4rem);
+}
+
+.THIS .SearchButton{
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+}
+
+/* Button Design Custom */
+.THIS .button-div .slds-button{
+  --slds-c-button-color-background: #0080FF;
+  --slds-c-button-color-border: none;
+}
+
+/* Select Toggle Button */
+.THIS .button-div .slds-checkbox_toggle [type=checkbox]+.slds-checkbox_faux_container .slds-checkbox_on,
+.THIS .button-div .slds-checkbox_toggle [type=checkbox]+.slds-checkbox_faux_container .slds-checkbox_off{
+  display: none;
+}
+
+.THIS .label-hidden > label {
+  display: none;
+}
+
+.THIS .row1  {
+  display: flex;
+  /* justify-content: space-between; */
+  gap: 2rem;
+  margin-bottom: 0.5rem;
+}
+.THIS .row2 {
+  display: flex;
+  /* justify-content: flex-start; */
+  gap: 2rem;
+}
+.THIS .row3 {
+  display: flex;
+  /* justify-content: flex-start; */
+  gap: 2rem;
+}
+
+.THIS .width18 {
+  width: 18%;
+}
+.THIS .width21 {
+  width: 21%;
+}
+
+.THIS .cNewBillingTab{
+  overflow: hidden !important;
+  flex: auto;
+}
+
+.THIS .cNewBillingTab .wrapper{
+  height: calc(100% - 0.5rem);
+  border: none;
+  border-left: 1px solid #fff;
+  border-radius: 0;
+}
+.THIS .cNewBillingTab .wrapper:has(.campaign){
+  border: 1px solid #d7dae0 !important;
+  border-radius: 0.5rem !important;  
+}
+
+.THIS .cNewBillingTab .wrapper:has(.campaign) .container2{
+  overflow: overlay;
+}
+
+.THIS .width21 .uiInput--input .input,
+.THIS .width21 .slds-select_container .slds-select,
+.THIS .width21 .slds-input{
+  min-height: calc(2.125rem + 2px) !important;
+  border: 1px solid #c9c9c9 !important;
+}
+
+
+/* 2023-10-20 Search Box 열림 default */
+.THIS .panelStyle050 .panelHeader{
+  display: none;
+}
+
+.THIS .width21 p{
+  margin-bottom: 0.25rem;
+}

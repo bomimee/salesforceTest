@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fee</fullName>
+    <active>true</active>
+    <label>Fee</label>
+    <picklistValues>
+        <picklist>SelectedMediaType__c</picklist>
+        <values>
+            <fullName>CATV-WPP Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>CIS Fee %28Choreograph Intelligence Services%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cable TV</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Content and Production</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Content-GOAT</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Digital Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Digital_Non Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fee %28unrelated to digital media type%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fee %28unrelated to media type%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Magazine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Newspaper</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>OOH-WPP Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outdoor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Programmatic</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RDT Fee %28DIgital%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RDT Fee %28Traditional%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Radio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>SEO</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Search</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Non Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>TV</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>eCommerce on platform</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status__c</picklist>
+        <values>
+            <fullName>Billing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Executing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Order</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Planning</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

@@ -1,0 +1,414 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 07-24-2025
+  @last modified by  : JangJunHee
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   08-30-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component
+  implements="force:appHostable,force:hasRecordId,lightning:actionOverride,lightning:isUrlAddressable,flexipage:availableForRecordHome,force:lightningQuickActionWithoutHeader"
+  access="global" controller="EmailTemplateController">
+
+  <aura:attribute name="tempInfo" type="Object" default="" />
+  <aura:attribute name="setData" type="String" default="" />
+  <aura:attribute name="inputSubject" type="String" default="" />
+  <aura:attribute name="inputData" type="String" default="" />
+  <aura:attribute name="languageOptions" type="List" default="[]" />
+  <aura:attribute name="isLoading" type="Boolean" default="false" />
+  <aura:attribute name="recordId" type="String" default="" />
+  <aura:attribute name="description" type="String" default="" />
+  <aura:attribute name="emailLists" type="List" default="[]" />
+  <aura:attribute name="user" type="String" default="" />
+  <aura:attribute name="fileList" type="List" />
+  <aura:attribute name="isOpen" type="Boolean" default="true" />
+  <aura:attribute name="isOpenPopup" type="Boolean" default="true" />
+  <aura:attribute name="isToggle" type="Boolean" default="true" />
+  <aura:attribute name="isMobile" type="Boolean" default="false" />
+  <aura:attribute name="clinetEmail" type="String" default="" />
+  <aura:attribute name="ccEmail" type="String" default="" />
+
+  <aura:attribute name="pageName" type="String" default="Billing_PDF" />
+  <aura:attribute name="tempName" type="String" default="Billing_Approval" />
+  <aura:attribute name="targetObj" type="String" default="Billing" />
+
+  <aura:attribute name="isMain" type="Boolean" default="false" />
+  <aura:attribute name="isChk" type="Boolean" default="false" />
+  <aura:attribute name="isResend" type="Boolean" default="false" />
+
+  <aura:attribute name="fileLoading" type="Boolean" default="false" />
+
+  <aura:attribute name="utility_icons" type="String" default="utility:up" />
+  <aura:attribute name="utility_open" type="Boolean" default="true" />
+
+  <aura:attribute name="recordTypeName" type="String" default="" />
+  <aura:attribute name="defaultOption" type="String" default="" />
+  <aura:attribute name="gcOptions" type="List" default="[
+  {'label':'Multi-Line','value':'GC_O_M'},
+  {'label':'Total (Single-Line)','value':'GC_O_T'}]"/>
+  <aura:attribute name="acOptions" type="List" default="[
+  {'label':'Multi-Line','value':'AC_O_M'},
+  {'label':'Total (Single-Line)','value':'AC_O_T'}]"/>
+  <aura:attribute name="cnOptions" type="List" default="[
+  {'label':'Multi-Line','value':'CN_O_M'},
+  {'label':'Total (Single-Line)','value':'CN_O_T'}]"/>
+  <aura:attribute name="gcacOptions" type="List" default="[
+  {'label':'Media cost Multi-Line + AC Multi-Line','value':'GC_AC_M'},
+  {'label':'Media cost Total (Single-Line) + AC Total (Single-Line)','value':'GC_T_AC_T'}]"/>
+  <!-- {'label':'Media cost Multi-Line + AC Total (Single-Line)','value':'GC_M_AC_T'}, -->
+  <aura:attribute name="groupGcOptions" type="List" default="[
+  {'label':'Multi-Line','value':'G_GC_O_M'},
+  {'label':'Total(Single-Line)','value':'G_GC_O_T'}]"/>
+  <aura:attribute name="groupAcOptions" type="List" default="[
+  {'label':'Multi-Line','value':'G_AC_O_M'},
+  {'label':'Total (Single-Line)','value':'G_AC_O_T'}]"/>
+  <aura:attribute name="groupCnOptions" type="List" default="[
+  {'label':'Multi-Line','value':'G_CN_O_M'},
+  {'label':'Total (Single-Line)','value':'G_CN_O_T'}]"/>
+  <aura:attribute name="groupGcAcOptions" type="List" default="[
+  {'label':'Media cost Multi-Line + AC Multi-Line','value':'G_GC_AC_M'},
+  {'label':'Media cost Total (Single-Line) + AC Total (Single-Line)','value':'G_GC_T_AC_T'}]"/>
+  <!-- {'label':'Media cost Multi-Line + AC Total (Single-Line)','value':'G_GC_M_AC_T'}, -->
+
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:method name="deleteAction" action="{!c.deleteTarget}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+
+  <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+  <aura:method name="actionDataLoading" action="{!c.dataLoading}"/>
+ 
+  <!-- <aura:handler name="change" value="{!v.isOpen }" action="{! c.handleOpen}"/> -->
+
+  <!-- UTIL -->
+  <lightning:navigation aura:id="navService" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <lightning:notificationsLibrary aura:id="notifLib" />
+
+
+  <aura:html tag="style">
+    .slds-modal__content:has(.cSendInvoice) {
+      height:fit-content !important;
+      max-height:none !important;
+      <!-- min-height:87vh; -->
+      padding:0;
+      overflow-y:hidden;
+    }
+    .sendInvoiceWrap .slds-modal__header.cSendInvoice {
+      position: sticky;
+      top: 0;
+      z-index:3;
+    }
+    footer.cSendInvoice {
+      position:sticky;
+      bottom:0
+    }
+    .panel > .slds-modal__container:has(.cSendInvoice) {
+      <!-- width: fit-content !important;
+      max-width: 40vw !important; -->
+      max-height: 100rem;
+      max-width: none !important;
+      width: 60% !important;
+      <!-- 2023-10-17 모달 위치 -->
+      position: absolute !important;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%,-50%);
+      display: block !important;
+      height: unset !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+    }
+
+    .footer-box .modal__footer_directional .slds-button:first-child{
+      float: none;
+    }
+    .footer-box .slds-m-right_x-small{
+      margin-right: 0;
+    }
+
+    .slds-modal__content.cSendInvoice .slds-grid{
+      flex-direction: column;
+    }
+
+    .slds-modal__header.cSendInvoice{
+      position: sticky !important;
+      top: 0 !important;
+      background: #fff !important;
+      z-index: 1 !important;
+    }
+
+    .slds-p-around--medium{
+      padding: 0 !important;
+    }
+
+    .cSendInvoice .slds-spinner_container{
+      height: 100%;
+      <!-- top: -60px !important; -->
+      top: 0 !important;
+    }
+    header.cSendInvoice ~ .slds-modal__content {
+      height:auto;
+      max-height:70vh;
+    }
+    header.cSendInvoice ~ .slds-modal__content.submit-email {
+      display:flex;
+      justify-content:flex-start;
+      align-items: center;
+      gap:5rem;
+      height:auto;
+      max-height:70vh;
+      padding:3rem;
+    }
+    
+  </aura:html>
+
+
+
+
+  <!-- <div class="sendInvoiceWrap">
+    
+  </div> -->
+  <aura:if isTrue="{!v.isOpen}">
+  <header class="slds-modal__header">
+    <h2 id="modal-heading-01" style="font-size: 1.25rem; line-height:1.25;">Send Email</h2>
+  </header>
+
+  <aura:if isTrue="{!! v.isLoading}">
+    <!-- Spinner -->
+    <!-- <lightning:spinner aura:id="mySpinner" variant="brand" class="" /> -->
+        <div aura:id="spinnerDiv" class="" style="width:100%;height:540px; position: relative;" >
+            <lightning:spinner aura:id="mySpinner" variant="brand" class="" />
+        </div>
+
+    <aura:set attribute="else">
+      <aura:if isTrue="{!v.isMain}">
+        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1" >
+
+        <lightning:layout>
+          <div class="bodyWrap">
+            <!-- Upload Files -->
+            <div aura:id="isFoldDiv" class="foldItem" isTrue="{!v.isFoldUp}">
+              <lightning:layoutItem size="12" padding="around-small">
+                <div style="overflow-y: auto; display:flex; gap:1rem;">
+                  <lightning:fileUpload name="{!v.recordId}" recordId="{!v.recordId}" multiple="true" variant="label-hidden"
+                    onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn"
+                    fileFieldName="From_RecordId_fileupload__c" fileFieldValue="{!v.recordId}" />
+                  <table class="slds-table slds-table_cell-buffer slds-table_bordered"
+                    aria-label="Example default base table of Opportunities">
+                    <thead>
+                      <tr class="slds-line-height_reset">
+                        <th class="" scope="col">
+                          <div class="slds-truncate" title="File Name">File Name</div>
+                        </th>
+                        <th class="" scope="col">
+                          <div class="slds-truncate" title="File Size">Size</div>
+                        </th>
+                        <th class="" scope="col">
+    
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <aura:if isTrue="{!v.fileLoading}">
+                        <lightning:spinner aura:id="fileSpinner" variant="brand" class="" />
+                      </aura:if>
+    
+                      <aura:if isTrue="{! not(empty(v.fileList))}">
+    
+                        <aura:iteration items="{!v.fileList}" var="file" indexVar="idx">
+                          <tr class="slds-hint-parent">
+    
+                            <th data-label="File Name" scope="row">
+                              <div class="slds-truncate" title="File Name" style="width:100%">
+                                <a href="" data-index="{!idx}" title="{!file.fileName}"
+                                  onclick="{!c.fileDetail}">{!file.fileName}</a>
+                              </div>
+                            </th>
+                            <td data-label="File Size">
+                              <div class="slds-truncate" title="File Size">{!file.unitData.size}
+                                {!file.unitData.unit}</div>
+                            </td>
+                            <td>
+                              <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                value="{!file.contentDocumentId}" onclick="{! c.handleDelete }" />
+                            </td>
+    
+    
+                          </tr>
+    
+                        </aura:iteration>
+                        <aura:set attribute="else">
+                          <tr class="slds-hint-parent">
+                            <td colspan="2">
+                              No Data
+                            </td>
+                          </tr>
+                        </aura:set>
+                      </aura:if>
+                    </tbody>
+                  </table>
+                </div>
+              </lightning:layoutItem>
+    
+              <lightning:layout multipleRows="true">
+                <!-- To -->
+                <lightning:layoutItem size="12">                 
+                  <div class="input-wrap">
+                    <div class="label">
+                      <span>To</span>
+                      <lightning:helptext
+                      content="If you want to send to multiple destinations, please add ',' to the address.      ex) a@test.co.kr,b@test.co.kr,c@test.co.kr" />
+                    </div>
+                    <lightning:input type="text" value="{!v.clinetEmail}" variant="label-hidden" class="" />  
+                  </div>                                
+                </lightning:layoutItem>
+                <!-- CC -->
+                <lightning:layoutItem size="12">
+                  <div class="input-wrap">
+                    <div class="label">
+                      <span>CC</span>
+                      <lightning:helptext
+                        content="If you want to send to multiple destinations, please add ',' to the address.      ex) a@test.co.kr,b@test.co.kr,c@test.co.kr" />
+                    </div>
+                    <lightning:input type="text" value="{!v.ccEmail}" variant="label-hidden" class=""/>
+                  </div>                  
+                 
+                </lightning:layoutItem>
+                  
+                <!-- Subject -->
+                <lightning:layoutItem size="12">
+                    <lightning:input type="text" value="{!v.inputSubject}" label="Subject" variant="" class="" />
+                </lightning:layoutItem>
+                  
+                <!-- Description -->
+                <lightning:layoutItem size="12" class="descriptionLabel">
+                  <lightning:textarea value="{!v.inputData}" label="Body" class="long-text"
+                    onchange="{!c.handleContext}" />
+                </lightning:layoutItem>
+              </lightning:layout>
+            </div>
+  
+            <!-- Invoice Template -->
+            <lightning:layoutItem size="12">
+              <div class="slds-form-element" style="width: 100%; overflow-y: hidden;">
+                <div id="request-template" class="slds-form-element__control slds-box slds-box_xx-small email-temp"></div>
+              </div>
+            </lightning:layoutItem>
+          </div>
+
+        </lightning:layout>
+        </div>
+      </aura:if>
+      <aura:if isTrue="{! v.isChk}">
+        <div class="slds-modal__content submit-email" id="modal-content-id-1">
+          <lightning:icon iconName='standard:email' alternativeText='email' size='large' title='email'></lightning:icon>
+          <div style="font-size:1rem; font-weight:bold;">재발송 하시겠습니까?</div>
+        </div>
+      </aura:if>
+    </aura:set>
+  </aura:if>
+
+  <footer class="slds-modal__footer slds-modal__footer_directional">
+    <div class="footer-box">
+      <aura:if isTrue="{! v.isMain}">
+        <button class="up-button" onclick="{!c.handleOpenUp}" data-isopen="{! v.utility_open }" data-name="utility">
+          <lightning:icon iconName="{!v.utility_icons}"  alternativeText='up' size='xx-small' title='up' aura:id="utilityUpDown"></lightning:icon>
+        </button>
+        <aura:set attribute="else">
+          <div></div>
+        </aura:set>
+      </aura:if>
+
+      <div>
+        <lightning:button class=" slds-m-right_x-small slds-button slds-button_neutral" label="Cancel"
+          onclick="{!c.handleCancel }" />
+          <aura:if isTrue="{! v.isChk}">
+            <lightning:button class="slds-button slds-button_neutral" variant="brand" label="Yes"
+            onclick="{!c.handleSendTemplate}" />
+          </aura:if>
+          <aura:if isTrue="{! v.isMain}">
+            <lightning:button class="slds-button slds-button_neutral" variant="brand" label="Submit"
+              onclick="{!c.handleSubmit}" />
+          </aura:if>
+      </div>
+    </div>
+  </footer>
+</aura:if>
+<c:JntModalCmp isOpen="{!v.isOpenPopup}" title="Invoice">
+      <aura:set attribute="body">
+        <div class="{!v.recordTypeName == 'Campaign' ? 'slds-modal__content invoiceRadio' : 'slds-modal__content invoiceRadioFee'}" aura:id="choiceRadio">
+          <div>
+            <div style="font-size: 1.15rem !important;
+                        font-weight: 600 !important;
+                        margin: 0.5rem 0 0.75rem 0 !important;
+                        color: #0A2756 !important;">
+                        WPP Media-Centric
+          </div>
+            <aura:if isTrue="{!v.recordTypeName == 'Campaign'}">
+              <lightning:radioGroup name="radioGroup" label="Media Cost" options="{!v.gcOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.acOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Credit Note" options="{!v.cnOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Media Cost + Agency Commission" options="{!v.gcacOptions}"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+              <aura:set attribute="else">
+                <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.acOptions}" style="margin-bottom: 10px;"
+                value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+                <!-- <lightning:radioGroup name="radioGroup" label="Only Credit Note" options="{!v.cnOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />             -->
+              </aura:set>
+            </aura:if>
+          </div>
+          <div>
+            <div style="font-size: 1.15rem !important;
+            font-weight: 600 !important;
+            margin: 0.5rem 0 0.75rem 0 !important;
+            color: #0A2756 !important;">
+            Client-Centric
+            </div>
+            <aura:if isTrue="{!v.recordTypeName == 'Campaign'}">
+              <lightning:radioGroup name="radioGroup" label="Media Cost" options="{!v.groupGcOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+            <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.groupAcOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+            <lightning:radioGroup name="radioGroup" label="Credit Note" options="{!v.groupCnOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Media Cost + Agency Commission" options="{!v.groupGcAcOptions}"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+              <aura:set attribute="else">
+                <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.groupAcOptions}" style="margin-bottom: 10px;"
+                  value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+                <!-- <lightning:radioGroup name="radioGroup" label="Only Credit Note" options="{!v.groupCnOptions}" style="margin-bottom: 10px;"
+                  value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" /> -->
+              </aura:set>
+            </aura:if>
+          </div>
+      </div>
+      </aura:set>
+      <aura:set attribute="footer">
+        <div class="modal-footer-right">
+          <lightning:button class="modal__button_create" label="Next" onclick="{! c.onClickNext }" />
+          <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+        </div>
+      </aura:set>
+    </c:JntModalCmp>
+
+
+
+
+
+  <!-- <div aura:id="spinnerDiv" class="slds-spinner_container">
+        <lightning:spinner aura:id="mySpinner" variant="brand" class="" />
+    </div> -->
+
+
+
+
+
+</aura:component>

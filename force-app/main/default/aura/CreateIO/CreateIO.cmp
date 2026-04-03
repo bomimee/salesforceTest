@@ -1,0 +1,62 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:hasRecordId,force:hasSObjectName" access="global" controller="CreateIOController">
+    <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}"/>
+    <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]"/>
+    <aura:attribute name="mediaPlanDetailList" type="MediaPlanDetail__c[]" default="[]"/>
+    
+    <aura:attribute name="ioOwnerId" type="String" default=""/>
+    <aura:handler name="init" value="{! this }" action="{!c.doInit}"/>
+
+    <aura:attribute name="orderRecord" type="Object"/>
+    <aura:attribute name="targetOrderObj" type="Order__c" default="{sobjectType:'Order__c'}"/>
+    <aura:attribute name="IsCreateIODisable" type="Boolean" default="false"/>
+    <aura:attribute name="IsReviseDisable" type="Boolean" default="false"/>
+    <aura:attribute name="CurrentUser" type="Object"/>
+
+    <!-- 
+    <aura:attribute name="start" type="Integer" default="0" />
+    <aura:attribute name="end" type="Integer" default="10" />
+    <aura:attribute name="pageRows" type="Integer" default="10" />
+    <aura:attribute name="pageRowsOK" type="Integer" default="10" />
+    <aura:attribute name="target" type="String" default="CreateIO" /> 
+    -->
+
+    <aura:handler name="init" value="{! this }" action="{!c.doInit}"/>
+    
+
+    <force:recordData aura:id="recordOrderEditor"
+        layoutType="FULL"
+        fields="['Estimate__c','Estimate__r.Name','Cancel__c','MediaPlanDetail__c','MediaPlanDetail__r.IO__c', 'MediaPlanDetail__r.MediaPlan__c']"
+        recordId="{!v.recordId}"
+        targetRecord="{!v.orderRecord}"
+        targetFields="{!v.targetOrderObj}"
+        recordUpdated="{!c.handleRecordUpdated}"
+        mode="VIEW"
+    />
+
+    <force:recordData recordId="{!$SObjectType.CurrentUser.Id}"
+        fields="Profile.Name"
+        targetFields="{!v.CurrentUser}"
+        recordUpdated="{!c.handleUserRecordUpdated}"/>
+
+
+    <div>
+        <lightning:card iconName="custom:custom30">
+            <aura:set attribute="title">
+                <div style="font-weight:bold;">Media Plan</div>
+            </aura:set>
+            <aura:set attribute="actions">
+                <lightning:button label="Create IO" variant="brand" onclick="{!c.doCreateIO}" disabled="{! v.IsCreateIODisable}"/>
+                <c:ReviseOrderIO aura:id="reviseCmp" IsDisable="{! v.IsReviseDisable}" targetObj="{! v.targetOrderObj}" buttonClickEvent="{! c.onClickRevise}"></c:ReviseOrderIO>
+            </aura:set>
+            <!-- 2023-11-21 주석 처리 
+            <div style="border-top:1px solid #c0c0c0;padding:0.3rem 0.3rem 0rem;">
+                <c:CampaignEditSubTabForMediaPlan campaignObj="{!v.campaignObj}" mediaPlanList="{!v.mediaPlanList}" 
+                    isEstimate="false" isOrder="true" orderId="{!v.targetOrderObj.Id}" 
+                    start="{!v.start}" end="{! v.end}" pageRows="{! v.pageRows}"  pageRowsOK="{! v.pageRowsOK}"/>
+            </div> 
+            -->
+        </lightning:card>
+    </div>
+
+    <lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide" />
+</aura:component>

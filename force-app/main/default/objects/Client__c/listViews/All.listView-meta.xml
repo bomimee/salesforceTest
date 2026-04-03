@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>Debtor_Type__c</columns>
+    <columns>Opt_In__c</columns>
+    <columns>Estimate_Opt_In_Footer_On_Off__c</columns>
+    <columns>Invoice_Opt_In_Footer_On_Off__c</columns>
+    <columns>IsSISCheck__c</columns>
+    <columns>NAME</columns>
+    <columns>English_Name__c</columns>
+    <columns>Business_Registration_No__c</columns>
+    <columns>Client_Code__c</columns>
+    <columns>AgencyMapping__c</columns>
+    <columns>NameplateStamp__c</columns>
+    <columns>Master_Client_Code__c</columns>
+    <columns>MSALanguage__c</columns>
+    <columns>TradingType__c</columns>
+    <columns>OverActualCost__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>

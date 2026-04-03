@@ -1,0 +1,160 @@
+.THIS .requiredClass {
+    color:#ea5550;
+    margin-right:0.1rem;
+}
+
+.THIS .display-grid {
+    display: grid;
+}
+
+/* .THIS .campaignInfoDiv{
+    position: sticky;
+    left: 0;
+
+} */
+
+.THIS .tab-list-div {
+    overflow: auto;
+    height: 100vh;
+}
+
+.THIS .plan-div > .button-div > .left-div {
+    float:left;
+}
+
+.THIS .plan-div > .button-div > .right-div {
+    float:left;
+    padding-left:0.2rem;
+}
+
+.THIS .label-hidden > label {
+    display: none;
+}
+
+.THIS .MI-button {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    width: fit-content;
+    padding: 6px;
+    border-radius: 2rem;
+}
+
+.THIS .MI-button .MI {
+    color: #0080ff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.THIS .MI-button button {
+    border: none;
+    background: none;
+}
+
+.THIS .MI-button button svg {
+    fill: #0080ff;
+}
+
+.THIS .cCurrencyInputText .slds-input {
+    /* width: 10rem; */
+    width: 100%;
+}
+
+.THIS .foldItem{
+    display: none;
+    transition: all 0.5s ease;
+    /* height: 20.5rem; */
+    /* height: 100%; */
+    /* transition: 0.35s linear; */
+}
+
+.THIS .foldItem.fold{
+    display: block;
+    transition: all 0.5s ease;
+    /* height: 0; */
+    /* opacity: 0; */
+}
+
+.THIS .info-text {
+    color: #0080ff;
+    font-weight: bold;
+}
+
+
+/* 2023-10-17 Header Sticky Fix */
+
+.THIS .slds-tabs-default__nav{
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    background-color: #fff;
+}
+
+.THIS .tab-list-div .slds-tabs_default__content{
+    padding-top: 0 !important;
+    padding: 0.5rem 0;
+}
+
+.THIS .plan-div .button-div{
+    height: 3rem;
+    position: sticky;
+    top: 2.5rem;
+    left: 0;
+    z-index: 5;
+    padding: 0.75rem 0;
+    background-color: #fff;
+    width: calc(100vw - 1.5rem);
+    display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        height: 6rem;
+        background-color: #fff;
+}
+
+/* 2023-10-18 Table Width */
+/* .THIS .tab-list-div .slds-tabs_default{
+    width: fit-content;
+} */
+
+.THIS .campaignInfoDiv .slds-card__body .foldItem .slds-input,
+.THIS .campaignInfoDiv .slds-card__body .foldItem .uiInput--input .input,
+.THIS .campaignInfoDiv .slds-card__body .foldItem .slds-pill{
+    border: 1px solid #c9c9c9 !important;
+    min-height: calc(1.875rem + 2px) !important;
+    height: calc(1.875rem + 2px) !important;
+}
+
+.THIS .campaignInfoDiv .slds-card__body .foldItem label{
+    margin-bottom: 0.25rem !important;
+    display: block;
+}
+
+.THIS .info-text {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.25rem;
+    color: #0053b4;
+    font-weight: bold;
+}
+
+/* media query */
+
+/* @media (max-width: 1500px) {
+    .THIS .plan-div .button-div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        height: 6rem;
+        background-color: #fff;
+    }
+  } */
+
+  /* templateBtn */
+.THIS .second-div .templateBtn .slds-button{
+    background-color: #37B24D; color: #fff;
+}
+.THIS .disposed.slds-button{
+    border: blueviolet;
+    background-color: blueviolet; color:#fff;
+}

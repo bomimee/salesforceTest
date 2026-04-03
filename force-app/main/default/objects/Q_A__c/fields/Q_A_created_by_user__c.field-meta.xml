@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Q_A_created_by_user__c</fullName>
+    <formula>CreatedBy.LastName  =  $User.LastName</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Q&amp;A created by user</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

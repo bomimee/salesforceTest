@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Disposed__c</fullName>
+    <defaultValue>false</defaultValue>
+    <inlineHelpText>폐기할 캠페인인 경우에만 선택하세요. 선택 시, 캠페인 목록에서 제외됩니다.</inlineHelpText>
+    <label>Disposed</label>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

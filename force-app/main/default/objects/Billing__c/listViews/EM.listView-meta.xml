@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EM</fullName>
+    <columns>NAME</columns>
+    <columns>BillingMonth__c</columns>
+    <columns>Status__c</columns>
+    <columns>Campaign__c</columns>
+    <columns>BillingClient__c</columns>
+    <columns>Agency__c</columns>
+    <columns>ApprovalStatus__c</columns>
+    <columns>PO_Number__c</columns>
+    <columns>Invoice_Date__c</columns>
+    <columns>Total_Gross_Cost__c</columns>
+    <columns>Total_AC_Amount__c</columns>
+    <columns>Total_MC_Amount__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Agency__c</field>
+        <operation>equals</operation>
+        <value>ESSENCEMEDIACOM</value>
+    </filters>
+    <filters>
+        <field>NAME</field>
+        <operation>notContain</operation>
+        <value>B-0000000001,B-0000000000</value>
+    </filters>
+    <label>ESSENCEMEDIACOM</label>
+</ListView>

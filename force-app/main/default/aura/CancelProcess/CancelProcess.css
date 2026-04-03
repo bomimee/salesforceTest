@@ -1,0 +1,37 @@
+.THIS  {
+    position: relative;
+    height: 250px;
+  }
+  .THIS .header {
+    padding: 1rem;
+      border-bottom: 2px solid;
+      border-bottom-color: var(--slds-c-modal-color-border, var(--sds-c-modal-color-border, var(--slds-g-color-border-base-1, var(--lwc-colorBorder,rgb(229, 229, 229)))));
+  }
+  .THIS .header h1 {
+    height: 25px;
+    text-align: center;
+    font-size: 1.25rem;
+  }
+  .THIS .body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4rem;
+    padding: 2.5rem;
+  }
+  .THIS .body p {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .THIS .footer{
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    height: 47px;
+    padding: 0 1rem;
+    background-color:rgba(236, 235, 234, 0.9);
+    box-shadow: var(--lwc-shadowDocked,0 -2px 2px 0 rgba(0, 0, 0, 0.16));
+  }

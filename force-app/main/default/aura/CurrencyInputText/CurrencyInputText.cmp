@@ -1,0 +1,26 @@
+<aura:component>
+    <aura:attribute name="name"         type="String"   default=""      access="global" />
+    <aura:attribute name="field"        type="String"   default=""      access="global" />
+    <aura:attribute name="value"        type="Integer"  default=""      access="global" />
+    <aura:attribute name="valueText"    type="String"   default=""      access="global" />
+    <aura:attribute name="disabled"     type="Boolean"  default="false" access="global" />
+    <aura:attribute name="markView"     type="Boolean"  default="true"/>
+
+    <aura:registerEvent name="change" type="c:CurrencyChangeEvent"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:handler name="change" value="{!v.value}" action="{!c.changeValue}"/>
+    
+    <div>
+		  <lightning:input 
+          type="text"
+          data-name="{!v.field}" 
+          name="{!v.name}" 
+          value="{!v.valueText}" 
+          autocomplete="off" 
+          onblur="{!c.onBlurText}" 
+          onfocus="{!c.onFocusText}" 
+          pattern="-?[\d,\s₩$€]+(\.\d+)?[\s]?"  disabled="{!v.disabled}"
+          variant="label-hidden"/>
+    </div>
+
+</aura:component>

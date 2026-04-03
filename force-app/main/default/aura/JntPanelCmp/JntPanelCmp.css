@@ -1,0 +1,606 @@
+/* Both Table Content Box */
+.THIS .jnt-slds-box--xxx-small {
+  /* padding: 2px 5px; */
+}
+/* header-table fixed */
+
+
+/* Estimate Container */
+.THIS .panel {
+  border-radius: 8px;
+}
+
+/* Table Title */
+.THIS .panelHeader {
+  width: auto;
+  color: #0080FF;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 16px 24px;
+  /* border-radius: 0.5rem 0.5rem 0 0; */
+}
+
+.THIS .bodyScroll {
+  width: auto;
+  max-height: 208px;
+  overflow-y: auto;
+}
+
+/* Table Body */
+.THIS .panelBody {
+  /* overflow-y: auto; */
+  width: auto;
+  min-height: 56px;
+  /* max-height: 102px; */
+  height: auto;
+  padding:0 24px 24px;
+  
+}
+
+.THIS .panelBody > div{
+  gap: 0.75rem;
+}
+
+.THIS .panelBody .column {
+  padding: 2px 5px;
+  width: 20%;
+}
+
+.THIS .panelBody .width-100 > p,
+.THIS .panelBody .width-100 > label{
+  display: inline-block;
+  margin-bottom: 0.25rem;
+}
+
+.THIS .panelBody .width-100 .slds-input,
+.THIS .panelBody .width-100 .slds-select{
+  border: 1px solid #c9c9c9 !important;
+  min-height: calc(2.125rem + 2px) !important;
+}
+
+/* Table Filed Title */
+.THIS .slds-table_bordered {
+  border: none !important;
+}
+
+/* Body Tables */
+.THIS .slds-table_bordered tbody td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.THIS .slds-table_bordered tbody td a {
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20px;
+  color: #475275;
+}
+
+/* Colored Rows */
+.THIS .slds-table_striped tbody tr:nth-of-type(even)>td {
+  background-color: #F9FAFB;
+}
+
+.THIS .slds-table thead th {
+  background-color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #9CA5B4;
+  padding-bottom: 0.375rem;
+  line-height: 1.125rem;
+}
+
+/* 錆御納戸さびおなんど */
+.THIS .panelStyle001 {
+  border: 1px solid #53727d;
+}
+
+.THIS .panelStyle001 .panelHeader {
+  background-color: #53727d;
+}
+
+/* 鴇鼠ときねず */
+.THIS .panelStyle002 {
+  border: 1px solid #e4d2d8;
+}
+
+.THIS .panelStyle002 .panelHeader {
+  background-color: #e4d2d8;
+}
+
+/* 宍色ししいろ */
+.THIS .panelStyle003 {
+  border: 1px solid #efab93;
+}
+
+.THIS .panelStyle003 .panelHeader {
+  background-color: #efab93;
+}
+
+/* 甚三紅じんざもみ */
+.THIS .panelStyle004 {
+  border: 1px solid #ee827c;
+}
+
+.THIS .panelStyle004 .panelHeader {
+  background-color: #ee827c;
+}
+
+/* 桃色ももいろ */
+.THIS .panelStyle005 {
+  border: 1px solid #f09199;
+}
+
+.THIS .panelStyle005 .panelHeader {
+  background-color: #f09199;
+}
+
+/* 灰梅はいうめ */
+.THIS .panelStyle006 {
+  border: 1px solid #e8d3c7;
+}
+
+.THIS .panelStyle006 .panelHeader {
+  background-color: #e8d3c7;
+}
+
+/* 桃花色ももはないろ */
+.THIS .panelStyle007 {
+  border: 1px solid #e198b4;
+}
+
+.THIS .panelStyle007 .panelHeader {
+  background-color: #e198b4;
+}
+
+/* Workflow History */
+/* 退紅あらぞめ */
+.THIS .panelStyle008 {
+  border: 1px solid #D7DAE0;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.THIS .panelStyle008 .panelHeader {
+  background-color: #fff;
+  color: #FF6516;
+}
+
+/* 長春色ちょうしゅんいろ */
+.THIS .panelStyle009 {
+  border: 1px solid #c97586;
+}
+
+.THIS .panelStyle009 .panelHeader {
+  background-color: #c97586;
+}
+
+/* 梅染うめぞめ */
+.THIS .panelStyle010 {
+  border: 1px solid #b48a76;
+}
+
+.THIS .panelStyle010 .panelHeader {
+  background-color: #b48a76;
+}
+
+/* 紅緋べにひ */
+.THIS .panelStyle011 {
+  border: 1px solid #e83929;
+}
+
+.THIS .panelStyle011 .panelHeader {
+  background-color: #e83929;
+}
+
+/* 淡黄たんこう */
+.THIS .panelStyle012 {
+  border: 1px solid #f8e58c;
+}
+
+.THIS .panelStyle012 .panelHeader {
+  background-color: #f8e58c;
+}
+
+/* 白茶しらちゃ */
+.THIS .panelStyle013 {
+  border: 1px solid #ddbb99;
+}
+
+.THIS .panelStyle013 .panelHeader {
+  background-color: #ddbb99;
+}
+
+/* 東雲色しののめいろ */
+.THIS .panelStyle014 {
+  border: 1px solid #f19072;
+}
+
+.THIS .panelStyle014 .panelHeader {
+  background-color: #f19072;
+}
+
+/* 珊瑚朱色さんごしゅいろ */
+.THIS .panelStyle015 {
+  border: 1px solid #ee836f;
+}
+
+.THIS .panelStyle015 .panelHeader {
+  background-color: #ee836f;
+}
+
+/* 真赭まそほ */
+.THIS .panelStyle016 {
+  border: 1px solid #d57c6b;
+}
+
+.THIS .panelStyle016 .panelHeader {
+  background-color: #d57c6b;
+}
+
+/* 小豆色あずきいろ */
+.THIS .panelStyle017 {
+  border: 1px solid #96514d;
+}
+
+.THIS .panelStyle017 .panelHeader {
+  background-color: #96514d;
+}
+
+/* 枯茶からちゃ */
+.THIS .panelStyle018 {
+  border: 1px solid #8d6449;
+}
+
+.THIS .panelStyle018 .panelHeader {
+  background-color: #8d6449;
+}
+
+/* 芝翫茶しかんちゃ */
+.THIS .panelStyle019 {
+  border: 1px solid #ad7e4e;
+}
+
+.THIS .panelStyle019 .panelHeader {
+  background-color: #ad7e4e;
+}
+
+/* 渋紙色しぶかみいろ */
+.THIS .panelStyle020 {
+  border: 1px solid #946243;
+}
+
+.THIS .panelStyle020 .panelHeader {
+  background-color: #946243;
+}
+
+/* 国防色こくぼうしょく */
+.THIS .panelStyle021 {
+  border: 1px solid #7b6c3e;
+}
+
+.THIS .panelStyle021 .panelHeader {
+  background-color: #7b6c3e;
+}
+
+/* 樺色かばいろ */
+.THIS .panelStyle022 {
+  border: 1px solid #cd5e3c;
+}
+
+.THIS .panelStyle022 .panelHeader {
+  background-color: #cd5e3c;
+}
+
+/* 黒茶くろちゃ */
+.THIS .panelStyle023 {
+  border: 1px solid #583822;
+}
+
+.THIS .panelStyle023 .panelHeader {
+  background-color: #583822;
+}
+
+/* 黄金こがね */
+.THIS .panelStyle024 {
+  border: 1px solid #e6b422;
+}
+
+.THIS .panelStyle024 .panelHeader {
+  background-color: #e6b422;
+}
+
+/* 海松茶みるちゃ */
+.THIS .panelStyle025 {
+  border: 1px solid #5a544b;
+}
+
+.THIS .panelStyle025 .panelHeader {
+  background-color: #5a544b;
+}
+
+/* 黒緑くろみどり */
+.THIS .panelStyle026 {
+  border: 1px solid #333631;
+}
+
+.THIS .panelStyle0026 .panelHeader {
+  background-color: #333631;
+}
+
+/* 白橡しろつるばみ */
+.THIS .panelStyle027 {
+  border: 1px solid #cbb994;
+}
+
+.THIS .panelStyle027 .panelHeader {
+  background-color: #cbb994;
+}
+
+/* 草色くさいろ */
+.THIS .panelStyle028 {
+  border: 1px solid #7b8d42;
+}
+
+.THIS .panelStyle028 .panelHeader {
+  background-color: #7b8d42;
+}
+
+/* 青白橡あおしろつるばみ */
+.THIS .panelStyle029 {
+  border: 1px solid #9ba88d;
+  background-color: #fff;
+  /* box-shadow: 0px 2px 3px rgba(106, 113, 128, 0.1); */
+  padding: 24px 24px 12px 24px;
+}
+
+.THIS .panelStyle029 .panelHeader {
+  background-color: #9ba88d;
+}
+
+/* 薄緑うすみどり */
+/* Estimate */
+.THIS .panelStyle030 {
+  border: 1px solid #D7DAE0;
+  overflow: hidden;
+  background-color: #fff;
+  margin: 24px 0;
+}
+
+.THIS .panelStyle030 .panelHeader {
+  background-color: #fff;
+}
+
+/* 千草鼠ちぐさねず */
+.THIS .panelStyle031 {
+  border: 1px solid #bed3ca;
+}
+
+.THIS .panelStyle031 .panelHeader {
+  background-color: #bed3ca;
+}
+
+/* 深緑ふかみどり */
+.THIS .panelStyle032 {
+  border: 1px solid #00552e;
+}
+
+.THIS .panelStyle032 .panelHeader {
+  background-color: #00552e;
+}
+
+/* 萌葱色もえぎいろ */
+.THIS .panelStyle033 {
+  border: 1px solid #006e54;
+}
+
+.THIS .panelStyle033 .panelHeader {
+  background-color: #006e54;
+}
+
+/* 藍鉄あいてつ */
+.THIS .panelStyle034 {
+  border: 1px solid #393f4c;
+}
+
+.THIS .panelStyle034 .panelHeader {
+  background-color: #393f4c;
+}
+
+/* 薄花色うすはないろ */
+.THIS .panelStyle035 {
+  border: 1px solid #698aab;
+}
+
+.THIS .panelStyle035 .panelHeader {
+  background-color: #698aab;
+}
+
+/* 納戸色なんどいろ */
+.THIS .panelStyle036 {
+  border: 1px solid #008899;
+}
+
+.THIS .panelStyle036 .panelHeader {
+  background-color: #008899;
+}
+
+/* 漆黒しっこく */
+.THIS .panelStyle037 {
+  border: 1px solid #0d0015;
+}
+
+.THIS .panelStyle037 .panelHeader {
+  background-color: #0d0015;
+}
+
+/* 紫苑色しおんいろ */
+.THIS .panelStyle038 {
+  border: 1px solid #867ba9;
+}
+
+.THIS .panelStyle038 .panelHeader {
+  background-color: #867ba9;
+}
+
+/* 菖蒲色しょうぶいろ */
+.THIS .panelStyle039 {
+  border: 1px solid #674196;
+}
+
+.THIS .panelStyle039 .panelHeader {
+  background-color: #674196;
+}
+
+/* 暗紅色あんこうしょく */
+.THIS .panelStyle040 {
+  border: 1px solid #74325c;
+}
+
+.THIS .panelStyle040 .panelHeader {
+  background-color: #74325c;
+}
+
+/* 桑の実色くわのみいろ */
+.THIS .panelStyle041 {
+  border: 1px solid #55295b;
+}
+
+.THIS .panelStyle041 .panelHeader {
+  background-color: #55295b;
+}
+
+/* 二藍ふたあい */
+.THIS .panelStyle042 {
+  border: 1px solid #915c8b;
+}
+
+.THIS .panelStyle042 .panelHeader {
+  background-color: #915c8b;
+}
+
+/* 紅藤色べにふじいろ */
+.THIS .panelStyle043 {
+  border: 1px solid #cca6bf;
+}
+
+.THIS .panelStyle043 .panelHeader {
+  background-color: #cca6bf;
+}
+
+/* 浅紫あさむらさき */
+.THIS .panelStyle044 {
+  border: 1px solid #c4a3bf;
+}
+
+.THIS .panelStyle044 .panelHeader {
+  background-color: #c4a3bf;
+}
+
+/* 霞色かすみいろ */
+.THIS .panelStyle045 {
+  border: 1px solid #c8c2c6;
+}
+
+.THIS .panelStyle045 .panelHeader {
+  background-color: #c8c2c6;
+}
+
+/* 藤鼠ふじねず */
+.THIS .panelStyle046 {
+  border: 1px solid #a6a5c4;
+}
+
+.THIS .panelStyle046 .panelHeader {
+  background-color: #a6a5c4;
+}
+
+/* 灰色はいいろ */
+.THIS .panelStyle047 {
+  border: 1px solid #7d7d7d;
+}
+
+.THIS .panelStyle047 .panelHeader {
+  background-color: #7d7d7d;
+}
+
+/* 黒くろ */
+.THIS .panelStyle048 {
+  border: 1px solid #2b2b2b;
+}
+
+.THIS .panelStyle048 .panelHeader {
+  background-color: #2b2b2b;
+}
+
+/* Serach */
+
+.THIS .panelStyle049 {
+
+}
+.THIS .panelStyle049 .panelHeader {
+  display: none;
+}
+
+.THIS .panelStyle050 {
+  position: relative;
+  border: 1px solid #D7DAE0;
+  /* overflow: hidden; */
+  background-color: #fff;
+  margin: 24px 0;
+  width: calc(100vw - 1.5rem);
+}
+
+.THIS .panelStyle050 .panelHeader {
+  background-color: #fff;
+}
+
+.THIS .panelStyle050 .panelBody {
+  height: auto;
+  padding-bottom: 24px;
+  overflow: unset;
+}
+
+.THIS .panelStyle050 .panelBody .slds-grid .slds-col {
+  width: 100%;
+  padding: none;
+}
+.THIS .panelStyle051 {
+  height: 100%;
+  border: 1px solid #D7DAE0;
+  /* overflow: hidden; */
+  background-color: #fff;
+}
+
+/* Campaign > Search Campaigns */
+.THIS .panelStyle052{
+  position: relative;
+  border: 1px solid #D7DAE0;
+  background-color: #fff;
+  margin: 24px 0;
+}
+.THIS .panelStyle052 .panelBody .column {
+  padding: 2px 5px;
+  width: 190%;
+}
+.THIS .panelStyle052 .SerachButton {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+}
+/* Scroll Bar */
+
+.THIS *::-webkit-scrollbar {
+  /* 스크롤바 전체 */
+  width: 8px;
+  background-color: #F3F4F6;
+  border-radius: 4px;
+  height: 8px;
+  margin: 1px;
+}
+
+.THIS *::-webkit-scrollbar-thumb {
+  /* 스크롤 막대 */
+  border-radius: 4px;
+  background-color: #D7DAE0;
+}

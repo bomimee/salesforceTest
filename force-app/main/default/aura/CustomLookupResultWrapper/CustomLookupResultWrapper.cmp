@@ -1,0 +1,51 @@
+<!--
+  @description       : 
+  @author            : JangJunHee
+  @group             : 
+  @last modified on  : 01-05-2026
+  @last modified by  : JangJunHee
+-->
+<aura:component controller="LookupFieldController">
+    
+    <!--Attributes-->
+    <aura:attribute name="sObjectType" type="String"/>
+    <aura:attribute name="keyWord" type="String" default=""/>
+    <aura:attribute name="iconPath" type="String"/>
+    <aura:attribute name="iconColor" type="String"/>
+    <aura:attribute name="listOfSearchRecords" type="SObject[]" description=""/>
+    <aura:attribute name="objectPluralLabel" type="String"  />
+    <aura:attribute name="label" type="String" default=""/>
+    <aura:attribute name="addEnable" type="Boolean" default="false"/>
+    <aura:attribute name="defaultFieldValuesForAdd" type="String" default=""/>
+    <!-- 2026.01.05 추가 -->
+    <aura:attribute name="additionalCondition" type="String"/>
+
+
+    <aura:if isTrue="{! v.keyWord != ''}">
+        <div class="searchButton itemContainer slds-lookup__item-action--label slds-text-link--reset slds-grid slds-grid--vertical-align-center slds-truncate forceSearchInputLookupDesktopActionItem lookup__header" data-aura-class="forceSearchInputLookupDesktopActionItem" role="option">
+            
+        
+            <lightning:icon iconName="utility:search" size="xx-small"/>
+            
+            <span class="itemLabel slds-show slds-truncate slds-m-left--xx-small" title="&quot;Tes&quot; in Contacts" >"{!v.keyWord}" in {!v.objectPluralLabel}</span>
+            
+        </div>
+    </aura:if>
+    <aura:iteration items="{!v.listOfSearchRecords}" var="singleRec" >
+        <c:CustomLookupResult lookUpItem="{!singleRec}" 
+                              objectResType="{!v.sObjectType}" 
+                              iconPath="{!v.iconPath}" 
+                              iconColor="{!v.iconColor}" 
+                              matchString="{!v.keyWord}"
+                              additionalInfo=""
+                              additionalCondition="{!v.additionalCondition}" />
+    </aura:iteration>
+    <aura:if isTrue="{!v.addEnable}">
+      <!-- マスタ新規ボタン -->
+      <c:CustomLookupResult objectResType="{!v.sObjectType}" 
+                            iconPath="utility:add"
+                            isAdd="true"
+                            label="{!v.label}"
+                            defaultFieldValuesForAdd="{!v.defaultFieldValuesForAdd}"/>
+    </aura:if>
+</aura:component>

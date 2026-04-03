@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Outdoor</label>
+    <protected>false</protected>
+    <values>
+        <field>Category__c</field>
+        <value xsi:type="xsd:string">Outdoor</value>
+    </values>
+    <values>
+        <field>FieldLabel_en_US__c</field>
+        <value xsi:type="xsd:string">Client,Brand,Category,Campaign,Vehicle,Product,Monthly Cost,Billing Input Type,Period,Duration,Quantity,Billing Type,Zero Tax,Description</value>
+    </values>
+    <values>
+        <field>FieldLabel_ko__c</field>
+        <value xsi:type="xsd:string">광고주,브랜드,품목,캠페인명,매체명,매체상품명,월청약금액,청구형태,집행기간,초수,구좌(수량),빌링타입,제로텍스,비고</value>
+    </values>
+    <values>
+        <field>Select_Field__c</field>
+        <value xsi:type="xsd:string">FM_ClientName__c,FM_ProductName__c,FM_Category__c,FM_CampaignName__c,FM_MediaName__c,FM_Product__c,FM_ActualCost__c,FM_BillingInputType__c,FM_Period__c,FM_Material__c,FM_Quantity__c,TaxBillingType__c,Zero_Tax__c,Description__c</value>
+    </values>
+</CustomMetadata>

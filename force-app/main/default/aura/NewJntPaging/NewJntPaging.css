@@ -1,0 +1,141 @@
+.THIS .numberInp .slds-input {
+    width: 3rem;
+    line-height: 1.5rem;
+    min-height: calc(1.5rem + (1px * 2));
+}
+
+.THIS .slds-gutters .slds-col {
+    padding-right: .25rem;
+    padding-left: .25rem;
+}
+
+.THIS .slds-button {
+    /* line-height: 1.5rem; */
+}
+
+
+.THIS button.unDown {
+    line-height: 1.3rem;
+}
+
+.THIS input[type="number"]::-webkit-outer-spin-button, .THIS input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0;
+}
+
+.THIS .slds-scrollable_x{
+    overflow: inherit !important;
+}
+
+/* 01 - Rows Per Page */
+.THIS .rowsPerPageWrap{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 0.5rem;
+    width: calc(100vw - 2.6rem);
+    position: sticky;
+    left: 0;
+    z-index: 4;
+}
+
+.THIS .rowsPerPageWrap .result{
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+.THIS .rowsPerPageWrap .rowsPerPage{
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+
+/* 02 - Pagination */
+
+.THIS .PagingWrap{
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+    margin: 2rem 0;
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 1.5rem);
+    padding-bottom: 1.75rem;
+}
+
+.THIS .pagination{
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.THIS .pagination .icon-wrap{
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: 0.15s;
+    border-radius: 2px;
+    cursor: pointer;    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.THIS .pagination .icon-wrap:hover{
+    background-color: #e6e9f0;
+}
+
+.THIS .pagination .preBtn,
+.THIS .pagination .nextBtn{
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.THIS .pagination .pageNumbers{
+    display: flex;
+    gap: 0.5rem;
+}
+
+.THIS .PagingWrap .pagination .numberBox{    
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 50%;
+
+    /* border: 1px solid blue; */
+}
+
+.THIS .pagination .numberBox .slds-button{
+    justify-content: center;
+    width: inherit;
+    height: inherit;
+    border-radius: 50%;
+}
+
+.THIS .pagination .numberBox.on{
+    background-color: #0080FF;
+    font-weight: bold;
+}
+
+.THIS .pagination .numberBox.on .slds-button{
+    color: #fff !important;
+}
+
+.THIS .pagination .goToPage{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.THIS .PagingWrap .totalNow{
+    font-size: 14px;
+}
+
+
+.THIS .rowsPerPage .input-div .slds-dropdown-trigger .slds-dropdown{
+    right: 0 !important;
+    left: unset !important;
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BillingCanceled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Billing에서 Billing Cancel 처리 하였을 때 BD Boolean값 변경되는 필드
+해당 필드 true로 될 시 Billing 에서 BD를 Delete 하면 Tax Info 삭제(스마트빌 정보는 파이낸스 수동삭제)</description>
+    <label>BillingCanceled</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

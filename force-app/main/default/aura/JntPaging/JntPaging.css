@@ -1,0 +1,37 @@
+.THIS .numberInp .slds-input {
+    width: 5rem;
+    line-height: 1.5rem;
+    min-height: calc(1.5rem + (1px * 2));
+}
+
+.THIS .slds-gutters .slds-col {
+    padding-right: .25rem;
+    padding-left: .25rem;
+}
+
+.THIS .slds-button {
+    /* line-height: 1.5rem; */
+}
+
+.THIS .controlArea {
+    padding: .1rem .5rem;
+}
+
+.THIS button.unDown {
+    line-height: 1.3rem;
+}
+
+.THIS input[type="number"]::-webkit-outer-spin-button, .THIS input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0;
+}
+
+.THIS .slds-scrollable_x{
+    overflow: inherit !important;
+    width: inherit;
+    /* overflow-x: auto; */
+}
+
+/* .THIS .slds-input-has-icon_right .slds-input{
+    width: 128px;
+} */

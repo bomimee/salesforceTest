@@ -1,0 +1,47 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 12-02-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   07-31-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:appHostable,flexipage:availableForRecordHome,flexipage:availableForAllPageTypes,force:hasSObjectName,force:hasRecordId,lightning:isUrlAddressable,force:lightningQuickActionWithoutHeader"
+    access="global" controller="BillingController">
+
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="popUpComments" type="String" default="" />
+    <aura:attribute name="doApprChk" type="Boolean" default="false" />
+    <aura:attribute name="recordId" type="String" />
+    <aura:handler name="init" value="{!this}" action="{!c.init}"/>
+    <aura:html tag="style">
+        .slds-modal__container:has(.cPopUpPage.cCancelBilling) {
+            width: 0;
+            min-width: 0;
+        }
+        .slds-modal__content:has(.cPopUpPage.cCancelBilling){
+            height: 100px;
+        }
+    </aura:html>
+    <c:PopUpPage isOpen="{!v.isOpen}" title="Billing Cancel" closeEvent="{!c.handleClose}">
+        <lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide" />
+        <div class="billing-cancel-contents">
+            <div>                
+                <span style="font-size: 15px;">The status changes to Finance Approved.</span>
+            </div>
+            <div class="">
+                <lightning:textarea class="popUpComments" value="{!v.popUpComments}" label="Comments" maxlength="255" />
+            </div>
+        </div>
+        <div class="billing-cancel-footer">
+            <div class="footer-btn">
+                <lightning:button label="Cancel" variant="neutral" onclick="{!c.handleClose}" />
+                <lightning:button label="Send" variant="brand" onclick="{!c.doApproval}" disabled="{!v.doApprChk}"/>
+            </div>
+            
+        </div>
+    </c:PopUpPage>
+
+</aura:component>

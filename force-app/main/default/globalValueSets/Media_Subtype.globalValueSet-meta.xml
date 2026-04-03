@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>AdOperations</fullName>
+        <default>false</default>
+        <label>AdOperations</label>
+    </customValue>
+    <customValue>
+        <fullName>Affiliate</fullName>
+        <default>false</default>
+        <label>Affiliate</label>
+    </customValue>
+    <customValue>
+        <fullName>Analytics</fullName>
+        <default>false</default>
+        <label>Analytics</label>
+    </customValue>
+    <customValue>
+        <fullName>Audio</fullName>
+        <default>false</default>
+        <label>Audio</label>
+    </customValue>
+    <customValue>
+        <fullName>Biddable Ecommerce</fullName>
+        <default>false</default>
+        <label>Biddable Ecommerce</label>
+    </customValue>
+    <customValue>
+        <fullName>Cable TV</fullName>
+        <default>false</default>
+        <label>Cable TV</label>
+    </customValue>
+    <customValue>
+        <fullName>Cable TV-Xaxis</fullName>
+        <default>false</default>
+        <label>Cable TV-Xaxis</label>
+    </customValue>
+    <customValue>
+        <fullName>Content and Production</fullName>
+        <default>false</default>
+        <label>Content and Production</label>
+    </customValue>
+    <customValue>
+        <fullName>Digi Others</fullName>
+        <default>false</default>
+        <label>Digi Others</label>
+    </customValue>
+    <customValue>
+        <fullName>Digi Others (M2digital)</fullName>
+        <default>false</default>
+        <label>Digi Others (M2digital)</label>
+    </customValue>
+    <customValue>
+        <fullName>Digital TV</fullName>
+        <default>false</default>
+        <label>Digital TV</label>
+    </customValue>
+    <customValue>
+        <fullName>Display</fullName>
+        <default>false</default>
+        <label>Display</label>
+    </customValue>
+    <customValue>
+        <fullName>Fee</fullName>
+        <default>false</default>
+        <label>Fee</label>
+    </customValue>
+    <customValue>
+        <fullName>Fees_Non-Specific</fullName>
+        <default>false</default>
+        <label>Fees_Non-Specific</label>
+    </customValue>
+    <customValue>
+        <fullName>Live Streaming</fullName>
+        <default>false</default>
+        <label>Live Streaming</label>
+    </customValue>
+    <customValue>
+        <fullName>Magazine</fullName>
+        <default>false</default>
+        <label>Magazine</label>
+    </customValue>
+    <customValue>
+        <fullName>Managed Service</fullName>
+        <default>false</default>
+        <label>Managed Service</label>
+    </customValue>
+    <customValue>
+        <fullName>Mobile App</fullName>
+        <default>false</default>
+        <label>Mobile App</label>
+    </customValue>
+    <customValue>
+        <fullName>Newspaper</fullName>
+        <default>false</default>
+        <label>Newspaper</label>
+    </customValue>
+    <customValue>
+        <fullName>Non Biddable Ecommerce</fullName>
+        <default>false</default>
+        <label>Non Biddable Ecommerce</label>
+    </customValue>
+    <customValue>
+        <fullName>Outdoor</fullName>
+        <default>false</default>
+        <label>Outdoor</label>
+    </customValue>
+    <customValue>
+        <fullName>Paid non Video</fullName>
+        <default>false</default>
+        <label>Paid non Video</label>
+    </customValue>
+    <customValue>
+        <fullName>Paid Video</fullName>
+        <default>false</default>
+        <label>Paid Video</label>
+    </customValue>
+    <customValue>
+        <fullName>Radio</fullName>
+        <default>false</default>
+        <label>Radio</label>
+    </customValue>
+    <customValue>
+        <fullName>Search</fullName>
+        <default>false</default>
+        <label>Search</label>
+    </customValue>
+    <customValue>
+        <fullName>Search App</fullName>
+        <default>false</default>
+        <label>Search App</label>
+    </customValue>
+    <customValue>
+        <fullName>Search Ecommerce</fullName>
+        <default>false</default>
+        <label>Search Ecommerce</label>
+    </customValue>
+    <customValue>
+        <fullName>Search Multimedia</fullName>
+        <default>false</default>
+        <label>Search Multimedia</label>
+    </customValue>
+    <customValue>
+        <fullName>SEM</fullName>
+        <default>false</default>
+        <label>SEM</label>
+    </customValue>
+    <customValue>
+        <fullName>SEO</fullName>
+        <default>false</default>
+        <label>SEO</label>
+    </customValue>
+    <customValue>
+        <fullName>SEO Ecommerce</fullName>
+        <default>false</default>
+        <label>SEO Ecommerce</label>
+    </customValue>
+    <customValue>
+        <fullName>Social Ecommerce</fullName>
+        <default>false</default>
+        <label>Social Ecommerce</label>
+    </customValue>
+    <customValue>
+        <fullName>Sponsorship and Package</fullName>
+        <default>false</default>
+        <label>Sponsorship and Package</label>
+    </customValue>
+    <customValue>
+        <fullName>Sponsorship or Package</fullName>
+        <default>false</default>
+        <label>Sponsorship or Package</label>
+    </customValue>
+    <customValue>
+        <fullName>TechService</fullName>
+        <default>false</default>
+        <label>TechService</label>
+    </customValue>
+    <customValue>
+        <fullName>Traffic</fullName>
+        <default>false</default>
+        <label>Traffic</label>
+    </customValue>
+    <customValue>
+        <fullName>TV</fullName>
+        <default>false</default>
+        <label>TV</label>
+    </customValue>
+    <customValue>
+        <fullName>Video</fullName>
+        <default>false</default>
+        <label>Video</label>
+    </customValue>
+    <customValue>
+        <fullName>Influencer</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Influencer</label>
+    </customValue>
+    <customValue>
+        <fullName>Programmatic OOH</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Programmatic OOH</label>
+    </customValue>
+    <customValue>
+        <fullName>Affiliate Marketing</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Affiliate Marketing</label>
+    </customValue>
+    <customValue>
+        <fullName>Programmatic Ecommerce</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Programmatic Ecommerce</label>
+    </customValue>
+    <customValue>
+        <fullName>Production</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Production</label>
+    </customValue>
+    <customValue>
+        <fullName>Paid Influencer Activation</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Paid Influencer Activation</label>
+    </customValue>
+    <customValue>
+        <fullName>Package</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Package</label>
+    </customValue>
+    <masterLabel>Media Subtype</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

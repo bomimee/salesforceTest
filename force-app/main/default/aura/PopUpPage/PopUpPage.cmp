@@ -1,0 +1,45 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 03-20-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   03-20-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global">
+    <aura:attribute name="id" type="String" default="theme-popover"/>
+    <aura:attribute name="isOpen" type="Boolean" default="false"/>
+    <aura:attribute name="title" type="String" default=""/>
+    <aura:handler name="change" value="{!v.isOpen}" action="{!c.doOpenOrClose}"/>
+    <aura:attribute name="style" type="String" default=""/>
+    <aura:registerEvent name="closeEvent" type="c:PopUpPageEvent"/>
+    <aura:html tag="style">
+        
+    </aura:html>
+
+    <div class="slds-hide" aura:id="three">
+        <div class="theme-popover slds-hide" aura:id="theme-popover" style="{!v.style}">
+            <!-- <div class="theme-poptit"> -->
+            <!-- <lightning:buttonIcon class="close" iconName="utility:close" alternativeText="Close" variant="bare" onclick="{!c.doClose}"/> -->
+            <!-- <div style="font-weight:900;font-size:16px;margin-top:-7px;">
+                            {!v.title}
+                        </div> -->
+            <!-- </div> -->
+            <div class="modal-header slds-modal__header">
+                <h2 class="title slds-text-heading--medium">{!v.title}</h2>
+        
+                <button class="slds-button slds-modal__close closeIcon slds-button--icon-bare slds-button--icon-inverse"
+                    onclick="{!c.doClose}">
+                    <lightning:icon iconName='utility:close' alternativeText='close' variant='inverse' size='Small'
+                        title='close'></lightning:icon>
+                </button>
+            </div>
+            <div style="background:#fff; border-radius: 0 0 0.25rem 0.25rem;">
+                {!v.body}
+            </div>
+        </div>
+        <div class="theme-popover-mask slds-hide" aura:id="theme-popover-mask"></div>
+    </div>
+</aura:component>

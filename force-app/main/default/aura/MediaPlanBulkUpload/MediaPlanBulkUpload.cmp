@@ -1,0 +1,108 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 06-17-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   05-13-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component
+    implements="force:appHostable,flexipage:availableForAllPageTypes,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickActionWithoutHeader"
+    access="global" controller="CampaignDetailController">
+    <ltng:require scripts="{!$Resource.sheetmin}" />
+    <aura:attribute name="file" type="Object" />
+    <aura:attribute name="isUploadOpen" type="Boolean" default="false" />
+    <aura:attribute name="isOpenPopUp" type="Boolean" default="false" />
+    <aura:attribute name="recordId" type="String" default="" />
+    <aura:attribute name="validText" type="String" />
+    <aura:attribute name="buttonDisabled" type="Boolean" default="true"/>
+    <aura:attribute name="mediaPlanObj" type="MediaPlan__c" default="{'sobjectType': 'MediaPlan__c'}" />
+    <aura:attribute name="campaignObj" type="List" default="[]" />
+    <aura:attribute name="firstFileName" type="String" default="" required="false" />
+    <aura:attribute name="newMediaPlanList" type="List" default="[]" />
+    <aura:attribute name="accept" type="String" default=".xls, .xlsx" />
+    <aura:attribute name="fileSizeThreshold" type="Integer" description="Max file size in bytes, default 10mb"
+        default="10000000" required="false" />
+    <aura:attribute name="messageFileSizeExceeded" type="String" default="File size exceeded" required="false" />
+    <aura:attribute name="messageNoFileSpecified" type="String" default="No file specified" required="false" />
+    <aura:attribute name="message" type="String" />
+
+    <aura:registerEvent name="onImport" type="c:ExcelImportEvent" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <lightning:overlayLibrary aura:id="overlayLib" />
+
+    <aura:html tag="style">
+        .modal__container:has(.plan-for-order1){
+        width:200% !important;
+        max-width:none !important;
+        }
+        .cJntModalCmp .modal .modal__closeBtn{
+        display:none !important;
+        }
+    </aura:html>
+
+    <c:JntModalCmp isOpen="{! v.isUploadOpen}" title="Media Plan Bulk Upload" size="large">
+        <aura:if isTrue="{! v.isUploadOpen}">
+            <aura:set attribute="body">
+                <aura:iteration var="obj" items="{!v.campaignObj}" indexVar="index">
+                    <div style=" position: sticky;
+                    top: 0; padding: 1rem; background: #e9ecef;">
+                        <div class="plan-for-order1">
+                            <div style="float: right;">                                
+                                <lightning:button name="cancelBtn" label="Remove File"
+                                    onclick="{! c.handleRemoveFile}" />
+                            </div>
+                            <!-- </div> -->
+                            <div style="display: flow-root;margin-top: 10px;margin-bottom: 10px">
+                                <div style="float: left;">
+                                    <p style="font-weight: bold;">Upload File</p>
+                                    <p style="color:red">하나의 파일만 업로드 해주세요</p>
+                                    <p style="color:red;float:left;margin-right:10px;font-weight: bold;font-size:20px;">파일 업로드 후 Create 버튼을 눌러주세요</p>
+                                    <lightning:input class="test" aura:id="excelBtn" type="file" accept="{!v.accept}"
+                                        multiple="false" onchange="{!c.onTableImport}" />
+                                    <p>{!v.firstFileName}</p>
+                                </div>
+                            </div>
+                            <!-- Media Plan Info -->
+                            <div class="mediaplan-info">
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Campaign Name</label>
+                                    <p>{! obj.Name}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Client</label>
+                                    <p>{! obj.Client__r.Name}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Product</label>
+                                    <p>{! obj.Product__r.Name}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Campaign Start Date</label>
+                                    <p>{! obj.StartDate__c}</p>
+                                </div>
+                                <div class="info-content">
+                                    <label style="font-weight:bold;">Campaign End Date</label>
+                                    <p>{! obj.EndDate__c}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </aura:iteration>
+                <div class="text-wrapper">
+                    <lightning:formattedRichText value="{!v.validText}" />
+                </div>
+            </aura:set>
+        </aura:if>
+        <aura:set attribute="footer">
+            <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.modalClose }"
+                disabled="{! v.cancelButtonDisabled}" />
+            <lightning:button  variant="brand" label="Create" onclick="{! c.onClickCreate }"
+                disabled="{! v.buttonDisabled}" />
+        </aura:set>
+    </c:JntModalCmp>
+
+</aura:component>

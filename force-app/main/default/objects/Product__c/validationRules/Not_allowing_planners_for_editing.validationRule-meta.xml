@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_allowing_planners_for_editing</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+   ISCHANGED(Name),
+   OR(
+      $Profile.Name = &quot;Planner Profile&quot;,
+      $Profile.Name = &quot;Planner Manager Profile&quot;
+   )
+)</errorConditionFormula>
+    <errorDisplayField>Name</errorDisplayField>
+    <errorMessage>You can&apos;t edit Product Name</errorMessage>
+</ValidationRule>

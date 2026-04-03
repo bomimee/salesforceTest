@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MediaCode__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>Media Code</label>
+    <referenceTo>MediaCode__c</referenceTo>
+    <relationshipLabel>Media Vendor Mapping</relationshipLabel>
+    <relationshipName>Media_Vendor_Mapping</relationshipName>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

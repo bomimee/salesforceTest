@@ -1,0 +1,297 @@
+@media (max-width: 1490px) {
+    .THIS .table-bar {
+        width: 3rem !important;
+    }
+}
+
+
+.THIS {
+    background: #f1f3f5 !important;
+    width: fit-content;
+}
+
+.THIS div.root {
+    padding: 0 0.5rem;
+}
+
+/* Serach Box */
+.THIS .title {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.THIS .title h1 {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.THIS .tog{
+    display: none;
+}
+/* Table */
+
+.THIS table.neutralTable {
+    /* width: 98%; */
+    table-layout: fixed;
+    margin: 1rem auto;
+    border-bottom: 1px solid #ADB5BD;
+    /* border-top: 1px solid #ADB5BD; */
+    border-right: 1px solid #ADB5BD;
+    border-left: 1px solid #ADB5BD;
+    border-spacing: 0px;
+}
+
+.THIS table.neutralTable thead {
+    width: 100%;
+    position: sticky;
+    top: 210px;
+    left: 0;
+    z-index: 1;
+    background: #f1f3f5;
+}
+
+.THIS table.neutralTable thead.change {
+    top: 389px;
+}
+
+.THIS table.neutralTable th {
+    /* border-top: 1px solid #ADB5BD; */
+    /* border-bottom: 1px solid #ADB5BD; */
+    /* border-right: 1px solid #ADB5BD; */
+    padding: .5rem;
+    color: #1F72C5;
+    font-weight: 600;
+    /* box-shadow: inset -0.5px -0.5px 0px 0.25px #adb5bd; */
+    box-shadow: inset -0.5px -0.5px 0px 0.25px #adb5bd, inset -0.5px 0.5px 0px 0.25px #adb5bd;
+}
+
+/* 2023-11-29 backup
+.THIS table.neutralTable tr:first-child th:last-child {
+    text-align: center;
+} 
+*/
+
+.THIS table.neutralTable tr:first-child {
+    text-align: center;
+}
+
+.THIS table.neutralTable td {
+    /*border-top:1px solid #c0c0c0;*/
+    border-bottom: 1px solid #E9ECEF;
+    border-left: 1px solid #E9ECEF;
+    padding: 1rem .5rem;
+    height: 1.5rem;
+    background-color: #fff;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.THIS table.neutralTable td:first-child {
+    border-left: 1px solid #ADB5BD;
+}
+
+.THIS table.neutralTable tbody tr:last-child td {
+    border-bottom: 1px solid #ADB5BD;
+}
+
+
+.THIS div table.neutralTable thead {
+    /* display:block; */
+    width: calc(100% - 17px);
+    overflow-x: hidden;
+}
+
+.THIS div table.neutralTable thead tr {
+    display: table-row;
+}
+
+.THIS div table.neutralTable tbody tr {
+    display: table-row;
+}
+
+.THIS div table.neutralTable tbody {
+    /* display:block; */
+    /*min-height:180px;*/
+    /*max-height:288px;*/
+    width: 100%;
+    /* overflow-y:scroll; */
+    /* overflow-x:scroll; */
+}
+
+.THIS table.neutralTable td.plan {
+    padding-left: 2rem;
+}
+
+.THIS table.neutralTable td.mediaplan {
+    padding-left: 4rem;
+}
+
+.THIS table.neutralTable td.centerCol {
+    text-align: center;
+}
+
+.THIS table.neutralTable td.noLine {
+    border-top: 0px;
+}
+
+.THIS table.neutralTable tr.campaignLine td {
+    background-color: #ffffff;
+}
+
+.THIS table.neutralTable tr.campaignLinered td {
+    background-color: #ffb3b3;
+}
+
+.THIS table.neutralTable tr.estimateLine td {
+    background-color: #b7e0be;
+}
+
+.THIS table.neutralTable tr.mediaPlanLine td {
+    background-color: #f5fff7;
+}
+
+.THIS .fontColorRed {
+    color: red;
+}
+
+.THIS .fontWeight {
+    font-weight: bold;
+}
+
+.THIS .mdfCampaignName label {
+    display: inline-block;
+}
+
+.THIS .mdfItemNo label {
+    display: inline-block;
+}
+
+
+/* 2023.09.06 Hyerin Ro */
+
+.THIS .jntPanelCmp-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    margin: 1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    border: 1px solid #d7dae0;
+    width: calc(100vw - 4rem);
+}
+
+.THIS .jntPanelCmp-wrap .slds-button-group {
+    width: 100%;
+}
+
+.THIS .jntPanelCmp-wrap .slds-form-element__control {
+    width: 100%;
+}
+
+.THIS .jntPanelCmp-wrap .slds-radio_button-group {
+    width: 100%;
+    overflow: hidden;
+}
+
+.THIS .jntPanelCmp-wrap .slds-button-group .slds-button:only-child {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+}
+
+.THIS .jntPanelCmp-wrap .slds-radio_button:last-child>.slds-radio_button__label {
+    flex: auto;
+    text-align: center;
+}
+
+
+.THIS .jntPanelCmp-wrap .row-2,
+.THIS .jntPanelCmp-wrap .row-3 {
+    /* display: flex;
+    gap: 1rem;
+    align-items: end; */
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    column-gap: 1rem;
+}
+
+/* .THIS .jntPanelCmp-wrap .width-19 {
+    width: 19%;
+} */
+
+.THIS .cJntPaging:has(.mdfTable) {
+    padding: 1.5rem;
+}
+
+.THIS .slds-card__header {
+    z-index: 3 !important;
+    padding: 1.5rem 1.5rem 0 1.5rem;
+    width: calc(100vw - 1.5rem);
+    background-color: #f1f3f5;
+}
+
+.THIS .jntPanelCmp-wrap .slds-select,
+.THIS .jntPanelCmp-wrap .slds-input,
+.THIS .jntPanelCmp-wrap .slds-radio_button-group{
+    border: 1px solid rgb(201, 201, 201) !important;
+}
+
+.THIS .jntPanelCmp-wrap .slds-pill{
+    border-color: rgb(201, 201, 201);
+    height: 36px !important;
+    margin: 0 !important;
+}
+
+.THIS .jntPanelCmp-wrap .slds-form-element__label{
+    /* margin-bottom: 0.2rem !important; */
+    font-weight: 400 !important ;
+}
+
+.THIS .jntPanelCmp-wrap .uiInput--checkbox input{
+    margin-top: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+
+.THIS .neutralTable .mdfTable .alienCenter{
+    text-align: end;
+}
+
+
+/* 2023-10-20 */
+.THIS .cNewJntPaging{
+    padding: 0 1.25rem;
+}
+
+.THIS .cNewJntPaging .PagingWrap{
+    position: sticky;
+    left: 50%;
+    transform: translateX(-50%);
+    width: fit-content;
+}
+
+/* 2023-10-26 */
+
+.THIS .slds-spinner_container{
+    position: fixed !important;
+}
+.THIS .slds-spinner_container .slds-spinner{
+    top: 55%;
+}
+
+.THIS .row-2 .width-19:nth-child(1) .uiInput--input .input{
+    min-height: 1.875rem;
+}
+.THIS .row-3 .width-19 .uiInput--input.input{
+    min-height: 2rem !important;
+}
+.THIS .row-2 .width-19:nth-child(1) .uiInput--default.form-element{
+    margin-top: 0.25rem;
+}
+
+.THIS .width-19 > p{
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}

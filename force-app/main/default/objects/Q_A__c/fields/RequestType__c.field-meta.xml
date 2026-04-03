@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RequestType__c</fullName>
+    <label>요청 형태</label>
+    <required>true</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>오류</fullName>
+                <default>false</default>
+                <label>오류</label>
+            </value>
+            <value>
+                <fullName>요청사항</fullName>
+                <default>false</default>
+                <label>요청사항</label>
+            </value>
+            <value>
+                <fullName>Q&amp;A</fullName>
+                <default>false</default>
+                <label>Q&amp;A</label>
+            </value>
+            <value>
+                <fullName>기타</fullName>
+                <default>false</default>
+                <label>기타</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

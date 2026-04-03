@@ -1,0 +1,36 @@
+<aura:component implements="force:appHostable,force:hasRecordId,force:hasSObjectName,force:lightningQuickActionWithoutHeader" access="global" controller="UpdateStatusWithoutSharingClass">
+    <aura:attribute name="IsDisable" type="Boolean" default="false"/>
+    <aura:attribute name="targetObj" type="SObject" default="{}"/>
+
+    <aura:attribute name="sObjectName" type="String" />
+    <aura:attribute name="comments" type="String" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:registerEvent name="buttonClickEvent" type="c:ButtonClickEvent"/>
+
+   <aura:html tag="style">
+    .quick-actions-panel .slds-modal__content:has(.cCancelProcess) {
+        padding: 0;
+      }
+      .cuf-content:has(.cCancelProcess) {
+        padding:0 !important;
+      }
+     
+   </aura:html>
+
+    <div>
+    
+            <header class="header">
+                <h1>Request to Cancel</h1>
+            </header>
+            <div class="body icon">
+                <lightning:icon iconName='utility:close' alternativeText='close' size='large' title='close'></lightning:icon>
+                <p>Would you like to Cancel?</p>
+                <lightning:textarea value="{! v.comments}" label="Comments" maxlength="255" />
+            </div>
+            <footer class="footer">
+                <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{! c.doClose}" />
+                <lightning:button aura:Id="confirmedBtn" variant="brand" label="Yes" onclick="{! c.doCancel}" />
+            </footer>
+  
+    </div>
+</aura:component>

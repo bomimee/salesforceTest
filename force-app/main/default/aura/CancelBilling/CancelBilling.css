@@ -1,0 +1,18 @@
+.THIS.cPopUpPage {
+    position: static;
+}
+
+.THIS .billing-cancel-contents {
+    padding: 1rem;    
+}
+
+.THIS .billing-cancel-footer {
+    padding: 1rem;
+    background-color: rgba(215, 218, 224, 0.9);
+    border-radius: 0 0 0.25rem 0.25rem;
+}
+
+.THIS .billing-cancel-footer .footer-btn {
+    display: flex;
+    align-items: flex-end;
+}

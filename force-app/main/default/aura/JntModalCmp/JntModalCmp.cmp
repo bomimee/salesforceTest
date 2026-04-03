@@ -1,0 +1,81 @@
+<!--
+  @description       : 
+  @author            : deokjun.kim@sobetec.com
+  @group             : 
+  @last modified on  : 10-19-2023
+  @last modified by  : deokjun.kim@sobetec.com
+-->
+<aura:component>
+  <aura:attribute name="whoAmI" type="String" default="JntModalCmp" />
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+  <aura:attribute name="title" type="String" default="" />
+  <aura:attribute name="style" type="String" default="" />
+  <aura:attribute name="size" type="String" default="small" description="small,medium,large" />
+  <aura:attribute name="body" type="Aura.Component[]" default="[]" />
+  <aura:attribute name="footer" type="Aura.Component[]" default="[]" />
+  <aura:attribute name="closeBtnDisplay" type="Boolean" default="true" />
+  <aura:attribute name="styleClass" type="String" default="" />
+
+  <aura:html tag="style">
+    .slds-template__container:has(.slds-modal.slds-fade-in-open) {
+      overflow:hidden;
+    }
+    .slds-template__container:has(.slds-modal.slds-hide) {
+      overflow: inherit;
+    }
+  </aura:html>
+
+  <!-- handler -->
+  <aura:registerEvent name="passVariablesEvent" type="c.PassVariablesEvent" />
+  <aura:registerEvent name="compEvent" type="c.BillingEvent"/>
+  <div>
+    <div class="{!'slds-modal ' + (v.isOpen ? 'slds-fade-in-open ' : '') + 'modal '}">
+
+      <section tabindex="-1"
+        class="{!'slds-modal' + (v.isOpen ? ' slds-fade-in-open' : '') + (empty(v.size) ? '' : ' slds-modal_' + v.size)}">
+
+        
+
+        
+        <!-- Modal Popup Container -->
+        <div class="slds-modal__container modal__container" >
+          <!-- style="max-width: 100rem;" 2023.08.29 Ro Hyerin -->
+
+          <div class="{!v.styleClass}"></div>
+
+
+          <!-- Header -->
+          <div class="slds-modal__header modal__header">
+            <h1 class="slds-text-heading_medium slds-hyphenate">{!v.title}</h1>
+            <!-- Close Button -->
+
+            <lightning:icon class="slds-button_icon slds-modal__close modal__closeBtn" iconName='utility:close'
+              alternativeText='Close' variant='inverse' onclick="{!c.doClose}" size='x-small'></lightning:icon>
+          </div>
+
+          <!-- Content -->
+          <div class="slds-modal__content slds-p-around_medium modal__content">
+            {!v.body}
+          </div>
+
+          <!-- Footer -->
+          <div class="slds-modal__footer modal__footer">
+            {!v.footer}
+            <!-- 
+                        <lightning:button class="modal__button_create" label="Create" title="Create action" 
+                        onclick="{! c.handleClick }" />
+                        <lightning:button class="modal__button_cancel" label="Cancel" title="Cancel action" 
+                        onclick="{! c.handleClick }" />
+                        <lightning:button class="modal__button_delete" label="Delete" title="Delete action"
+                        onclick="{! c.handleClick }" />
+                        <lightning:button class="modal__button_refresh" label="Refresh" title="Refresh action"
+                        onclick="{! c.handleClick }" />
+                        <lightning:button class="modal__button_neutral" label="Neutral" title="Neutral action"
+                        onclick="{! c.handleClick }" /> 
+                    -->
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</aura:component>

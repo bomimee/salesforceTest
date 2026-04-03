@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FinalApproval__c</fullName>
+    <formula>if( text(Status__c) == &apos;Finance Approval&apos;, true, false )</formula>
+    <inlineHelpText>Status가 Finance Approval일 때</inlineHelpText>
+    <label>Final Approval</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

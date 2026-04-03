@@ -1,0 +1,575 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 06-25-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" controller="CampaignDetailController">
+  <aura:attribute name="isEditUnable" type="Boolean" default="false" />
+  <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="isEstimate" type="Boolean" default="false" description="Is the Estimate tab active" />
+  <aura:attribute name="fieldListDisplay" type="List" default="[]" />
+  <aura:attribute name="mediaType" type="String" default="Fees_Digital Others" />
+  <aura:attribute name="lookupErrorNum" type="Integer" default="0" />
+
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+  <aura:attribute name="pageRows" type="Integer" default="10" />
+  <aura:attribute name="pageRowsOK" type="Integer" default="10" />
+  <aura:attribute name="target" type="String" default="MediaPlan" />
+  <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+
+  <!-- Sort -->
+  <aura:attribute name="sortMediaPlanName" type="Boolean" default="false" />
+  <aura:attribute name="sortMediaType" type="Boolean" default="false" />
+  <aura:attribute name="sortMedia" type="Boolean" default="false" />
+  <aura:attribute name="sortVendor" type="Boolean" default="false" />
+  <aura:attribute name="sortStatus" type="Boolean" default="false" />
+  <aura:attribute name="sortEstimate" type="Boolean" default="false" />
+  <aura:attribute name="sortStartDate" type="Boolean" default="false" />
+  <aura:attribute name="sortEndDate" type="Boolean" default="false" />
+
+  <!-- handler -->
+  <aura:handler name="init" value="{! this }" action="{!c.doInit}" />
+  <!-- <aura:handler name="change" value="{! v.mediaType }" action="{!c.changeMediaType}" /> -->
+  <aura:handler name="change" value="{! v.campaignObj }" action="{!c.doInit}" />
+  <aura:handler name="change" value="{! v.pageRowsOK }" action="{!c.changeStart}" />
+
+  <aura:registerEvent name="buttonClickEvent" type="c.ButtonClickEvent" />
+  <aura:registerEvent name="changePlanDetailListEvent" type="c.ChangeVariablesEvent" />
+
+  <aura:html tag="style">
+    .slds-table_cell-buffer tr>th:first-child, .slds-table_cell-buffer tr>td:first-child, .slds-table--cell-buffer
+    tr>th:first-child, .slds-table--cell-buffer tr>td:first-child {padding:.25rem 1rem;}
+    .cCurrencyInputText label {display:none;}
+    .slds-table:not(.slds-no-row-hover) tbody tr:hover>td {background:none;}
+    .slds-table.second-table:not(.slds-no-row-hover) tbody tr:hover>td {background-color:#f1f3f5 !important;}
+
+    .slds-table:not(.slds-no-row-hover) tbody tr:hover>th{background: #e9ecef !important;}
+    lightning-input label.slds-form-element__label {display:none;}
+  </aura:html>
+
+  <div>
+    <c:NewJntPaging records="{!v.mediaPlanList}" start="{!v.start}" end="{!v.end}" pageRows="{!v.pageRows}"
+      pageRowsOK="{!v.pageRowsOK}">
+      <div class="slds-scrollable_x" style="width:100%;">
+        <table class="slds-table">
+          <!-- thead -->
+          <thead id="theadscroll" class="mediaThead">
+            <tr class="slds-text-title_caps">
+              <aura:if isTrue="{! v.isEstimate == false}">
+                <th class="check-column" style="border: 1px solid #d7dae0;">
+                  <ui:inputCheckbox aura:id="allCheck" change="{!c.onAllCheck}" />
+                </th>
+              </aura:if>
+
+              <!-- Row Order -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="Row_Order__c">                
+                  <th scope="col" data-name="Row Order">
+                    <div class="slds-truncate color-blue" title="Row Order" style="text-transform:none;">
+                      Row Order                      
+                    </div>
+                  </th>                
+              </c:AuraIfContains>
+
+              <!-- Name -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="Name">
+                <th scope="col" data-name="Media Plan Name" class="width-12">
+                  <div class="slds-truncate color-blue" title="Media Plan Name"
+                    style="text-transform:none; cursor:pointer;" onclick="{!c.handleMediaPlanNameSort}">
+                    Media Plan Name
+                    <aura:if isTrue="{!v.sortMediaPlanName}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+
+              <!-- Status -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="Status__c">
+                <th scope="col" data-name="Status" class="width-10">
+                  <div class="slds-truncate color-blue" title="Status" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleStatusSort}">
+                    Status
+                    <aura:if isTrue="{!v.sortStatus}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Media Type -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaType__c">
+                <th scope="col" data-name="Media Type" class="width-12">
+                  <div class="slds-truncate color-blue" title="Media Type" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleMediaTypeSort}">
+                    Media Type
+                    <aura:if isTrue="{!v.sortMediaType}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Media SubType -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaSubtype__c">
+                <th scope="col" data-name="Media Subtype" class="width-12">
+                  <div class="slds-truncate color-blue" title="Media Subtype" style="text-transform:none;">
+                    Media Subtype
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Media Product -->
+              <!-- <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaProduct__c"> -->
+                <th>
+                  <div class="slds-truncate color-blue" title="Media Product" style="text-transform:none;">
+                    Media Product
+                  </div>
+                </th>
+              <!-- </c:AuraIfContains> -->
+
+              <!-- Media -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="Media__c">
+                <th scope="col" data-name="Media" class="width-12">
+                  <div class="slds-truncate color-blue" title="Media" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleMediaSort}">
+                    <span class="requiredClass">*</span>Media
+                    <aura:if isTrue="{!v.sortMedia}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Vendor -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaVendorMapping__c">
+                <th scope="col" data-name="Vendor" class="width-12">
+                  <div class="slds-truncate color-blue" title="Vendor" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleVendorSort}">
+                    <span class="requiredClass">*</span>Vendor
+                    <aura:if isTrue="{!v.sortVendor}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Start Date -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="StartDate__c">
+                <th scope="col" data-name="Start Date" class="width-10">
+                  <div class="slds-truncate color-blue" title="Start Date" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleStartDateSort}">
+                    <span class="requiredClass">*</span>Start Date
+                    <aura:if isTrue="{!v.sortStartDate}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- End Date -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="EndDate__c">
+                <th scope="col" data-name="End Date" class="width-10">
+                  <div class="slds-truncate color-blue" title="End Date" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleEndDateSort}">
+                    <span class="requiredClass">*</span>End Date
+                    <aura:if isTrue="{!v.sortEndDate}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Estimate -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="Estimate__c">
+                <th scope="col" data-name="Estimate No">
+                  <div class="slds-truncate color-blue" title="Estimate No" style="text-transform:none; cursor:pointer;"
+                    onclick="{!c.handleEstimateSort}">
+                    Estimate No.
+                    <aura:if isTrue="{!v.sortEstimate}">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                          title='chevronup'>
+                        </lightning:icon>
+                      </span>
+                      <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                            title='chevrondown'></lightning:icon>
+                        </span>
+                      </aura:set>
+                    </aura:if>
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Agency Commission -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="AgencyCommission__c">
+                <th scope="col" data-name="Agency Commission">
+                  <div class="slds-truncate color-blue" title="Agency Commission" style="text-transform:none;">
+                    <span class="requiredClass">*</span>Agency Commission
+                  </div>
+                </th>
+              </c:AuraIfContains>
+
+              <!-- Description -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="Description__c">
+                <th>
+                  <div class="slds-truncate color-blue" title="Description" style="text-transform:none;">
+                    Media Plan Remark
+                  </div>
+                </th>
+              </c:AuraIfContains>
+            </tr>
+          </thead>
+
+          <!-- tbody -->
+          <tbody>
+            <aura:iteration var="mediaPlanObj" items="{!v.mediaPlanList}" start="{!v.start}" end="{!v.end}"
+              indexVar="mediaPlanIdx">
+              <tr data-recordIdx="{!mediaPlanIdx}" class="{! IF(!empty(mediaPlanObj.CopiedData), 'first-line-copied', 'first-line') }">
+                <aura:if isTrue="{! v.isEstimate == false}">
+                  <td class="check-column">
+                    <!-- For All Check -->
+                    <ui:inputCheckbox name="{! mediaPlanIdx}" change="{!c.handleChecked}"
+                      value="{! mediaPlanObj.IsChecked__c}" />
+                  </td>
+                </aura:if>
+                
+                <!-- Row Order -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="Row_Order__c">                  
+                    <td data-name="Row Order" class="width-11">
+                      <aura:if isTrue="{! mediaPlanObj.Status__c == 'Draft'}">
+                        <lightning:input type="number" name="{!mediaPlanIdx}" value="{!mediaPlanObj.Row_Order__c}" onchange="{!c.handleRowOrderChange}"
+                          />
+                          <aura:set attribute="else">
+                            <aura:if
+                            isTrue="{! or(and(mediaPlanObj.Status__c == 'Estimate', mediaPlanObj.EstimateStatus__c == 'Draft'), mediaPlanObj.Status__c == 'Revising')}">
+                            <lightning:input value="{!mediaPlanObj.Row_Order__c}" class="label-hidden" onchange="{!c.handleRowOrderChange}" name="{!mediaPlanIdx}"
+                            variant="label-hidden" />
+                            <aura:set attribute="else">
+                              <ui:outputText value="{! mediaPlanObj.Row_Order__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </aura:set>
+                      </aura:if>
+                    </td>
+                    
+                </c:AuraIfContains>
+
+                <!-- Name -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="Name">
+                  <td data-name="Media Plan Name">
+                    <ui:outputURL value="{!'/' + mediaPlanObj.Id}" label="{! mediaPlanObj.Name}" target="_blank" />
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Status -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="Status__c">
+                  <td data-name="Status">
+                    <ui:outputText value="{! mediaPlanObj.Status__c}" />
+                  </td>
+                </c:AuraIfContains>
+
+
+                <!-- Media Type -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaType__c">
+                  <td data-name="Media Type">
+                    <ui:outputText value="{! mediaPlanObj.MediaType__c}" />
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Media SubType -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaSubtype__c">
+                  <td scope="col" data-name="Media Subtype">
+                    <ui:outputText value="{! mediaPlanObj.MediaSubtype__c}" />
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Media Product -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaProduct__c">
+                  <td data-name="MediaProduct" class="width-12">
+                    <aura:if isTrue="{!v.isEstimate}">
+                      <aura:if isTrue="{!mediaPlanObj.EstimateHistory__c != null}">
+                          <ui:outputText value="{! mediaPlanObj.MediaPlan__r.MediaProduct__c}"/>
+                          <aura:set attribute="else">
+                            <ui:outputText value="{! mediaPlanObj.MediaProduct__c}" />
+                          </aura:set>
+                        </aura:if>
+                      <!-- <ui:outputText value="{! mediaPlanObj.MediaProduct__c}" /> -->
+
+                      <aura:set attribute="else">
+                        <aura:if isTrue="{! mediaPlanObj.Status__c == 'Draft'}">
+                          <lightning:input value="{!mediaPlanObj.MediaProduct__c}" class="label-hidden"
+                            variant="label-hidden" />
+
+                          <aura:set attribute="else">
+                            <aura:if
+                              isTrue="{! or(and(mediaPlanObj.Status__c == 'Estimate', mediaPlanObj.EstimateStatus__c == 'Draft'), mediaPlanObj.Status__c == 'Revising')}">
+                              <lightning:input value="{!mediaPlanObj.MediaProduct__c}" class="label-hidden"
+                                variant="label-hidden" />
+
+                              <aura:set attribute="else">
+                                <ui:outputText value="{! mediaPlanObj.MediaProduct__c}" />
+                              </aura:set>
+                            </aura:if>
+                          </aura:set>
+                        </aura:if>
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Media -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="Media__c">
+                  <td data-name="Media">
+                    <aura:if isTrue="{! or(and(and(v.isEstimate == false, mediaPlanObj.Estimate__c == null), mediaPlanObj.Status__c != 'Canceled'),and(mediaPlanObj.EstimateStatus__c == 'Draft', v.isEstimate == false))}">
+                      <c:Lookup objectType="Media__c" aura:id="mediaLookup" selectedRecordId="{! mediaPlanObj.Media__c}"
+                        selectedRecordTitle="{! mediaPlanObj.Media__r.Name}" selectedRecord="{! mediaPlanObj.Media__r}"
+                        readOnly="false" showFiveRecent="true" objectIconPath="custom:custom15"
+                        lookupConditionField="Media_Type__c" lookupConditionVal="{! mediaPlanObj.NewMediaTypeId__c}"
+                        change="{!c.onMediaChange}" index="{!mediaPlanIdx}" lookupDataClear="{!c.handleLookupClear}">
+                      </c:Lookup>
+                      <!-- <c:Lookup objectType="Media__c"
+                                                        aura:id="mediaLookup"
+                                                        selectedRecordId="{! mediaPlanObj.Media__c}"
+                                                        selectedRecordTitle="{! mediaPlanObj.Media__r.Name}"
+                                                        selectedRecord="{! mediaPlanObj.Media__r}"
+                                                        readOnly="false"
+                                                        showFiveRecent="true"
+                                                        objectIconPath="custom:custom15"
+                                                        lookupConditionField="MediaType__c"
+                                                        lookupConditionVal="{! mediaPlanObj.MediaType__c}"
+                                                        lookupConditionField2="MediaSubType__c"
+                                                        lookupConditionVal2="{! mediaPlanObj.MediaSubtype__c}"
+                                                        change="{!c.onMediaChange}"
+                                                        index="{!mediaPlanIdx}"
+                                                        lookupDataClear="{!c.handleLookupClear}">
+                                                    </c:Lookup> -->
+                      <aura:set attribute="else">
+                        <ui:outputText value="{! mediaPlanObj.Media__r.Name}" />
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Vendor -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaVendorMapping__c">
+                  <td data-name="Vendor">
+                    <aura:if isTrue="{! or(and(and(v.isEstimate == false, mediaPlanObj.Estimate__c == null), mediaPlanObj.Status__c != 'Canceled'),and(mediaPlanObj.EstimateStatus__c == 'Draft', v.isEstimate == false))}">
+                      <!-- isTrue="{! or(and(and(v.isOrder == false, v.isEstimate == false), mediaPlanObj.Estimate__c == null),and(mediaPlanObj.EstimateStatus__c == 'Draft',and(v.isOrder == false, v.isEstimate == false)))}"> -->
+                      <c:Lookup objectType="MediaVendorMapping__c" aura:id="vendorLookup"
+                        selectedRecordId="{! mediaPlanObj.MediaVendorMapping__c}"
+                        selectedRecordTitle="{! mediaPlanObj.MediaVendorMapping__r.Name}"
+                        selectedRecord="{! mediaPlanObj.MediaVendorMapping__r}" readOnly="false" showFiveRecent="true"
+                        widthPX="" objectIconPath="custom:custom15" lookupConditionField="Media__c"
+                        lookupConditionVal="{! mediaPlanObj.Media__c}" change="{!c.onMediaVendorMappingChange}"
+                        index="{!mediaPlanIdx}">
+                      </c:Lookup>
+                      <aura:set attribute="else">
+                        <ui:outputText value="{! mediaPlanObj.MediaVendorMapping__r.Name}" />
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Start Date -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="StartDate__c">
+                  <td data-name="Start Date" class="align-center">
+                    <aura:if isTrue="{! or(and(and(v.isEstimate == false, mediaPlanObj.Estimate__c == null), mediaPlanObj.Status__c != 'Canceled'),and(mediaPlanObj.EstimateStatus__c == 'Draft', v.isEstimate == false))}">
+                    <!-- <aura:if isTrue="{! or(and(v.isEstimate == false, mediaPlanObj.Estimate__c == null),and(mediaPlanObj.EstimateStatus__c == 'Draft', v.isEstimate == false))}"> -->
+                      <lightning:input type="date" name="startDate" value="{! mediaPlanObj.StartDate__c}"
+                        max="{! v.campaignObj.EndDate__c}" min="{! v.campaignObj.StartDate__c}" dateStyle="short" />
+                      <aura:set attribute="else">
+                        <ui:outputText value="{! mediaPlanObj.StartDate__c}" />
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- End Date -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="EndDate__c">
+                  <td data-name="End Date" class="align-center">
+                    <aura:if isTrue="{! or(and(and(v.isEstimate == false, mediaPlanObj.Estimate__c == null), mediaPlanObj.Status__c != 'Canceled'),and(mediaPlanObj.EstimateStatus__c == 'Draft', v.isEstimate == false))}">
+                    <!-- <aura:if isTrue="{! or(and(v.isEstimate == false, mediaPlanObj.Estimate__c == null),and(mediaPlanObj.EstimateStatus__c == 'Draft', v.isEstimate == false))}"> -->
+                      <lightning:input type="date" value="{! mediaPlanObj.EndDate__c}"
+                        max="{! v.campaignObj.EndDate__c}" min="{! v.campaignObj.StartDate__c}" class="label-hidden"
+                        variant="label-hidden" dateStyle="short" />
+
+                      <aura:set attribute="else">
+                        <ui:outputText value="{! mediaPlanObj.EndDate__c}" />
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Estimate -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="Estimate__c">
+                  <td>
+                    <ui:outputURL value="{!'/' + mediaPlanObj.Estimate__c}" label="{! mediaPlanObj.Estimate__r.Name}"
+                      target="_blank" />
+                    <!-- <aura:if isTrue="{! v.isEstimate == false}">
+                      <aura:if isTrue="{! mediaPlanObj.Status__c == 'Draft'}">
+                        <c:Lookup objectType="Estimate__c" selectedRecordId="{! mediaPlanObj.Estimate__c}"
+                          selectedRecordTitle="{! mediaPlanObj.Estimate__r.Name}"
+                          selectedRecord="{! mediaPlanObj.Estimate__r}" readOnly="false" showFiveRecent="true"
+                          widthPX="" objectIconPath="custom:custom43" lookupConditionField="Status__c"
+                          lookupConditionVal="Draft" lookupConditionField2="Campaign__c"
+                          lookupConditionVal2="{! v.campaignObj.Id}" errorNum="{! v.lookupErrorNum}">
+                        </c:Lookup>
+
+                        <aura:set attribute="else">
+                          <aura:if
+                            isTrue="{! and(mediaPlanObj.Status__c == 'Estimate', mediaPlanObj.EstimateStatus__c == 'Draft')}">
+                            <c:Lookup objectType="Estimate__c" selectedRecordId="{! mediaPlanObj.Estimate__c}"
+                              selectedRecordTitle="{! mediaPlanObj.Estimate__r.Name}"
+                              selectedRecord="{! mediaPlanObj.Estimate__r}" readOnly="false" showFiveRecent="true"
+                              widthPX="" objectIconPath="custom:custom43" lookupConditionField="Status__c"
+                              lookupConditionVal="Draft" lookupConditionField2="Campaign__c"
+                              lookupConditionVal2="{! v.campaignObj.Id}" errorNum="{! v.lookupErrorNum}">
+                            </c:Lookup>
+                          </aura:if>
+                        </aura:set>
+                      </aura:if>
+                    </aura:if> -->
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Agency Commission -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="AgencyCommission__c">
+                  <td data-name="Agency Commission" class="actual-cost align-end width-11">
+                    <aura:if isTrue="{! v.isEstimate}">
+                      <ui:outputCurrency value="{! mediaPlanObj.AgencyCommission__c}" />
+
+                      <aura:set attribute="else">
+                        <aura:if isTrue="{! mediaPlanObj.Status__c == 'Draft'}">
+                          <c:CurrencyInputText name="{!mediaPlanIdx}" value="{!mediaPlanObj.AgencyCommission__c}"
+                            change="{!c.onACAmountChange}" />
+
+                          <aura:set attribute="else">
+                            <aura:if
+                              isTrue="{! and(mediaPlanObj.Status__c == 'Estimate', mediaPlanObj.EstimateStatus__c == 'Draft')}">
+                              <c:CurrencyInputText name="{!mediaPlanIdx}" value="{!mediaPlanObj.AgencyCommission__c}"
+                                change="{!c.onACAmountChange}" />
+
+                              <aura:set attribute="else">
+                                <ui:outputCurrency value="{! mediaPlanObj.AgencyCommission__c}" />
+                              </aura:set>
+                            </aura:if>
+                          </aura:set>
+                        </aura:if>
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+
+                <!-- Description -->
+                <c:AuraIfContains items="{! v.fieldListDisplay}" element="Description__c">
+                  <td data-name="Description" class="descriptionTd width-14">
+                    <aura:if isTrue="{! v.isEstimate}">
+                      <ui:outputText value="{! mediaPlanObj.Description__c}" />
+
+                      <aura:set attribute="else">
+                        <aura:if isTrue="{! mediaPlanObj.Status__c == 'Draft'}">
+                          <lightning:input value="{!mediaPlanObj.Description__c}" class="label-hidden"
+                            variant="label-hidden" />
+
+                          <aura:set attribute="else">
+                            <aura:if
+                              isTrue="{! and(mediaPlanObj.Status__c == 'Estimate', mediaPlanObj.EstimateStatus__c == 'Draft')}">
+                              <lightning:input value="{!mediaPlanObj.Description__c}" class="label-hidden"
+                                variant="label-hidden" />
+
+                              <aura:set attribute="else">
+                                <ui:outputText value="{! mediaPlanObj.Description__c}" />
+                              </aura:set>
+                            </aura:if>
+                          </aura:set>
+                        </aura:if>
+                      </aura:set>
+                    </aura:if>
+                  </td>
+                </c:AuraIfContains>
+              </tr>
+            </aura:iteration>
+          </tbody>
+        </table>
+      </div>
+    </c:NewJntPaging>
+  </div>
+</aura:component>

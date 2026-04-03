@@ -1,0 +1,59 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId"
+                access="global" >
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="name" type="String"/>
+    <aura:attribute name="isLoaded" type="boolean" default="false" />   
+    <aura:attribute name="vfHost" type="String" default=''/>
+    <aura:attribute name="url" type="String" default=""/>
+    <aura:attribute name="isOpen" type="Boolean" default="false"/>
+    
+    <aura:attribute name="isMobile" type="boolean" default="false" />
+    
+
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+    <lightning:overlayLibrary aura:id="overlayLib"/>
+    <aura:handler name="init" value="{!this}" action="{!c.init}" />
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+    <c:JntModalCmp isOpen="{! v.isOpen}" title="Preview PDF" size="medium">
+        <aura:set attribute="body">
+            <aura:if isTrue="{! v.isOpen}" >
+                <div aura:id="ex_content" class="frame_wrap">
+                    <div aura:id="Guide" style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+                        Please Wait...
+                    </div>
+                    <aura:if isTrue="{!not(v.isMobile)}" >
+                        <div aura:id="frame" class="off">
+                            <iframe name="pdfpage" aura:id="pdfpage" src="https://groupmkoreainc--full.sandbox.lightning.force.com/apex/PDFSample" onload="{!c.handleIframeLoad}" width="100%" height="500px;" frameBorder="0" />
+                            
+                        </div>
+                    </aura:if>
+                    <aura:if isTrue="{!v.isMobile}" >
+                        <div aura:id="mobileFrame" class="off" style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+                           <!-- <c:PI_PDF_Detail PDFDataWrapper="{!v.PDFDataWrapper}" PDFType="OfferSheet" />-->
+                        </div>
+                    </aura:if>
+                    <lightning:spinner alternativeText="Loading" size="medium" variant="brand" class="spinner-save backgroundSpinner off" aura:id="spinner" />
+                </div>
+            </aura:if>
+        </aura:set>
+        <aura:set attribute="footer">
+            <lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleClose}"/>
+            <!-- <div aura:id="SelectedBtn" class="modal-footer slds-modal__footer slds-size_1-of-1"> 
+                <aura:if isTrue="{!!v.isMobile}" >
+                    <div style="float:left">
+                        <lightning:buttonIcon  iconName="utility:settings"  variant="border-filled" alternativeText="Settings" title="Settings" onclick="{! c.handleSetting }" />
+                    </div>
+                </aura:if>
+                <lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleClose}"/>
+               <lightning:button variant="Brand" class="slds-button" label="{!$Label.c.Save}" onclick="{!c.handleSave}"/>
+            </div> -->
+        </aura:set>
+
+    </c:JntModalCmp>
+    
+    
+    
+
+    
+    
+</aura:component>

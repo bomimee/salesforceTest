@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Billing_year_month_check</fullName>
+    <active>false</active>
+    <errorConditionFormula>TEXT(YEAR(Invoice_Date__c)) + &quot;-&quot; + 
+LPAD(TEXT(MONTH(Invoice_Date__c)), 2, &quot;0&quot;) 
+&lt;&gt; 
+BillingYear__c + &quot;-&quot; + 
+LPAD(TEXT(BillingMonth__c), 2, &quot;0&quot;)</errorConditionFormula>
+    <errorMessage>Invoice date 와 Billing year &amp; month가 상이합니다. 동일하게 수정 후 승인 절차를 진행하세요.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>User__c</columns>
+    <columns>Username__c</columns>
+    <columns>Email__c</columns>
+    <columns>FM_IsActive__c</columns>
+    <columns>Role__c</columns>
+    <columns>Division__c</columns>
+    <columns>Department__c</columns>
+    <columns>Title__c</columns>
+    <columns>hasSignature__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>FM_IsActive__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>All</label>
+</ListView>

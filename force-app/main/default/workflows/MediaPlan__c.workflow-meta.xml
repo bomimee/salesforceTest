@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>ApprovedBuyerSendAlert</fullName>
+        <description>승인 완료 상태로 변경하여 노티 및 메일 발송</description>
+        <field>OrderRequestNotiStatus__c</field>
+        <literalValue>ApprovedBuyerSendAlert</literalValue>
+        <name>ApprovedBuyerSendAlert</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>BeforeAlert</fullName>
+        <field>OrderRequestNotiStatus__c</field>
+        <literalValue>BeforeAlert</literalValue>
+        <name>BeforeAlert</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>BeforeAlertUpdate</fullName>
+        <field>OrderRequestNotiStatus__c</field>
+        <literalValue>BeforeAlert</literalValue>
+        <name>BeforeAlertUpdate</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>BeforeApprovalRequest</fullName>
+        <description>상태값 초기값으로 변경</description>
+        <field>OrderRequestCan__c</field>
+        <literalValue>BeforeApprovalRequest</literalValue>
+        <name>BeforeApprovalRequest</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>BeforeApprovalRequestUpdate</fullName>
+        <description>상태값 초기값으로 변경</description>
+        <field>OrderRequestCan__c</field>
+        <literalValue>BeforeApprovalRequest</literalValue>
+        <name>BeforeApprovalRequestUpdate</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>BuyerApprovalInProgress</fullName>
+        <description>BuyerApprovalInProgress / 바이어 승인 진행중으로 상태값 변경</description>
+        <field>OrderRequestCan__c</field>
+        <literalValue>BuyerApprovalInProgress</literalValue>
+        <name>BuyerApprovalInProgress</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>IsApprovalUpdate</fullName>
+        <field>IsApproval__c</field>
+        <literalValue>true</literalValue>
+        <name>IsApprovalUpdate</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ManagerApprovalComplete</fullName>
+        <description>매니서 승인완료</description>
+        <field>OrderRequestNotiStatus__c</field>
+        <literalValue>ApprovedManagerSendAlert</literalValue>
+        <name>매니저 승인 완료</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ManagerRejected</fullName>
+        <field>OrderRequestCan__c</field>
+        <literalValue>BeforeApprovalRequest</literalValue>
+        <name>매니저 반려</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>OrderRequestNotiStatusUpdate</fullName>
+        <description>Noti 상태 값 - 초기값으로 설정</description>
+        <field>OrderRequestNotiStatus__c</field>
+        <literalValue>BeforeAlert</literalValue>
+        <name>OrderRequestNotiStatusUpdate</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>PlannerApprovalRequested</fullName>
+        <description>플래너가 승인 요청</description>
+        <field>OrderRequestCan__c</field>
+        <literalValue>ManagerApprovalInProgress</literalValue>
+        <name>플래너 승인 요청</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>ReuqestBuyerSendAlert</fullName>
+        <description>바이어에게 승인 요청 메일 및 노티 발송 상태 변경</description>
+        <field>OrderRequestNotiStatus__c</field>
+        <literalValue>ReuqestBuyerSendAlert</literalValue>
+        <name>ReuqestBuyerSendAlert</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+</Workflow>

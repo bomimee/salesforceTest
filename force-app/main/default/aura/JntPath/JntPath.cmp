@@ -1,0 +1,44 @@
+<aura:component>
+    <!-- パス 選択肢 -->
+    <aura:attribute name="pathOptions" type="List" default="['Draft', 'Manager Approval', 'Client Approval','Order']" />
+    <!-- 今パス値 -->
+    <aura:attribute name="currPathVal" type="String" default="" />
+    <!-- 今パス値のインデックス -->
+    <aura:attribute name="cuurPathIdx" type="Integer" default="0" />
+
+    <aura:handler name="init" value="{! this }" action="{!c.doSetCuurPathIdx}"/>
+    <aura:handler name="change" value="{!v.currPathVal}" action="{!c.doSetCuurPathIdx}"/>
+
+    <div>
+        <div class="slds-path">
+            <div class="slds-grid slds-path__track">
+                <div class="slds-grid slds-path__scroller-container">
+                    <div class="slds-path__scroller" role="application">
+                        <div class="slds-path__scroller_inner">
+                            <ul class="slds-path__nav" role="listbox" aria-orientation="horizontal">
+                                <aura:iteration var="pathOption" items="{!v.pathOptions}" indexVar="pathIdx">
+                                <li class="{!'slds-path__item ' + (v.cuurPathIdx == pathIdx ? 'slds-is-current slds-is-active' : v.cuurPathIdx > pathIdx ? 'slds-is-complete' : 'slds-is-incomplete')}" role="presentation">
+                                    <a aria-selected="false" class="slds-path__link" href="javascript:void(0);" role="option" tabindex="{!v.cuurPathIdx == pathIdx ? '0' : '-1'}">
+                                        <span class="slds-path__stage">
+                                            <c:svg class="slds-icon slds-icon_x-small" xlinkHref="/resource/SLDS2_2_1/assets/icons/utility-sprite/svg/symbols.svg#check" />
+                                            <aura:if isTrue="{!v.cuurPathIdx == pathIdx}">
+                                                <span class="slds-assistive-text">Current Stage:</span>
+                                                <aura:set attribute="else">
+                                                    <aura:if isTrue="{!v.cuurPathIdx > pathIdx}">
+                                                        <span class="slds-assistive-text">Stage Complete</span>
+                                                    </aura:if>
+                                                </aura:set>
+                                            </aura:if>
+                                        </span>
+                                        <span class="slds-path__title">{!pathOption}</span>
+                                    </a>
+                                </li>
+                                </aura:iteration>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</aura:component>

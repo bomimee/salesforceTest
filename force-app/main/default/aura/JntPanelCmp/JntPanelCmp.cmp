@@ -1,0 +1,57 @@
+<!--
+  @description       : 
+  @author            : deokjun.kim@sobetec.com
+  @group             : 
+  @last modified on  : 10-19-2023
+  @last modified by  : deokjun.kim@sobetec.com
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global">
+  <aura:attribute name="title" type="String" default="" />
+  <aura:attribute name="columns" type="Integer" default="2" />
+  <aura:attribute name="styleType" type="String" default="Style001" />
+  <aura:attribute name="btnRowEnable" type="Boolean" default="true" />
+  <aura:attribute name="btnAlign" type="String" default="center" />
+  <aura:attribute name="model" type="String" default="classic" />
+  <aura:attribute name="bodyCmps" type="List" default="" />
+  <aura:attribute name="btnCmps" type="List" default="" />
+
+  <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+  
+  <!-- common panel component -->
+  <div>
+    <aura:if isTrue="{!v.model == 'classic'}">
+      <div class="{!'panel panel' + v.styleType}">
+        <div class="panelHeader">
+          {!v.title}
+        </div>
+        <div class="panelBody">
+          <div class="slds-grid slds-wrap">
+            <aura:iteration var="bodyCmpVar" items="{!v.body}">
+              <div class="{!'slds-col jnt-slds-box--xxx-small slds-m-around--none slds-size--1-of-' + v.columns}">
+                {!bodyCmpVar}
+              </div>
+            </aura:iteration>
+          </div>
+        </div>
+      </div>
+      <aura:set attribute="else">
+        <div class="slds-grid slds-wrap">
+          <aura:iteration var="bodyCmpVar" items="{!v.body}">
+            <div class="{!'slds-col slds-box--xx-small slds-m-around--none slds-size--1-of-' + v.columns}">
+              {!bodyCmpVar}
+            </div>
+          </aura:iteration>
+        </div>
+      </aura:set>
+    </aura:if>
+
+    <aura:if isTrue="{!v.btnRowEnable}">
+      <!-- <div style="{!'text-align:' + v.btnAlign + ';margin:5px 0px;'}"> -->
+      <div>
+        <aura:iteration var="btnCmp" items="{!v.btnCmps}">
+          {!btnCmp}
+        </aura:iteration>
+      </div>
+    </aura:if>
+  </div>
+</aura:component>

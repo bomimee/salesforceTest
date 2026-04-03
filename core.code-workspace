@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "path": "c:/Users/USER/Desktop/salesforce/testt"
+    }
+  ],
+  "settings": {
+    "eslint.workingDirectories": [
+      "c:/Users/USER/Desktop/salesforce/testt"
+    ],
+    "eslint.validate": [
+      "javascript",
+      "typescript"
+    ],
+    "eslint.options": {
+      "overrideConfigFile": "c:\\Users\\USER\\Desktop\\salesforce\\testt\\.eslintrc.json"
+    }
+  }
+}

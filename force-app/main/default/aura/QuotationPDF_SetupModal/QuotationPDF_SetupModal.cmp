@@ -1,0 +1,290 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 07-09-2025
+  @last modified by  : JangJunHee
+-->
+<aura:component
+    implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction"
+    access="global" controller="QuotationPDFController">
+
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="url" type="String" default="" />
+
+    <aura:attribute name="isSettingOpen" type="Boolean" default="true" />
+    <aura:attribute name="isSettingAgencyOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingFieldOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingCurrencyOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingPageLayoutOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingTitleOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingLVMHOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingSortOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingSharkninjaOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingLanguageOpen" type="Boolean" default="false" />
+    <aura:attribute name="isClientContactOpen" type="Boolean" default="false" />
+    
+    <aura:attribute name="isSettingBankOpen" type="Boolean" default="false" />
+    <aura:attribute name="isSettingBankInfo" type="Boolean" default="false" />
+    <!-- 2025.07.09 Vendor Select 창 추가 -->
+    <aura:attribute name="isSettingVendorBank" type="Boolean" default="false" />
+    <aura:attribute name="vendorBankInfoList" type="List" default="[]" />
+    
+    <!-- 2025.07.09 선택한 Vendor -->
+    <aura:attribute name="selectedVendorBank" type="String"/>
+    <!-- 2025.07.09 bankInfo 에서 Client, Vendor 선택시 활성화, 비활성화 -->
+    <aura:attribute name="saveBtnBlock" type="Boolean" default="false"/>
+    <aura:attribute name="nextBtnBlock" type="Boolean" default="false"/>
+
+    <!-- 2025.07.09 bankSetting Option -->
+    <aura:attribute name="bankInfoOptions" type="List" default="[
+        {'label': 'Client', 'value': 'Client'},
+        {'label': 'Vendor', 'value': 'Vendor'}
+        ]" />
+    <!-- 2025.07.09 선택한 Client or Vendor -->
+    <aura:attribute name="selectedBankOption" type="String"/>
+
+    <!-- 2025.07.09 Bank Info Setting 옵션 추가 -->
+    <aura:attribute name="options" type="List" default="[
+    {'label':'field','value':'field'},
+    {'label':'Currency','value':'ForeignCurrency'},
+    {'label':'Bank Info Display','value':'Bank'},
+    {'label':'Bank Info Setting','value':'BankInfo'},
+    {'label':'Language','value':'Language'},
+    {'label':'Title','value':'Title'},
+    {'label':'PageLayout','value':'PageLayout'},
+    {'label':'Sharkninja','value':'Sharkninja'},
+    {'label':'Sort','value':'Sort'},
+    {'label':'Client Contact','value':'clientContact'}]"/>
+    <aura:attribute name="defaultOption" type="String" default="field" />
+
+    <!-- Agency -->
+    <aura:attribute name="secondOptions" type="List" default="[]" />
+    <aura:attribute name="selectedOption" type="String" />
+    <!-- Title -->
+    <aura:attribute name="titleOptions" type="List" default="[ {'label':'Estimate', 'value':'Estimate'},
+                                                            {'label':'Quotation','value':'Quotation'},
+                                                            {'label':'Media Mix','value':'Media Mix'}]" />
+    <aura:attribute name="selectedTitle" type="String" />
+    <aura:attribute name="isMobile" type="boolean" default="false" />
+    <!-- Field -->
+    <aura:attribute name="ableSelectField" type="List" default="[]" />
+    <aura:attribute name="selectedField" type="List" default="[]" />
+    <!-- Sort -->
+    <aura:attribute name="ableSortField" type="List" default="[]" />
+    <aura:attribute name="selectedSort" type="List" default="[]" />
+    <!-- Client Contact -->
+    <aura:attribute name="ableContactAble" type="List" default="[]" />
+    <aura:attribute name="selectedContact" type="List" default="[]" />
+    <!-- Currency -->
+    <aura:attribute name="selectedCurrencyOption" type="String" default="FALSE" />
+    <aura:attribute name="currencyOptions" type="List" default="[
+    {'label': 'TRUE', 'value': 'TRUE'},
+    {'label': 'FALSE', 'value': 'FALSE'}
+    ]" />
+    <!-- Sharkninja -->
+    <aura:attribute name="selectedSharkninjaOption" type="String" default="FALSE" />
+    <aura:attribute name="sharkninjaOptions" type="List" default="[
+    {'label': 'TRUE', 'value': 'TRUE'},
+    {'label': 'FALSE', 'value': 'FALSE'}
+    ]" />
+    <!-- show BankInfo -->
+    <aura:attribute name="selectedBankShowOption" type="String" default="FALSE" />
+    <aura:attribute name="bankOptions" type="List" default="[
+    {'label': 'TRUE', 'value': 'TRUE'},
+    {'label': 'FALSE', 'value': 'FALSE'}
+    ]" />
+    <!-- Language -->
+    <aura:attribute name="selectedLanguageOption" type="String" default="FALSE" />
+    <aura:attribute name="languageOptions" type="List" default="[
+    {'label': 'Korean', 'value': 'FALSE'},
+    {'label': 'English', 'value': 'TRUE'}
+    ]" />
+    <!-- Page Layout -->
+    <aura:attribute name="selectedpageLayoutOptions" type="String" default="FALSE" />
+    <aura:attribute name="pageLayoutOptions" type="List" default="[
+    {'label': 'Horizontal', 'value': 'TRUE'},
+    {'label': 'Vertical', 'value': 'FALSE'}
+    ]" />
+    <!-- LVMH Product -->
+    <aura:attribute name="LVMHProductList" type="Product__c[]" default="[]" />
+    <aura:attribute name="selectedLVMHProduct" type="String" />
+    <aura:attribute name="selectedLVMHKorEng" type="String" default="Company_Kor"  />
+    <aura:attribute name="LVMHKorEng" type="List" default="[{'label': '법인명(국문)', 'value': 'Company_Kor'},
+                                                            {'label': '법인명(영문)', 'value': 'Company_Eng'}]" />
+    <aura:attribute name="LVMHProductOptions" type="List" default="[]" />
+
+    <aura:attribute name="showModalSpinner" type="boolean" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <lightning:overlayLibrary aura:id="overlayLib" />
+
+    <aura:html tag="style">
+        .m-container {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 auto;
+        margin-top: auto !important;
+        padding: 0;
+        }
+        .modal-body {
+        padding:0 !important;
+        }
+        .slds-modal__content {
+        padding: 0 !important;
+        }
+        .cQuotationPDF_SetupModal #modal-content-id-1{
+            min-height: 17rem;
+        }
+        .cQuotationPDF_SetupModal  #modal-content-id-1 .slds-dropdown-trigger_click.slds-is-open .slds-dropdown{
+            width: 608px;
+            height: 11rem;
+            overflow-y: scroll;
+        }
+
+
+    </aura:html>
+
+    <div class="slds-modal__container m-container">
+        <header class="slds-modal__header">
+            <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close"
+                onclick="{!c.modalClose}">
+                <lightning:icon iconName="utility:close" alternativeText="close" variant="inverse" title="close"
+                    size="small" />
+                <span class="slds-assistive-text">Close</span>
+            </button>
+            <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Settings</h2>
+        </header>
+
+        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1" style="position:relative;">
+            <aura:if isTrue="{!v.showModalSpinner}">
+                <lightning:spinner />
+            </aura:if>
+            <div aura:id="ex_content" class="frame_wrap" style="max-height:500px; overflow-y: auto;">
+                <aura:if isTrue="{!v.isSettingOpen}">
+                    <div class="slds-modal__content" aura:id="choiceRadio">
+                        <lightning:radioGroup name="radioGroup" label="Select" options="{!v.options}"
+                            value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" required="true" />
+                    </div>
+                </aura:if>
+
+                <!--
+                <aura:if isTrue="{!v.isSettingAgencyOpen}">
+                    <div class="slds-modal__content" aura:id="choiceRadio2">
+                        <lightning:radioGroup name="radioGroup2" label="Select" options="{!v.secondOptions}"
+                            value="{!v.selectedOption}" type="radio" onchange="{!c.handleChange}" required="true" />
+                    </div>
+                </aura:if>
+                -->
+
+                <aura:if isTrue="{! v.isSettingFieldOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:dualListbox aura:id="selectField" name="Field" label="Select Field"
+                            sourceLabel="Available Field" selectedLabel="Selected Field" options="{!v.ableSelectField }"
+                            value="{!v.selectedField}" onchange="{!c.handleFieldChange}" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingCurrencyOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Foreign Currency" label="Display" options="{! v.currencyOptions }"
+                            value="{! v.selectedCurrencyOption }" type="radio" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingBankOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Bank" label="Display" options="{! v.bankOptions }"
+                            value="{! v.selectedBankShowOption }" type="radio" />
+                    </div>
+                </aura:if>
+                <!-- 2025.07.09 isSettingBankInfo 수정  
+                     Vendor, Client 선택에 따른 버튼 Disabled 추가
+                -->
+                <aura:if isTrue="{! v.isSettingBankInfo }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Bank Information" label="Bank Information" options="{! v.bankInfoOptions }"
+                            onchange="{! c.handleBankOptionChange }" value="{! v.selectedBankOption }" type="radio" />
+                    </div>
+                </aura:if>
+                <!-- 2025.07.09 vendor 선택 페이지 추가  -->
+                <aura:if isTrue="{! v.isSettingVendorBank }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Vendor Bank" label="Select Bank" options="{! v.vendorBankInfoList }"
+                            value="{! v.selectedVendorBank }" type="radio" />
+                    </div>
+                </aura:if>
+
+
+                <aura:if isTrue="{! v.isSettingLanguageOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Language" label="Display" options="{! v.languageOptions }"
+                            value="{! v.selectedLanguageOption }" type="radio" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingTitleOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Title" label="Title" options="{! v.titleOptions }"
+                            value="{! v.selectedTitle }" type="radio" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingPageLayoutOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Page Layout" label="PageLayout" options="{! v.pageLayoutOptions }"
+                            value="{! v.selectedpageLayoutOptions }" type="radio" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingSharkninjaOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:radioGroup name="Sharkninja" label="Sharkninja" options="{! v.sharkninjaOptions }"
+                            value="{! v.selectedSharkninjaOption }" type="radio" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingLVMHOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:combobox name="Product" label="Product" placeholder="Select a Product"
+                        options="{! v.LVMHProductOptions }" onchange="{! c.handleLVMHProduct }"/>
+
+                        <lightning:radioGroup name="LVMH Setting" label="LVMH" options="{! v.LVMHKorEng }"
+                                                value="{! v.selectedLVMHKorEng }" type="radio" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isSettingSortOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:dualListbox aura:id="selectSortField" name="Sort" label="Select Field"
+                            sourceLabel="Available Field" selectedLabel="Selected Field" options="{!v.ableSortField}"
+                            value="{!v.selectedSort}" onchange="{!c.handleSortChange}" />
+                    </div>
+                </aura:if>
+
+                <aura:if isTrue="{! v.isClientContactOpen }">
+                    <div class="slds-m-around_xx-large">
+                        <lightning:dualListbox aura:id="selectContact" name="Contact" label="Select Client Contact" sourceLabel="Available Client Contact"
+                            selectedLabel="Selected Contact" options="{!v.ableContactAble}" value="{!v.selectedContact}"
+                            onchange="{!c.handleContactChange}" />
+                    </div>
+                </aura:if>
+            </div>
+        </div>
+
+
+        <div class="slds-modal__footer">
+            <lightning:button variant="neutral" label="Cancel" onclick="{! c.modalClose }" />
+
+            <button aura:id="preBtn" class="slds-button slds-button_brand off" onclick="{!c.handlePrevious}">Previous</button>
+            <button aura:id="nextBtn" disabled="{!v.nextBtnBlock}" class="slds-button slds-button_brand" onclick="{!c.nextModal}">Next</button>
+            <button aura:Id="saveBtn" disabled="{!v.saveBtnBlock}" class="slds-button slds-button_brand off" onclick="{!c.handleSave}">Save</button>
+
+        </div>
+        <!-- </div> -->
+
+    </div>
+    <!-- <div class="slds-backdrop slds-backdrop_open"></div> -->
+
+
+</aura:component>

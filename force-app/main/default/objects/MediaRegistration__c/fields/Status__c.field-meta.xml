@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <label>상태</label>
+    <required>false</required>
+    <trackFeedHistory>true</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>register</fullName>
+                <default>false</default>
+                <label>요청사항 접수</label>
+            </value>
+            <value>
+                <fullName>reject</fullName>
+                <default>false</default>
+                <label>반려</label>
+            </value>
+            <value>
+                <fullName>inProgress</fullName>
+                <default>false</default>
+                <label>등록 진행 중</label>
+            </value>
+            <value>
+                <fullName>complete</fullName>
+                <default>false</default>
+                <label>등록 완료</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,107 @@
+<template>
+    <article lwc:if={isView}
+        class="slds-card slds-card_boundary forceBaseCard runtime_approval_processCommentsCard cssASD" >
+        <!-- 리스트 만큼 반복문 처리 
+            플래너 코멘트
+            매니저 코멘트
+            Buyer 코멘트
+        -->
+        <template for:each={approvalList} for:item="approve">
+            <div class="slds-card__header slds-grid" key={approve.Id} >
+                <header class="slds-media slds-media--center slds-has-flexi-truncate" >
+                    <div class="slds-media__body" >
+                        <h2  class="header-title-container" >
+                            <span 
+                                title="Approver Comments" 
+                                class="slds-card__header-title slds-truncate" 
+                                data-aura-rendered-by="52:1724;a">
+                                {approve.ApproverType} Comments
+                            </span>
+                        </h2>
+                    </div>
+                </header>
+            </div>
+
+            <div class="slds-card__body slds-card__body--inner" key={approve.Id} >
+                <div class="approval-comments" >
+                    <ul data-aura-rendered-by="1366:0">
+                        <li data-aura-rendered-by="1:1724;a">
+                            <article class="slds-post slds-media slds-hint-parent" >
+                                <div class="slds-media__figure" >
+                                    <a 
+                                        href="javascript:void(0);" 
+                                        title="SBT Planner" 
+                                        class="slds-avatar slds-avatar--circle slds-avatar--medium" 
+                                        >
+                                        <span  
+                                            class="uiImage" 
+                                            data-aura-class="uiImage">
+                                            <img 
+                                                src="/profilephoto/005/T" 
+                                                alt={approve.Name}>
+                                        </span>
+                                    </a>
+                                </div>
+
+                                <div class="slds-media__body">
+                                    <header class="slds-media slds-media--center">
+                                        <!--render facet: 12:1724;a-->
+                                        <!--render facet: 14:1724;a-->
+                                        <!--render facet: 16:1724;a-->
+                                        <a 
+                                            data-refid="recordId" 
+                                            data-special-link="true" 
+                                            title={approve.Name}
+                                            data-navigable="true" 
+                                            target="_blank" 
+                                            data-ownerid="10:1724;a" 
+                                            data-recordid={approve.Id} 
+                                            rel="noreferrer" 
+                                            href={approve.RecordUrl}>
+                                            {approve.Name}
+                                            <!--render facet: 24:1724;a-->
+                                        </a>
+                                        <!--render facet: 29:1724;a-->
+                                        <br >
+                                    </header>
+
+                                    <div class="slds-post__content slds-text-longform" >
+                                        <span 
+                                            class="uiOutputTextArea" >
+                                            {approve.Comments}
+                                        </span>
+                                    </div>
+
+                                    <footer >
+                                        <ul class="slds-list--horizontal slds-has-dividers--right slds-text-body--small" >
+                                            <li class="slds-item" >
+                                                <span 
+                                                    class="uiOutputDateTime" >
+                                                    {approve.ApproverDate}
+                                                </span>
+                                            </li>
+                                        </ul>
+                                    </footer>
+                                </div>
+                            </article>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="slds-card__footer" key={approve.Id} >
+                
+            </div>
+        </template>
+
+        
+
+        
+        <!-- header -->
+        
+       
+        
+        
+        
+    </article>
+</template>

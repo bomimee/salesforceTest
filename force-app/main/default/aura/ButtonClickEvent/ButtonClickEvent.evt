@@ -1,0 +1,3 @@
+<aura:event type="COMPONENT" description="By this event we are pass variables in the parent compoenent">
+    <aura:attribute name="whoAmI" type="String" />
+</aura:event>

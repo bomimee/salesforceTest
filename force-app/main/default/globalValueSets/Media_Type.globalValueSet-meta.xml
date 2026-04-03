@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>TV</fullName>
+        <default>false</default>
+        <label>TV</label>
+    </customValue>
+    <customValue>
+        <fullName>Cable TV</fullName>
+        <default>false</default>
+        <label>Cable TV</label>
+    </customValue>
+    <customValue>
+        <fullName>Magazine</fullName>
+        <default>false</default>
+        <label>Magazine</label>
+    </customValue>
+    <customValue>
+        <fullName>Newspaper</fullName>
+        <default>false</default>
+        <label>Newspaper</label>
+    </customValue>
+    <customValue>
+        <fullName>Radio</fullName>
+        <default>false</default>
+        <label>Radio</label>
+    </customValue>
+    <customValue>
+        <fullName>Outdoor</fullName>
+        <default>false</default>
+        <label>Outdoor</label>
+    </customValue>
+    <customValue>
+        <fullName>Fee (unrelated to media type)</fullName>
+        <default>false</default>
+        <label>Fee (unrelated to media type)</label>
+    </customValue>
+    <customValue>
+        <fullName>Digital Biddable</fullName>
+        <default>false</default>
+        <label>Digital Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>Digital_Non Biddable</fullName>
+        <default>false</default>
+        <label>Digital_Non Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>Social Non Biddable</fullName>
+        <default>false</default>
+        <label>Social Non Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>Social Biddable</fullName>
+        <default>false</default>
+        <label>Social Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>eCommerce on platform</fullName>
+        <default>false</default>
+        <label>eCommerce on platform</label>
+    </customValue>
+    <customValue>
+        <fullName>Search</fullName>
+        <default>false</default>
+        <label>Search</label>
+    </customValue>
+    <customValue>
+        <fullName>SEO</fullName>
+        <default>false</default>
+        <label>SEO</label>
+    </customValue>
+    <customValue>
+        <fullName>Content and Production</fullName>
+        <default>false</default>
+        <label>Content and Production</label>
+    </customValue>
+    <customValue>
+        <fullName>Fee (unrelated to digital media type)</fullName>
+        <default>false</default>
+        <label>Fee (unrelated to digital media type)</label>
+    </customValue>
+    <customValue>
+        <fullName>Programmatic</fullName>
+        <default>false</default>
+        <label>Programmatic</label>
+    </customValue>
+    <customValue>
+        <fullName>CATV-WPP Media</fullName>
+        <default>false</default>
+        <label>CATV-WPP Media</label>
+    </customValue>
+    <customValue>
+        <fullName>OOH-WPP Media</fullName>
+        <default>false</default>
+        <label>OOH-WPP Media</label>
+    </customValue>
+    <customValue>
+        <fullName>Content-GOAT</fullName>
+        <default>false</default>
+        <label>Content-GOAT</label>
+    </customValue>
+    <customValue>
+        <fullName>Non-Media</fullName>
+        <default>false</default>
+        <label>Non-Media</label>
+    </customValue>
+    <customValue>
+        <fullName>RDT Fee (Traditional)</fullName>
+        <default>false</default>
+        <label>RDT Fee (Traditional)</label>
+    </customValue>
+    <customValue>
+        <fullName>RDT Fee (DIgital)</fullName>
+        <default>false</default>
+        <label>RDT Fee (DIgital)</label>
+    </customValue>
+    <customValue>
+        <fullName>CIS Fee (Choreograph Intelligence Services)</fullName>
+        <default>false</default>
+        <label>CIS Fee (Choreograph Intelligence Services)</label>
+    </customValue>
+    <customValue>
+        <fullName>Content - GOAT</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Content - GOAT</label>
+    </customValue>
+    <customValue>
+        <fullName>Outdoor - Prop Media</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Outdoor - Prop Media</label>
+    </customValue>
+    <customValue>
+        <fullName>CATV - Prop Media</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>CATV - Prop Media</label>
+    </customValue>
+    <customValue>
+        <fullName>Affiliate Marketing</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Affiliate Marketing</label>
+    </customValue>
+    <customValue>
+        <fullName>Cinema</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Cinema</label>
+    </customValue>
+    <customValue>
+        <fullName>Search(M2digital)</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Search(M2digital)</label>
+    </customValue>
+    <customValue>
+        <fullName>eCommerce on platform(M2digital)</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>eCommerce on platform(M2digital)</label>
+    </customValue>
+    <customValue>
+        <fullName>Content and Production(m2digital)</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Content and Production(m2digital)</label>
+    </customValue>
+    <customValue>
+        <fullName>Social(M2digital)_Non Biddable</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Social(M2digital)_Non Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>Social(M2digital)_Biddable</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Social(M2digital)_Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>Digital(M2digital)_Non Biddable</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Digital(M2digital)_Non Biddable</label>
+    </customValue>
+    <customValue>
+        <fullName>Digital(M2digital)_Biddable</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Digital(M2digital)_Biddable</label>
+    </customValue>
+    <masterLabel>Media Type</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

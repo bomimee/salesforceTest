@@ -1,0 +1,5 @@
+<!-- <aura:event type="APPLICATION" description="Change Variable Event"/> -->
+<aura:event type="COMPONENT" description="By this event we are change variables in the compoenent">
+    <aura:attribute name="whoAmI" type="String" />
+    <aura:attribute name="variables" type="List" />
+</aura:event>

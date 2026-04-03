@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Shinhan</label>
+    <protected>false</protected>
+    <values>
+        <field>Info_HTML__c</field>
+        <value xsi:type="xsd:string">* Bank Information
+&lt;br/&gt; Shinhan Bank
+&lt;br/&gt; DTSI INC.
+&lt;br/&gt; Bank Account : 140-007-674719 (KRW account)
+&lt;br/&gt; Swift Code : SHBKKRSE
+&lt;br/&gt;</value>
+    </values>
+</CustomMetadata>

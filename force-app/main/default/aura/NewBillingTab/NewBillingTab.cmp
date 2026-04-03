@@ -1,0 +1,824 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 08-29-2025
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" controller="BillingController">
+  <!-- newBillingTab init제어하기 위해 변수 설정-->
+	<aura:attribute name="isSearch" type="Boolean" default="false" />
+  <aura:attribute name="feePlanRateMap" type="Object" default="{}" />
+  <aura:attribute name="mCACpercentMap" type="Object" default="{}" />
+
+  <aura:attribute name="mediaPlanId" type="String" default="" />
+  <aura:attribute name="mediaPlanIdList" type="List" default="[]" />
+  <aura:attribute name="isBillingCheck" type="Boolean" default="false" />
+  <aura:attribute name="mediaPlanIndex" type="String" default="" />
+  <aura:attribute name="doOpenItem" type="Boolean" default="false" />
+
+  <aura:attribute name="estimateList" type="List" default="[]" />
+  <aura:attribute name="billingDetails" type="List" default="[]" />
+  <aura:attribute name="fileList" type="List" />
+  <!-- <aura:attribute name="mediaPlanList" type="List" default="[]" /> -->
+  <!-- <aura:attribute name="deletedBillingDetailList" type="List" default="[]" /> -->
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+  <aura:attribute name="selectRowNum" type="Integer" default="0" />
+  <aura:attribute name="selectCampaign" type="String" default="" />
+  <aura:attribute name="selectCampaignRecordTypeName" type="String" default="" />
+  <aura:attribute name="isFinance" type="Boolean" default="false" />
+  <!-- <aura:attribute name="isLoading" type="Boolean" default="true" /> -->
+  <aura:attribute name="expandALL" type="Boolean" default="false" />
+
+  <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalGrossCost" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalAgencyCommission" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalMediaCommission" type="Integer" default="0" />
+
+  <aura:attribute name="notDisplayLeft" type="Boolean" default="true" />
+  <aura:attribute name="lineCheckShowFlag" type="Boolean" default="false" />
+  <aura:attribute name="expandHandle" type="Boolean" default="false" access="PUBLIC" />
+  <aura:attribute name="allSelectDisable" type="Boolean" default="false" />
+
+  <aura:handler name="init" value="{! this }" action="{!c.doInit}" />
+  <aura:handler name="change" value="{!v.estimateList}" action="{!c.doInit}" />
+  
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:method name="deleteAction" action="{!c.deleteTarget}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+  <aura:method name="cancelAction" action="{!c.cancelTarget}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+
+  <aura:html tag="style">
+    .file_upload-btn .slds-form-element__label {display:none;}
+    <!-- .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body .slds-file-selector__button {width:8rem;} -->
+    <!-- .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body .slds-file-selector__text {display:none;} -->
+  </aura:html>
+  <div>
+    <div class="wrapper">
+      <aura:if isTrue="{! v.notDisplayLeft ==  false}">
+        <!-- Left -->
+        <div class="container1">
+          <aura:iteration var="estimateObj" items="{!v.estimateList}" indexVar="campaignIdx">
+            <div aura:id="campaignRows" class="{! campaignIdx == v.selectRowNum ? 'campaign open' : 'campaign close' }"
+              onclick="{!c.changeRow}" data-index="{!campaignIdx}">
+              <!--- Campaign -->
+              <div class="campaign-header">
+                <p>
+                  <ui:outputURL value="{!'/one/one.app#/n/Campaign?c__CampaignId=' + estimateObj.campaignId}"
+                    label="{!estimateObj.campaignName}" target="_blank" />
+                </p>
+                <!-- <p><ui:outputURL value="{!'/one/one.app#/n/Campaign?c__CampaignId=' + estimateObj.campaignId + '&amp;'+'c__EstimateId=' + estimateObj.eId}" label="{!estimateObj.name}" target="_blank"/></p> -->
+              </div>
+              <div class="campaign-body">
+                <ul>
+                  <li>
+                    <span>Client</span>
+                    <p>
+                      <ui:outputURL value="{!'/' + estimateObj.clientId}" label="{!estimateObj.clientName}"
+                        target="_blank" />
+                    </p>
+                  </li>
+                  <li>
+                    <span>Billing Type</span>
+                    <p>
+                      <ui:outputText value="{!estimateObj.billingType}" />
+                    </p>
+                  </li>
+                  <li>
+                    <span>Currency</span>
+                    <p>
+                      <ui:outputText value="{!estimateObj.currencyName}" />
+                    </p>
+                  </li>
+                  <li>
+                    <span>Client Total Cost</span>
+                    <p>
+                      <ui:outputCurrency value="{!estimateObj.CTC}" />
+                    </p>
+                  </li>
+                </ul>
+                <ul>
+                  <li>
+                    <span>Product</span>
+                    <p>
+                      <ui:outputURL value="{!'/' + estimateObj.productId}" label="{!estimateObj.productName}"
+                        target="_blank" />
+                    </p>
+                  </li>
+                  <li>
+                    <span>Balance</span>
+                    <p>
+                      <ui:outputCurrency value="{!estimateObj.remainingAmount}" />
+                    </p>
+                  </li>
+                  <li>
+                    <span>Exchange Rate</span>
+                    <p>{!estimateObj.exchangeRate}</p>
+                  </li>
+                  <!-- <li>
+                    <span>Actual Total</span>
+                    <p><ui:outputCurrency value="{!estimateObj.total - estimateObj.remainingAmount}"/></p>
+                  </li> -->
+                </ul>
+              </div>
+            </div>
+          </aura:iteration>
+        </div>
+      </aura:if>
+      <!-- Right -->
+      <div class="{!'container2 ' + ( v.notDisplayLeft == false ? '' : 'noLeft')}">
+        <ul class="itemContainer">
+          <!--- Item Header -->
+          <li class="item-header">
+            <div class="item header">
+              <span class="width4">
+                <aura:if isTrue="{! v.lineCheckShowFlag}">
+                  <ui:inputCheckbox aura:id="allCheck" change="{!c.onAllCheck}" disabled="{!v.allSelectDisable}" />
+                </aura:if>
+              </span>
+              <span class="width9">Order Request Cancel Status</span>
+              <span class="width9">Item No.</span>
+              <span class="width13">Estimate No.</span>
+              <span class="width7">Start Date</span>
+              <span class="width7">End Date</span>
+              <span class="width13">Media</span>
+              <span class="width13">Vendor</span>
+              <aura:if isTrue="{! v.selectCampaignRecordTypeName == 'Fee'}">
+                <span class="width10">Plan Agency Commission</span>
+                <span class="width10">Actual Agency Commission</span>
+                <aura:set attribute="else">
+                  <span class="width10">Gross Cost</span>
+                </aura:set>
+              </aura:if>
+              <aura:if isTrue="{! v.selectCampaignRecordTypeName == 'Campaign'}">
+                <span class="width5" style="width: 12rem; max-width: none;min-width: unset;">MC &#37;</span>
+                <span class="width8">AC &#37;</span>
+                <span class="width11">Media Net<br />AC</span>
+                <!-- <span class="width10">Media Comm Refundable</span> -->
+              </aura:if>
+              <span class="width10">Client Cost</span>
+              <span class="width4">Billed</span>
+              <span class="width4">Merged</span>
+            </div>
+          </li>
+          <!--- Item 01 -->
+          <!-- <aura:if isTrue="{!not(empty(v.mediaPlanList))}"> -->
+          <aura:iteration var="estimateObj" items="{!v.estimateList}" indexVar="estimateIdx">
+            <aura:if isTrue="{! or(estimateIdx==v.selectRowNum, v.notDisplayLeft )}">
+              <aura:iteration var="mediaPlanObj" items="{! estimateObj.mediaPlans}" indexVar="mediaPlanIdx">
+                <aura:if isTrue="{! mediaPlanObj.BillingDetails__r.length > 0 }">
+                  <li class="item-body">
+                    <div class="item">
+                      <span class="opened">
+                        <div class="open-btn" name="{!estimateIdx+'-'+mediaPlanIdx}" onclick="{!c.handleClick}">
+                          <aura:if isTrue="{! mediaPlanObj.IsChecked__c}">
+                            <!-- <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                              title='chevronup'></lightning:icon> -->
+                            <lightning:buttonIcon iconName="utility:chevronup" variant="bare" size='small'
+                              alternativeText='chevronup' value="{!estimateIdx+'-'+mediaPlanIdx}"
+                              onclick="{! c.handleIconClick }" />
+                            <aura:set attribute="else">
+                              <!--<lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown'
+                                size='xx-small' title='chevrondown'></lightning:icon> -->
+                              <lightning:buttonIcon iconName="utility:chevrondown" variant="bare" size='small'
+                                alternativeText='chevrondown' value="{!estimateIdx+'-'+mediaPlanIdx}"
+                                onclick="{! c.handleIconClick }" />
+                            </aura:set>
+                          </aura:if>
+                        </div>
+                      </span>
+                      <!-- 체크박스 추가-->
+                      <aura:if isTrue="{! v.lineCheckShowFlag}">
+                        <!-- <aura:iteration var="Billingcheck" items="{!mediaPlanObj.BillingDetails__r}" indexVar="mediaPlanIdx">
+                           {!Billingcheck.Billing__r.RecordType.DeveloperName}
+                        </aura:iteration> -->
+                        
+                        <aura:if isTrue="{!mediaPlanObj.OrderRequestCan__c == 'BeforeApprovalRequest'}">
+                          <span class="width9">
+                            
+                            <ui:inputCheckbox class="slds-m-right_x-small" aura:id="mediaPlanCheck" name="{!estimateIdx+'-'+mediaPlanIdx}" change="{!c.onMediaPlan}" disabled="false" />
+                          </span>    
+                        
+                        </aura:if>  
+                        <aura:if isTrue="{!mediaPlanObj.OrderRequestCan__c != 'BeforeApprovalRequest'}">
+                          <span class="width9">
+                            Order Request 취소 요청 진행 중
+                          </span>  
+                        </aura:if> 
+                      </aura:if>
+                      
+                      
+                      <span class="width9">
+                        
+                        <ui:outputText value="{!mediaPlanObj.Name}" />
+                      </span>
+                      <span class="width13">
+                        <ui:outputURL value="{!'/' + mediaPlanObj.Estimate__c}" label="{!mediaPlanObj.Estimate__r.Name}"
+                          target="_blank" />
+                      </span>
+                      <!-- 4. Start Date -->
+                      <span class="width7 align-center">
+                        <ui:outputDate value="{!mediaPlanObj.StartDate__c}" format="yyyy-MM-dd" />
+                      </span>
+                      <!-- 5. End Date -->
+                      <span class="width7 align-center">
+                        <ui:outputDate value="{!mediaPlanObj.EndDate__c}" format="yyyy-MM-dd" />
+                      </span>
+                      <span class="width13">
+                        <ui:outputURL value="{!'/' + mediaPlanObj.Media__c}" label="{!mediaPlanObj.Media__r.Name}"
+                          target="_blank" />
+                      </span>
+                      <span class="width13">
+                        <ui:outputURL value="{!'/' + mediaPlanObj.MediaVendorMapping__r.MediaVendor__c}" label="{!mediaPlanObj.FM_VendorName__c}"
+                          target="_blank" />
+                      </span>
+                      <span class="width10 align-end">
+                        <aura:if isTrue="{! mediaPlanObj.Campaign__r.RecordType.Name == 'Fee'}">
+                          <ui:outputCurrency value="{!mediaPlanObj.AgencyCommission__c}" />
+                          <aura:set attribute="else">
+                            <ui:outputCurrency value="{!mediaPlanObj.GrossCost__c}" />
+                          </aura:set>
+                        </aura:if>
+                      </span>
+                      <aura:if isTrue="{! mediaPlanObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                        <span class="width5" style="width: 12rem; max-width: none;min-width: unset;">
+                          <label>{! mediaPlanObj.MC__c}</label>&nbsp;&nbsp; %
+                        </span>
+
+                        <span class="width8">
+                          <label>({! mediaPlanObj.ACType__c})</label>&nbsp;&nbsp;
+                          <label>
+                            {!mediaPlanObj.AC__c}
+                          </label>
+                          &nbsp;%
+                        </span>
+
+                        <span style="padding: 0.5rem; display: inline-block !important;" class="width11">
+                          On Net:
+                          <ui:outputCurrency value="{!mediaPlanObj.MediaNet__c}" /><br />
+                          AC:&nbsp;
+                          <ui:outputCurrency value="{!mediaPlanObj.AgencyCommission__c}" />
+                        </span>
+
+                        <!-- <span class="width10">
+                          <ui:outputCurrency value="{!mediaPlanObj.Media_Comm_Refundable__c}" />
+                        </span> -->
+
+                      </aura:if>
+
+                      <span class="width10 align-end">
+                        <ui:outputCurrency value="{!mediaPlanObj.CTC__c}" />
+                      </span>
+
+                      <span class="checkbox-wrap width4 align-center">
+                        <ui:outputCheckbox value="{! mediaPlanObj.Billed__c}" />
+                        <!-- <input type="checkbox" value="{! mediaPlanObj.Billed__c}" /> -->
+                      </span>
+
+                      <span class="checkbox-wrap width4 align-center">
+                        <ui:outputCheckbox value="{! mediaPlanObj.IsMerged__c}" />
+                      </span>
+                    </div>
+                    <!-- 3rd - Billing -->
+                    <aura:if isTrue="{! mediaPlanObj.IsChecked__c}">
+                      <div class="billingContainer">
+                        <ul>
+                          <li class="billing header">
+                            <span></span>
+                            <span class="width8">Billing Detail No.</span>
+                            <span class="width8">Status</span>
+                            <span class="width8">Media Plan</span>
+                            <span class="width7">Start Date</span>
+                            <span class="width7">End Date</span>
+                            <span class="width8">Booking Month</span>
+                            <span class="width8">Billing Month</span>
+                            <span class="width6">Billing Type</span>
+                            <span class="width6">Vendor</span>
+                            <aura:if
+                              isTrue="{! AND(v.selectCampaignRecordTypeName == 'Campaign',
+                                                AND(mediaPlanObj.MediaType__c != 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c != 'Fee (unrelated to digital media type)') )}">
+                              <span class="width9">Plan Cost</span>
+                            </aura:if>
+                            <aura:if
+                              isTrue="{! OR(v.selectCampaignRecordTypeName == 'Fee',
+                                                OR(mediaPlanObj.MediaType__c == 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c == 'Fee (unrelated to digital media type)') )}">
+                              <span class="width13">Plan Agency Commission</span>
+                              <span class="width13">Actual Agency Commission</span>
+                              <aura:set attribute="else">
+                                <span class="width9">Actual Cost</span>
+                              </aura:set>
+                            </aura:if>
+                            <aura:if
+                              isTrue="{! OR(v.selectCampaignRecordTypeName == 'Fee',
+                                                OR(mediaPlanObj.MediaType__c == 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c == 'Fee (unrelated to digital media type)') )}">
+                              <aura:set attribute="else">
+                                <span class="width9">Actual Cost Net</span>
+                              </aura:set>
+                            </aura:if>
+                            <aura:if
+                              isTrue="{! AND(v.selectCampaignRecordTypeName == 'Campaign',
+                                                AND(mediaPlanObj.MediaType__c != 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c != 'Fee (unrelated to digital media type)') )}">
+                              <span class="width9">Plan AC Amount</span>
+                              <span class="width9">Actual AC Amount</span>
+                              <span class="width9">MC Amount</span>
+                              <!-- <span class="width13">Media Comm Refundable</span> -->
+                            </aura:if>
+                            <span class="width9">Billing No.</span>
+                            <span class="width4">Billed</span>
+                            <span class="width13">Invoice Remark</span>
+                            <!-- <span>Invoice Description</span>
+                            <span>Media Plan Description</span> -->
+                            <span class="fileTh width12">File</span>
+                          </li>
+
+                          <aura:iteration var="billingDetailObj" items="{! mediaPlanObj.BillingDetails__r}"
+                            indexVar="billingDetailIdx">
+                            <li class="billing body">
+                              <!-- Delete Button -->
+                              <span>
+                                <aura:if isTrue="{! v.lineCheckShowFlag}">
+                                  <!-- <ui:inputCheckbox name="lineCheck" value="{!billingDetailObj.LineCheck__c}" change="{!c.onLineCheck}" disabled="{!!empty(billingDetailObj.Billing__c) || billingDetailObj.Status__c == 'Cancel'}"/> -->
+                                  <lightning:input type="checkbox"
+                                    aura:Id="detailCheck" onchange="{!c.handleChecked}"
+                                    name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}"
+                                    checked="{! billingDetailObj.LineCheck__c}"
+                                    disabled="{! !empty(billingDetailObj.Billing__c) || billingDetailObj.Cancel__c ? true : false || AND(billingDetailObj.MediaPlan__r.IsMerged__c,  !billingDetailObj.IsMerged__c)}"
+                                    class="selectedRows" />
+                                  <!--"{! !empty(billingDetailObj.Billing__c) || billingDetailObj.Cancel__c ? true : false || AND(billingDetailObj.MediaPlan__r.IsMerged__c,  !billingDetailObj.IsMerged__c)}"-->
+                                  
+                                  <aura:set attribute="else">
+                                    <aura:if isTrue="{!! billingDetailObj.Cancel__c}">
+                                      <aura:if isTrue="{!! billingDetailObj.Billing__c}">
+                                        <!-- {!v.isFinance} {!v.expandALL} -->
+                                        <!-- <aura:if isTrue="{!v.isFinance || v.expandALL}"> -->
+                                          <span class="active" data-row-index="{!billingDetailIdx}">
+                                            <lightning:icon iconName='utility:undelete' alternativeText='cancel' id="{!billingDetailObj.Id}" onclick="{!c.doCancel}"
+                                              variant='inverse' size='xx-small' title='Cancel'></lightning:icon>
+                                          </span>
+                                          <!-- <aura:set attribute="else">
+                                            <span class="active" data-row-index="{!billingDetailIdx}">
+                                              <lightning:icon iconName='utility:undelete' alternativeText='cancel'
+                                                id="{!billingDetailObj.Id}" variant='inverse' onclick="{!c.doCancel}"
+                                                size='xx-small' title='Cancel'></lightning:icon>
+                                            </span>
+                                          </aura:set>
+                                        </aura:if> -->
+
+                                        <aura:set attribute="else">
+                                          <span class="activeBill">
+                                            <lightning:icon iconName='utility:power' alternativeText='Progressing'
+                                              variant='inverse' size='xx-small' title='Progressing'></lightning:icon>
+                                          </span>
+                                        </aura:set>
+                                      </aura:if>
+                                      <aura:set attribute="else">
+                                        <span class="activeCancel">
+                                          <lightning:icon iconName='utility:dash' alternativeText='dash'
+                                            variant='inverse' size='xx-small' title='dash'></lightning:icon>
+                                        </span>
+                                      </aura:set>
+                                    </aura:if>
+                                  </aura:set>
+                                </aura:if>
+                              </span>
+
+                              <span class="width8">
+                                <ui:outputURL value="{!'/' + billingDetailObj.Id}" label="{!billingDetailObj.Name}"
+                                  target="_blank" />
+                              </span>
+
+                              <span class="width8">
+                                <ui:outputText
+                                  value="{!billingDetailObj.Cancel__c ? 'Cancel' : billingDetailObj.Status__c}" />
+                              </span>
+                              <span class="width8">
+                                <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                                  <aura:if isTrue="{! billingDetailObj.IsMerged__c}">
+                                    <span style="display: grid;">
+                                      <p>(Merged)</p>
+                                      <ui:outputText value="{!billingDetailObj.MediaPlan__r.Name}" />
+                                    </span>
+                                    <aura:set attribute="else">
+                                      <ui:outputText value="{!billingDetailObj.MediaPlan__r.Name}" />
+                                    </aura:set>
+                                  </aura:if>
+                                </aura:if>
+                              </span>
+                              <!-- 4. Start Date -->
+                              <span class="width7 align-center">
+                                <ui:outputDate value="{!billingDetailObj.StartDate__c}" format="yyyy-MM-dd" />
+                              </span>
+                              <!-- 5. End Date -->
+                              <span class="width7 align-center">
+                                <ui:outputDate value="{!billingDetailObj.EndDate__c}" format="yyyy-MM-dd" />
+                              </span>
+                              <span class="width8 align-center">
+                                <aura:if isTrue="{!billingDetailObj.MediaPlanDetail__r.BookingMonth__c > 9}">
+                                  <ui:outputText
+                                    value="{! billingDetailObj.MediaPlanDetail__r.BookingYear__c +'-'+ billingDetailObj.MediaPlanDetail__r.BookingMonth__c}" />
+                                  <aura:set attribute="else">
+                                    <ui:outputText
+                                      value="{! billingDetailObj.MediaPlanDetail__r.BookingYear__c +'-0'+ billingDetailObj.MediaPlanDetail__r.BookingMonth__c}" />
+                                  </aura:set>
+                                </aura:if>
+                              </span>
+                              <!-- 7. Billing Month -->
+                              <span class="width8 align-center">
+                                <aura:if isTrue="{!billingDetailObj.Billing__c!=null}">
+                                  <aura:if isTrue="{!billingDetailObj.MediaPlanDetail__r.BillingMonth__c > 9}">
+                                    <ui:outputText
+                                      value="{! billingDetailObj.MediaPlanDetail__r.BillingYear__c +'-'+ billingDetailObj.MediaPlanDetail__r.BillingMonth__c}" />
+                                    <aura:set attribute="else">
+                                      <ui:outputText
+                                        value="{! billingDetailObj.MediaPlanDetail__r.BillingYear__c +'-0'+ billingDetailObj.MediaPlanDetail__r.BillingMonth__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  <aura:set attribute="else">
+                                    <aura:if isTrue="{!OR(AND(billingDetailObj.MediaPlan__r.IsMerged__c,billingDetailObj.IsMerged__c),!billingDetailObj.MediaPlan__r.IsMerged__c)}">
+                                      <aura:if isTrue="{!billingDetailObj.MediaPlanDetail__r.BillingMonth__c > 9}">
+                                        <lightning:input type="text" name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" value="{! billingDetailObj.MediaPlanDetail__r.BillingYear__c +'-'+ billingDetailObj.MediaPlanDetail__r.BillingMonth__c}"
+                                        onblur="{!c.handleBillingMonthChange}" maxlength="7"/>
+                                        <aura:set attribute="else">
+                                          <lightning:input type="text" name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" value="{! billingDetailObj.MediaPlanDetail__r.BillingYear__c +'-0'+ billingDetailObj.MediaPlanDetail__r.BillingMonth__c}"
+                                            onblur="{!c.handleBillingMonthChange}" maxlength="7"/>
+                                        </aura:set>
+                                      </aura:if>
+                                      <aura:set attribute="else">
+                                        <aura:if isTrue="{!billingDetailObj.MediaPlanDetail__r.BillingMonth__c > 9}">
+                                          <ui:outputText
+                                            value="{! billingDetailObj.MediaPlanDetail__r.BillingYear__c +'-'+ billingDetailObj.MediaPlanDetail__r.BillingMonth__c}" />
+                                          <aura:set attribute="else">
+                                            <ui:outputText
+                                              value="{! billingDetailObj.MediaPlanDetail__r.BillingYear__c +'-0'+ billingDetailObj.MediaPlanDetail__r.BillingMonth__c}" />
+                                          </aura:set>
+                                        </aura:if>
+                                      </aura:set>
+                                    </aura:if>
+                                  </aura:set>
+                                </aura:if>
+
+                              </span>
+                              <span class="width6">
+                                <ui:outputText value="{! billingDetailObj.BillingType__c}" />
+                              </span>
+
+                              <!-- Vendor Name -->
+                              <span class="width6">
+                                <ui:outputText value="{! billingDetailObj.MediaPlanDetail__r.Vendor__r.Name}" />
+                              </span>
+
+                              <aura:if
+                                isTrue="{! AND(v.selectCampaignRecordTypeName == 'Campaign',
+                              AND(mediaPlanObj.MediaType__c != 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c != 'Fee (unrelated to digital media type)') )}">
+                                <!-- Plan Cost -->
+                                <span class="width9 align-end">
+                                  <ui:outputCurrency value="{! billingDetailObj.PlanCost__c}" />
+                                </span>
+                              </aura:if>
+
+                              <aura:if
+                                isTrue="{! OR(v.selectCampaignRecordTypeName == 'Fee',
+                                                  OR(mediaPlanObj.MediaType__c == 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c == 'Fee (unrelated to digital media type)') )}">
+
+                                <!-- Plan AgencyCommission__c-->
+                                <span class="width13 align-end">
+                                  <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                    <ui:outputCurrency value="{!billingDetailObj.PlanAgencyCommission__c}" />
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{!billingDetailObj.PlanAgencyCommission__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  <!-- <ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" /> -->
+                                </span>
+                                <!-- Actual AgencyCommission__c-->
+                                <span class="width13 align-end">
+                                  <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                    <aura:if isTrue="{!OR(AND(billingDetailObj.MediaPlan__r.IsMerged__c,billingDetailObj.IsMerged__c), !billingDetailObj.MediaPlan__r.IsMerged__c)}">
+                                      <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                        change="{!c.changeActualCost}"
+                                        field="AgencyCommissionForActual__c"
+                                        name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />  
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                      </aura:set>
+                                    </aura:if>
+                                    
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  <!-- <ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" /> -->
+                                </span>
+                                <!-- 2023-10-11 -->
+                                <!-- <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                  <span style="width: 13rem;" ><ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" /></span>
+                                    <aura:set attribute="else">
+                                      <span style="width: 13rem;" >
+                                        <c:CurrencyInputText value="{! billingDetailObj.AgencyCommissionForActual__c}" name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" change="{! c.onChangeAgencyCommission}" />
+                                      </span>
+                                    </aura:set>
+                                </aura:if> -->
+
+                                <aura:set attribute="else">
+                                  <!-- Actual Cost -->
+                                  <span class="width9 align-end">
+                                    <!-- <aura:if isTrue="{!and(billingDetailObj.IsDigital__c,billingDetailObj.Billing__c==null)}"> -->
+
+                                    <!-- 2024-03-20 MediaType Filter 제거 -->
+                                    <!-- <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                      <c:CurrencyInputText value="{!billingDetailObj.ActualCost__c}"
+                                      change="{!c.changeActualCost}"
+                                      name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}"  />
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}" />
+                                      </aura:set>
+                                    </aura:if> -->
+
+                                    <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                      <aura:if
+                                        isTrue="{!OR(AND(billingDetailObj.MediaPlan__r.IsMerged__c,billingDetailObj.IsMerged__c), !billingDetailObj.MediaPlan__r.IsMerged__c)}">
+                                        <c:CurrencyInputText value="{!billingDetailObj.ActualCost__c}"
+                                          field="ActualCost__c"
+                                          change="{!c.changeActualCost}"
+                                          name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />
+                                        <aura:set attribute="else">
+                                          <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}" />
+                                        </aura:set>
+                                      </aura:if>
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}" />
+                                      </aura:set>
+                                    </aura:if>
+
+                                    <!-- 2023-10-11 -->
+                                    <!--
+                                    <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                      <ui:outputCurrency value="{! billingDetailObj.ActualCost__c}" />
+                                      <aura:set attribute="else">
+                                        <c:CurrencyInputText value="{! billingDetailObj.ActualCost__c}"
+                                          name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}"
+                                          change="{! c.onChangeActualCost}" />
+                                      </aura:set>
+                                    </aura:if>
+                                    -->
+                                  </span>
+                                </aura:set>
+                              </aura:if>
+
+                              <aura:if
+                                isTrue="{! OR(v.selectCampaignRecordTypeName == 'Fee',
+                                                OR(mediaPlanObj.MediaType__c == 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c == 'Fee (unrelated to digital media type)') )}">
+                                <aura:set attribute="else">
+                                  <span class="width9 align-end">
+                                    <ui:outputCurrency value="{!billingDetailObj.FM_ActualCostNet__c}" />
+                                  </span>
+                                </aura:set>
+                              </aura:if>
+
+                              <aura:if
+                                isTrue="{! AND(v.selectCampaignRecordTypeName == 'Campaign',
+                              AND(mediaPlanObj.MediaType__c != 'Fee (unrelated to media type)', mediaPlanObj.MediaType__c != 'Fee (unrelated to digital media type)') )}">
+                                <!-- Plan AC Amount  -->
+                                <span class="width9 align-end">
+                                  <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                    <ui:outputCurrency value="{!billingDetailObj.PlanAgencyCommission__c}" />
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{!billingDetailObj.PlanAgencyCommission__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  <!-- <ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" /> -->
+                                </span>
+
+                                <!-- Actual AC Amount  -->
+                                <span class="width9 align-end">
+                                  <!-- <aura:if isTrue="{!and(billingDetailObj.IsDigital__c,billingDetailObj.Billing__c==null)}"> -->
+                                  <!-- 2024-03-20 MediaType Filter 제거 -->
+                                  <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                    <aura:if
+                                      isTrue="{!OR(AND(billingDetailObj.MediaPlan__r.IsMerged__c,billingDetailObj.IsMerged__c), !billingDetailObj.MediaPlan__r.IsMerged__c)}">
+                                      <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                        change="{!c.changeActualAgencyCommission}"
+                                        name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" />
+                                      </aura:set>
+                                    </aura:if>
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" />
+                                    </aura:set>
+                                  </aura:if>
+
+                                  <!-- 2023-10-11 -->
+                                  <!-- <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                    <ui:outputCurrency value="{! billingDetailObj.AgencyCommissionForActual__c}" />
+                                    <aura:set attribute="else">
+                                      <c:CurrencyInputText value="{! billingDetailObj.AgencyCommissionForActual__c}"
+                                        name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />
+                                    </aura:set>
+                                  </aura:if> -->
+                                </span>
+
+                                <!-- MC Amount Actual -->
+                                <span class="width9 align-end">
+                                  <!-- <aura:if isTrue="{!and(billingDetailObj.IsDigital__c,billingDetailObj.Billing__c==null)}"> -->
+                                  <!-- 2024-03-20 MediaType Filter 제거 -->
+                                  <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                    <aura:if
+                                      isTrue="{!OR(AND(billingDetailObj.MediaPlan__r.IsMerged__c,billingDetailObj.IsMerged__c), !billingDetailObj.MediaPlan__r.IsMerged__c)}">
+                                      <c:CurrencyInputText value="{!billingDetailObj.MediaCommissionForActual__c}"
+                                        change="{!c.changeActualMediaCommission}"
+                                        field="MediaCommissionForActual__c"
+                                        name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{! billingDetailObj.MediaCommissionForActual__c}" />
+                                      </aura:set>
+                                    </aura:if>
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{! billingDetailObj.MediaCommissionForActual__c}" />
+                                    </aura:set>
+                                  </aura:if>
+
+                                  <!-- 2023-10-11 -->
+                                  <!-- <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                    <ui:outputCurrency value="{! billingDetailObj.MediaCommissionForActual__c}" />
+                                    <aura:set attribute="else">
+                                      <c:CurrencyInputText value="{! billingDetailObj.MediaCommissionForActual__c}"
+                                        name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  -->
+                                </span>
+
+                                <!-- Media Comm Refundable -->
+                                <!-- <span class="width13 align-end">                                  
+                                  <aura:if isTrue="{!billingDetailObj.Billing__c==null}">
+                                    <aura:if
+                                      isTrue="{!OR(AND(billingDetailObj.MediaPlan__r.IsMerged__c,billingDetailObj.IsMerged__c), !billingDetailObj.MediaPlan__r.IsMerged__c)}">
+                                      <c:CurrencyInputText value="{!billingDetailObj.Media_Comm_Refundable__c}"
+                                        change="{!c.changeActualMediaCommRefundable}"
+                                        name="{!estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}" />
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{! billingDetailObj.Media_Comm_Refundable__c}" />
+                                      </aura:set>
+                                    </aura:if>
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{! billingDetailObj.Media_Comm_Refundable__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                </span> -->
+                              </aura:if>
+
+                              <span class="width9">
+                                <ui:outputURL value="{!'/' + billingDetailObj.Billing__c}"
+                                  label="{!billingDetailObj.Billing__r.Name}" target="_blank" />
+                                <!-- <aura:if
+                                  isTrue="{!billingDetailObj.Status__c == 'Actualized' &amp;&amp; !billingDetailObj.Cancel__c}">
+                                  <c:Lookup objectType="Billing__c" selectedRecordId="{!billingDetailObj.Billing__c}"
+                                    selectedRecordTitle="{!billingDetailObj.Billing__r.Name}"
+                                    selectedRecord="{!billingDetailObj.Billing__r}" readOnly="false"
+                                    showFiveRecent="true" widthPX="" objectIconPath="custom:custom17"
+                                    lookupConditionField="Campaign__c" lookupConditionVal="{!estimateObj.campaignId}"
+                                    lookupConditionField2="Status__c" lookupConditionVal2="Actualized">
+                                  </c:Lookup>
+                                </aura:if> -->
+                              </span>
+
+                              <span class="width4 align-center" style="justify-content: center;">
+                                <ui:outputCheckbox value="{! billingDetailObj.FM_Billed__c}" />
+                              </span>
+
+                              <span class="width13">
+                                <!-- <aura:if isTrue="{! billingDetailObj.Status__c == 'Billing Accepted'}"> -->
+                                <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                  <ui:outputText value="{! billingDetailObj.InvoiceDescription__c}" />
+                                  <aura:set attribute="else">
+                                    <lightning:input value="{! billingDetailObj.InvoiceDescription__c}"
+                                      name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}"
+                                      variant="label-hidden" />
+                                  </aura:set>
+                                </aura:if>
+                              </span>
+
+                              <!-- <span> -->
+                              <!-- <aura:if isTrue="{! billingDetailObj.Status__c == 'Billing Accepted'}"> -->
+                              <!-- <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                  <ui:outputText value="{! billingDetailObj.InvoiceDescription__c}" />
+                                  <aura:set attribute="else">
+                                    <lightning:input value="{! billingDetailObj.InvoiceDescription__c}"
+                                      name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}"
+                                      variant="label-hidden" />
+                                  </aura:set>
+                                </aura:if> -->
+                              <!-- </span> -->
+
+                              <!-- <span> -->
+                              <!-- <aura:if isTrue="{! billingDetailObj.Status__c == 'Billing Accepted'}"> -->
+                              <!-- <aura:if isTrue="{! or(billingDetailObj.Billing__c,billingDetailObj.Cancel__c)}">
+                                  <ui:outputText value="{! billingDetailObj.ItemForInvoiceDescription__c}" />
+                                  <aura:set attribute="else">
+                                    <lightning:input value="{! billingDetailObj.ItemForInvoiceDescription__c}"
+                                      name="{! estimateIdx+'-'+mediaPlanIdx+'-'+billingDetailIdx}"
+                                      variant="label-hidden" />
+                                  </aura:set>
+                                </aura:if> -->
+                              <!-- </span> -->
+
+                              <span class="fileTd width12">
+                                <!-- <aura:if isTrue="{! and(billingDetailObj.IO__c != null, billingDetailObj.Status__c != 'Billing Accepted')}"> -->
+
+                                  <aura:iteration items="{!v.fileList}" var="files">
+                                    <aura:if isTrue="{!billingDetailObj.Id == files.detailId}">
+                                      <aura:iteration items="{!files.fInfo}" var="file">
+                                        <aura:if isTrue="{!file.documentId == ''}">
+                                          <aura:set attribute="else">
+                                            <!-- <lightning:button label="{!file.title}" variant="base"
+                                              name="{!file.documentId}" onclick="{!c.openFileView}"
+                                              class="slds-truncate btn_css" /> -->
+                                            <!-- <aura:if isTrue="{! !billingDetailObj.IsMerged__c}"> -->
+                                            <div class="slds-truncate">
+                                              <div class="button-wrap">
+                                                <lightning:button label="{!file.title}" variant="base"
+                                                  name="{!file.documentId}" onclick="{!c.openFileView}"
+                                                  class="btn_css" />
+                                              </div>
+                                              <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                            </div>
+
+                                            <!-- </aura:if> -->
+                                          </aura:set>
+                                        </aura:if>
+                                      </aura:iteration>
+                                      <aura:if isTrue="{!v.isFinance}">
+                                        <aura:set attribute="else">
+                                          <lightning:fileUpload name="{!'target_'+billingDetailObj.IO__c}"
+                                            recordId="{!billingDetailObj.IO__c}" multiple="true"
+                                            onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" />
+                                        </aura:set>
+                                      </aura:if>
+                                    </aura:if>
+                                  </aura:iteration>
+                                  <!-- <aura:set attribute="else">
+                                    <aura:iteration items="{!v.fileList}" var="files">
+                                      <aura:if isTrue="{!billingDetailObj.Id == files.detailId}">
+                                        <aura:iteration items="{!files.fInfo}" var="file">
+                                          <aura:if isTrue="{!file.documentId == ''}">
+                                            <aura:set attribute="else">
+                                              <div class="slds-truncate">
+                                                <div class="button-wrap">
+                                                  <lightning:button label="{!file.title}" variant="base"
+                                                    name="{!file.documentId}" onclick="{!c.openFileView}"
+                                                    class="btn_css" />
+                                                </div>
+                                                <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                  value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                              </div>
+                                            </aura:set>
+                                          </aura:if>
+                                        </aura:iteration>
+                                      </aura:if>
+                                    </aura:iteration>
+                                    <aura:if isTrue="{!v.isFinance}">
+                                      <aura:set attribute="else">
+                                        <lightning:fileUpload name="{!'target_'+billingDetailObj.IO__c}"
+                                          recordId="{!billingDetailObj.IO__c}" multiple="true"
+                                          onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" />
+                                      </aura:set>
+                                    </aura:if>
+                                  </aura:set> -->
+
+                              </span>
+                            </li>
+                          </aura:iteration>
+                          <!--
+                          <li class="billingAdd">
+                            <lightning:icon iconName='utility:add' alternativeText='add' size='xx-small' title='add'></lightning:icon>
+                          </li>
+                          -->
+                        </ul>
+                      </div>
+                    </aura:if>
+                  </li>
+                </aura:if>
+              </aura:iteration>
+              <!-- <aura:set attribute="else">
+                <li>
+                  No Data
+                </li>
+              </aura:set> -->
+            </aura:if>
+          </aura:iteration>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</aura:component>

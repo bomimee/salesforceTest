@@ -1,0 +1,111 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId"
+                access="global" controller="EmailTemplateController">
+
+    <aura:attribute name="tempInfo" type="Object" default="" />
+    <aura:attribute name="setData" type="String" default="" />
+    <aura:attribute name="inputData" type="String" default="" />
+    <aura:attribute name="languageOptions" type="List" default="[]" />
+    <aura:attribute name="isLoading" type="Boolean" default="false" />
+    <aura:attribute name="recordId" type="String" default="" />
+    <aura:attribute name="description" type="String" default="" />
+    <aura:attribute name="emailLists" type="List" default="[]"/>
+    <aura:attribute name="user" type ="String" default="" />
+    <aura:attribute name="fileList" type="List" />
+    <aura:attribute name="isOpen" type="Boolean" default="false"/>
+    <aura:attribute name="isMobile" type="Boolean" default="false"/>
+    <aura:attribute name="clinetEmail" type ="String" default="" />
+
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="change" value="{!v.isOpen }" action="{! c.handleOpen}"/>
+    <!-- UTIL --> 
+    <lightning:navigation aura:id="navService"/>
+    <lightning:overlayLibrary aura:id="overlayLib"/>
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+    
+    <c:JntModalCmp isOpen="{! v.isOpen}" title="Send Email" size="medium">
+        <aura:set attribute="body">
+            <aura:if isTrue="{! v.isOpen}" > 
+                <aura:if isTrue="{!! v.isLoading}" > 
+                    <lightning:spinner aura:id="mySpinner" variant="brand" class="" />
+                    <aura:set attribute="else">
+                        <lightning:layoutItem size="12" padding="around-small" >
+                            <div style="overflow-y: auto;">
+                            
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered" aria-label="Example default base table of Opportunities">
+                                    <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th class="" scope="col">
+                                        <div class="slds-truncate" title="File Name">File Name</div>
+                                        </th>
+                                        <th class="" scope="col">
+                                        <div class="slds-truncate" title="File Size">Size</div>
+                                        </th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <aura:if isTrue="{! not(empty(v.fileList))}" >
+            
+                                        <aura:iteration items="{!v.fileList}" var="file" indexVar="idx" >
+                                            <tr class="slds-hint-parent">
+            
+                                                <th data-label="File Name" scope="row">
+                                                <div class="slds-truncate" title="File Name" style="width:250px">
+                                                    <a href="" title="{!idx}" onclick="{!c.fileDetail}">{!file.fileName}</a>
+                                                </div>
+                                                </th>
+                                                <td data-label="File Size">
+                                                <div class="slds-truncate" title="File Size">{!file.unitData.size} {!file.unitData.unit}</div>
+                                                </td>
+                                                
+                                                
+                                            </tr>
+                                            
+                                        </aura:iteration>
+                                        <aura:set attribute="else">
+                                                <tr class="slds-hint-parent">
+                                                    <td colspan="2">
+                                                        No Data
+                                                    </td>
+                                                </tr>
+                                        </aura:set>
+                                    </aura:if>                                    
+                                    </tbody>
+                                </table>  
+                            </div>
+                        </lightning:layoutItem>
+                    <!--  -->
+                        <lightning:layout>
+                            <lightning:layout multipleRows="true">
+                                <lightning:layoutItem size="12" >
+                                    <lightning:input type="email" value="{!v.clinetEmail}" label="To" class=""/>
+                                </lightning:layoutItem>
+                                <lightning:layoutItem size="12" >
+                                        <lightning:textarea value="{!v.inputData}" label="Description" class="long-text" onchange="{!c.handleContext}" />
+                                </lightning:layoutItem>
+                        
+                                <lightning:layoutItem size="12" >
+                                    <div class="slds-form-element" style="width: 100%; overflow-y: scroll; height: 30vh;">
+                                        <div id="request-template" class="slds-form-element__control slds-box slds-box_xx-small email-temp">
+                                            
+                                        </div>
+                                    </div>
+                                </lightning:layoutItem>
+                        
+                            
+                
+                            </lightning:layout>
+                        </lightning:layout>
+                    </aura:set>
+                </aura:if>
+                
+            </aura:if>
+        </aura:set>
+        <aura:set attribute="footer">
+            <lightning:button class=" slds-m-right_x-small slds-button slds-button_neutral" label="Cancel" onclick="{!c.handleCancel }"/> 
+            <lightning:button class="slds-button slds-button_neutral" variant="brand" label="Submit" onclick="{!c.handleSubmit}" />
+        </aura:set>
+    </c:JntModalCmp>
+
+
+</aura:component>

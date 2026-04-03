@@ -1,0 +1,21 @@
+<aura:component extensible="true" controller="ApprovalController">
+    <!-- <aura:handler name="modalEvent" event="c:PopUpPageEvent" action="{!c.handleCompEvent}" /> -->
+    <aura:attribute name="actionType" type="String" access="PUBLIC" />
+    <aura:import library="lightning:confirm" property="LightningConfirm" />
+    <aura:attribute name="confirmFacet" type="Aura.Component[]" access="PUBLIC" />
+    <aura:attribute name="approvalType" type="String" default="" access="PUBLIC" />  <!-- Manager / Buyer-->
+    <aura:attribute name="title" type="String" default="" access="PUBLIC" /> <!-- Manager / Buyer-->
+    <aura:attribute name="recordId" type="String" access="PUBLIC" /> <!-- RecordId-->
+    <aura:attribute name="recordIdList" type="List" default="[]" access="PUBLIC" /> <!-- recordIdList-->
+    <aura:attribute name="isLoading" type="Boolean" default="false" access="PUBLIC" />
+    <aura:if isTrue="{! v.isLoading }">
+        <div class="spinnerOverlay">
+            <lightning:spinner size="large" variant="brand" alternativeText="Loading"  />
+        </div>
+    </aura:if>
+    {!v.confirmFacet}
+    {!v.body}
+    <!--
+    extends="c:Helper"
+    -->
+</aura:component>

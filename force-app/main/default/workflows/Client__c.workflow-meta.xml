@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <alerts>
+        <fullName>Approver_Approve_to_Submitter</fullName>
+        <description>승인자가 Approve 했을 때, 요청자에게 알림 메일</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/NewClientApprovedByManager</template>
+    </alerts>
+    <alerts>
+        <fullName>NewClientApprovedByManager</fullName>
+        <description>New Client Approved By Manager</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/NewClientApprovedByManager</template>
+    </alerts>
+    <alerts>
+        <fullName>NewClientFinalApproved</fullName>
+        <description>New Client Final Approved</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/NewClientFinalApproved</template>
+    </alerts>
+    <alerts>
+        <fullName>NewClientRejected</fullName>
+        <description>New Client Rejected</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/NewClientRejected</template>
+    </alerts>
+    <fieldUpdates>
+        <fullName>TEST_Status_to_Manager_Approval</fullName>
+        <description>Approval Process가 시작되면 &apos;Status&apos; 필드를 &apos;Manager Approval&apos;로 Update 합니다</description>
+        <field>Status__c</field>
+        <literalValue>Manager Approval</literalValue>
+        <name>Status to Manager Approval</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>UpdateToDraft</fullName>
+        <field>Status__c</field>
+        <literalValue>Draft</literalValue>
+        <name>UpdateToDraft</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>UpdateToFinanceApproval</fullName>
+        <field>Status__c</field>
+        <literalValue>Finance Approval</literalValue>
+        <name>UpdateToFinanceApproval</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>UpdateToManagerApproval</fullName>
+        <field>Status__c</field>
+        <literalValue>Manager Approval</literalValue>
+        <name>UpdateToManagerApproval</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+</Workflow>

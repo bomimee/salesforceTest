@@ -1,0 +1,25 @@
+<aura:component>
+    <!-- attribute -->
+    <aura:attribute name="coments" type="String" default="" />
+    <aura:attribute name="actionType" type="String" default="" />
+    <aura:attribute name="cancelReason" type="String" default="" />
+    <aura:attribute name="fromComponentId" type="String" default="" />
+    <aura:attribute name="actionParam" type="String" default="" />
+    <aura:attribute name="param" type="Object" default="{}" />
+
+    <!-- overlay -->
+    <lightning:overlayLibrary aura:id="overlayLibConfirm" />
+
+    <!-- handler -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <!-- body -->
+    <div style="width:100%;">
+        <p class="slds-text-align_center">{!v.coments}</p>
+    </div>
+    <aura:if isTrue="{! v.actionType == 'Cancel'}">
+        <lightning:textarea value="{! v.cancelReason}" label="Comments" maxlength="255" />
+    </aura:if>
+    
+
+</aura:component>

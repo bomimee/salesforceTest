@@ -1,0 +1,22 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,force:hasRecordId" access="global" controller="IOInfoController">
+
+    <aura:attribute name="pathOptions" type="List" default="['Draft','Request To Revise', 'Under Approval', 'Vendor Confirmed' ]" />
+    <aura:attribute name="pathCancelOptions" type="List" default="['Draft','Request To Revise', 'Under Approval', 'Vendor Confirmed', 'Cancel' ]" />
+    <aura:attribute name="ioObj" type="IO__c" default="{'sobjectType': 'IO__c'}" />
+    
+    <aura:handler name="init" value="{! this }" action="{!c.init}" />
+    <aura:handler event="force:refreshView" action="{!c.init}" />
+
+
+    <div style="padding: 0rem .75rem;">
+        <aura:if isTrue="{! v.ioObj.IO_Status__c != 'Cancel'}">
+            <c:JntPath pathOptions="{!v.pathOptions}" currPathVal="{!v.ioObj.Status__c}" />
+            <aura:set attribute="else">
+                <c:JntPath pathOptions="{!v.pathCancelOptions}" currPathVal="{!v.ioObj.IO_Status__c}" />
+            </aura:set>
+        </aura:if>
+    </div>
+    <!-- <div>Debug ::: {!v.ioObj.Status__c}</div>
+    <div>Debug2 ::: {!v.ioObj.Id}</div> -->
+
+</aura:component>

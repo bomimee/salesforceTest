@@ -1,0 +1,183 @@
+<aura:component implements="force:hasSObjectName,flexipage:availableForRecordHome,force:hasRecordId,flexipage:availableForAllPageTypes" controller="FileUploadController"> <!--controller="FileUploadController"-->
+  
+   
+    
+    <aura:attribute name="categoryList" type="List" default="[]" />
+    <aura:attribute name="isAccess" type="Boolean" default="true" />
+    
+
+    <aura:attribute name="currentViewFile" type="String" default="" />
+    <aura:attribute name="tooltip" type="Integer" />
+    <aura:attribute name="isLoading" type="Boolean" default="false" />
+    
+    <aura:handler event="lightning:openFiles" action="{! c.handleOpenFiles }" />
+    <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+    <aura:handler event="force:refreshView" action="{!c.doInit}" />
+
+    <!-- method -->
+    <aura:method name="refresh" action="{!c.doInit}" />
+    <aura:method name="accessAction" action="{!c.changeCustomerAccess}">
+        <aura:attribute name="accParam" type="Object" default="{}" />
+        <aura:attribute name="globalId" type="Sttring" default="" />
+    </aura:method>
+    <aura:method name="deleteAction" action="{!c.deleteTarget}">
+        <aura:attribute name="delParam" type="Object" default="{}" />
+        <aura:attribute name="globalId" type="Sttring" default="" />
+    </aura:method>
+
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+     <!-- handler -->
+     <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <!-- overlay -->
+    <lightning:overlayLibrary aura:id="overlayLib" />
+    <!-- component body -->
+    <div>
+     
+        <lightning:card variant="Narrow" title="File" iconName="standard:file" class="file-card">
+            <!-- header -->
+            <!--<aura:set attribute="actions">
+                <aura:if isTrue="{!v.isAccess}">
+                    <lightning:button label="{!$Label.c.File_Upload}" title="File Upload" onclick="{!c.openFileModal}" />
+                </aura:if>
+            </aura:set> --> 
+            <!-- body -->
+            <div class="file-card_body slds-border_bottom">
+                <!-- spinner -->
+                <aura:if isTrue="{!v.isLoading}">
+                    <lightning:spinner alternativeText="Loading" size="medium" />
+                </aura:if>
+
+                <table class="slds-table slds-table_bordered slds-table_resizable-cols file-table table_css slds-scrollable table">
+                    <thead>
+                        <tr class="slds-line-height_reset">     
+                            <th class="slds-has-button-menu slds-is-resizable slds-is-sortable header-border-right" scope="col">
+                                <a class="slds-th__action slds-text-link_reset a-tag-event-none">
+                                    <div class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate">
+                                        <span class="slds-truncate" title="Category">Category</span>
+                                    </div>
+                                </a>
+                            </th>
+                            <th class="slds-has-button-menu slds-is-resizable slds-is-sortable header-border-right" scope="col">
+                                <a class="slds-th__action slds-text-link_reset a-tag-event-none">
+                                    <div class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate">
+                                        <span class="slds-truncate" title="File Name">File Name</span>
+                                    </div>
+                                </a>
+                            </th>
+                            <th class="slds-has-button-menu slds-is-resizable slds-is-sortable header-border-right" scope="col">
+                                <a class="slds-th__action slds-text-link_reset a-tag-event-none">
+                                    <div class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate">
+                                        <span class="slds-truncate" title="Uploaded Date">Uploaded Date</span>
+                                    </div>
+                                </a>
+                            </th>
+                            <th class="slds-has-button-menu slds-is-resizable slds-is-sortable header-border-right" scope="col">
+                                <a class="slds-th__action slds-text-link_reset a-tag-event-none">
+                                    <div class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate">
+                                        <span class="slds-truncate" title="Upload User">Upload User</span>
+                                    </div>
+                                </a>
+                            </th>
+                            <th class="slds-has-button-menu slds-is-resizable slds-is-sortable header-border-right" scope="col">
+                                <a class="slds-th__action slds-text-link_reset a-tag-event-none">
+                                    <div class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate">
+                                        <span class="slds-truncate" title="Upload User">Description</span>
+                                    </div>
+                                </a>
+                            </th>
+                        
+                            <aura:if isTrue="{!v.isAccess}">
+                                <th class="button-width" scope="col">
+                                </th>
+                            </aura:if>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <aura:iteration items="{!v.categoryList}" var="ct" indexVar="idx">               
+                                <tr>
+                                    <td>
+                                        <div class="slds-truncate">
+                                            {!ct.category}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <aura:if isTrue="{!ct.title == null}">
+                                           <!-- <lightning:button label="Upload" title="Upload" value="{! 'ct_'+idx}"  onclick="{!c.openFileModal}" />-->
+
+                                            <lightning:fileUpload name="{!'target_'+ct.recordId}" multiple="true" onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" fileFieldName="From_RecordId_fileupload__c" fileFieldValue="{!v.recordId}" />
+
+
+                                            <aura:set attribute="else">
+                                                <div class="slds-truncate" onmouseover="{!c.showToolTip}" onmouseout="{!c.hideToolTip}" data-index="{!idx}">
+
+                                                    <lightning:button label="{!ct.title}" variant="base" name="{! 'ct_'+idx}" onclick="{!c.openFileView}" class="slds-truncate btn_css" />
+                                                    <aura:if isTrue="{!v.tooltip == idx}">
+                                                        <div class="slds-popover slds-popover_tooltip slds-nubbin_bottom-left" aura:id='tooltip' role="tooltip" style="position:absolute;bottom:42px;left:3px">
+                                                            <div class="slds-popover__body">{!ct.title}</div>
+                                                        </div>
+                                                    </aura:if>
+                                                </div>
+                                            </aura:set>
+                                        </aura:if>                                   
+                                    </td>
+                                    <td>
+                                        <div class="slds-truncate">
+                                            {!ct.uploadDate}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="slds-truncate">
+                                            {!ct.uploadUser}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="slds-truncate">
+                                            <lightning:textarea value="{!ct.description}"/>
+                                           
+                                        </div>
+                                    </td>
+                                    <td>
+                               
+                                        <aura:if isTrue="{!ct.actDelete}">
+                                            <lightning:buttonIcon iconName="utility:delete" variant="bare" value="{! 'target_'+idx}" onclick="{! c.handleDelete }" />
+                                            <lightning:buttonIcon iconName="utility:save" variant="bare" value="{! ct.recordId+'_'+idx}" onclick="{! c.handleSave }" />
+                                            
+                                        </aura:if>   
+                                    </td>
+                                  
+                                </tr>                 
+                        </aura:iteration>
+                    </tbody>
+                </table>
+            </div>
+        </lightning:card>
+      
+ <!-- 카테고리가 없을 경우. (Meta data가 없음.) -->
+<!--
+       
+        <aura:if isTrue="{!v.isNull}">
+            <lightning:card title="Files">
+                <p class="slds-p-horizontal_small">
+                    <div class="demo-only" style="height:4rem">
+                        <div class="slds-notify_container slds-is-relative">
+                            <div class="slds-notify slds-notify_toast slds-theme_warning" role="status">
+                                <span class="slds-assistive-text">{!$Label.c.Warning}</span>
+                                <span class="slds-icon_container slds-icon-utility-warning slds-m-right_small slds-no-flex slds-align-top" title="Description of icon when needed">
+                                    <lightning:icon iconName="utility:warning" alternativeText="Warning!" title="Warning" />
+                                </span>
+                                <div class="slds-notify__content">
+                                    <h2 class="slds-text-heading_small ">{!$Label.c.FIlE_No_Category}</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </p>
+            </lightning:card>
+        </aura:if>
+
+    -->
+    </div>
+
+</aura:component>

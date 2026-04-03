@@ -1,0 +1,28 @@
+<aura:component access="global">
+    <!-- attribute -->
+    <aura:attribute name="btnBody" type="List" default="[]" />
+    <aura:attribute name="footerClass" type="String" default="" />
+    <aura:attribute name="close" type="Boolean" default="false" />
+    <aura:attribute name="isLoading" type="Boolean" default="false" />
+
+    <!-- handler -->
+    <aura:handler event="c:ModalFooterEvt" action="{!c.handleLoading}" />
+
+    <!-- method -->
+    <aura:method name="createButton" action="{!c.createBtn}" >
+        <aura:attribute name="component" type="Object" default="{}" />
+        <aura:attribute name="button" type="Object" default="{}" />
+    </aura:method>
+
+    <!-- overlayLibrary -->
+    <lightning:overlayLibrary aura:id="footerOverlayLib"/>
+
+    <!-- body -->
+    <footer class="{!v.footerClass}"> 
+        <aura:if isTrue="{!v.close}" >
+            <lightning:button label="Cancel" title="Cancel" onclick="{!c.handleClose}" disabled="{!v.isLoading}"/>
+        </aura:if>
+        {!v.btnBody}
+    </footer>
+
+</aura:component>

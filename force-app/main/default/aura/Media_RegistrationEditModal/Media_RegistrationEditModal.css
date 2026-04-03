@@ -1,0 +1,45 @@
+/* 라벨 삭제 */
+.THIS .slds-form-element__label{ 
+  display: none;
+}
+
+/* element 길이 조절 */
+.THIS .slds-form-element, .THIS .cLookup, .THIS .wrapper.grid>div .form-element {
+  width: 60%;
+}
+.THIS .cLookup .slds-form-element {
+  width: 100%;
+}
+.THIS .uiOutputText {
+  width: 60%;
+}
+
+/* modal 크기 조정 */
+.THIS .slds-modal__content {
+  max-height: 36rem;
+  overflow: hidden;
+  overflow-y: scroll;
+  padding-bottom: 1rem;
+}
+
+.THIS .wrapper.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.25rem;
+}
+
+.THIS .wrapper.sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.THIS .wrapper>div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+}

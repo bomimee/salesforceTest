@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BankInfo__c</fullName>
+    <label>Bank Info</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Shinhan</fullName>
+                <default>false</default>
+                <label>Shinhan</label>
+            </value>
+            <value>
+                <fullName>HSBC</fullName>
+                <default>false</default>
+                <label>HSBC</label>
+            </value>
+            <value>
+                <fullName>HSBCUSD</fullName>
+                <default>false</default>
+                <label>HSBC USD</label>
+            </value>
+            <value>
+                <fullName>SHB</fullName>
+                <default>false</default>
+                <label>SHB</label>
+            </value>
+            <value>
+                <fullName>KEB HANA BANK</fullName>
+                <default>false</default>
+                <label>KEB HANA BANK</label>
+            </value>
+            <value>
+                <fullName>KOBACO</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>KOBACO</label>
+            </value>
+            <value>
+                <fullName>SBS M&amp;C</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>SBS M&amp;C</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

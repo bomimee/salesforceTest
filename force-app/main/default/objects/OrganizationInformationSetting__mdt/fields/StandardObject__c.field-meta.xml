@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>StandardObject__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Standard Object</label>
+    <referenceTo>EntityDefinition</referenceTo>
+    <relationshipLabel>OrganizationInformationSetting1</relationshipLabel>
+    <relationshipName>OrganizationInformationSetting1</relationshipName>
+    <required>false</required>
+    <type>MetadataRelationship</type>
+    <unique>false</unique>
+</CustomField>

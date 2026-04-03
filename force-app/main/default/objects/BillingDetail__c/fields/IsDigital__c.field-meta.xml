@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsDigital__c</fullName>
+    <formula>CONTAINS(&quot;Digital Biddable,Digital(M2digital)_Biddable,Digital_Non Biddable,Digital(M2digital)_Non Biddable,Social Non Biddable,Social(M2digital)_Non Biddable,Social Biddable,Social(M2digital)_Biddable,eCommerce on platform,eCommerce on platform (M2digital),Search,Search(M2digital),SEO,Content and Production,Content and Production(m2digital),Fee (unrelated to digital media type)&quot;, MediaPlanDetail__r.MediaPlan__r.NewMediaType__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>IsDigital</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

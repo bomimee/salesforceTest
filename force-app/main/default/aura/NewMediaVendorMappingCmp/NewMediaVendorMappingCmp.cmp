@@ -1,0 +1,165 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 03-17-2025
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<aura:component
+    implements="force:appHostable,force:hasRecordId,lightning:actionOverride,lightning:isUrlAddressable,flexipage:availableForRecordHome,force:lightningQuickActionWithoutHeader"
+    access="global" controller="NewMediaVendorMappingController">
+
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="host" type="String" />
+    <aura:attribute name="name" type="String" />
+    <aura:attribute name="mediaRecordId" type="String" description="선택한 미디어의 아이디" />
+    <aura:attribute name="vendorRecordId" type="String" description="선택한 벤더의 아이디" />
+    <aura:attribute name="selectedMediaCode" type="String" description="선택한 미디어코드의 아이디" />
+    <aura:attribute name="mediaCodeMDF" type="String" />
+    <aura:attribute name="mediaCodeName" type="String" />
+    <aura:attribute name="mediaTypeCodeMDF" type="String" />
+    <aura:attribute name="comment" type="String" />
+    <aura:attribute name="closed" type="Boolean" default="false" />
+    <aura:attribute name="isSkipMedia" type="Boolean" default="false"/>
+    <aura:attribute name="btnDisabled" type="Boolean" default="false" />
+    <aura:attribute name="endDate" type="String" />
+    <aura:attribute name="mediaTypeCodeOptions" type="List" default="[{'label':'None','value':'none'}]" />
+    <aura:attribute name="mediaTypeCode" type="String" default="" />
+    <aura:attribute name="showModal" type="Boolean" default="false" />
+    <aura:attribute name="errorMessage" type="String"/>
+
+    <lightning:navigation aura:id="navService" />
+    <lightning:overlayLibrary aura:id="overlayLib" />
+    <lightning:notificationsLibrary aura:id="notifLib" />
+    <aura:handler name="change" event="c:LookupChangeEvent" action="{!c.handleGetSelectRecordData}" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <aura:html tag="style">
+        .cNewMediaVendorMappingCmp .cJntModalCmp .modal__content,
+        .slds-modal__content{
+            height: 26rem;
+        max-height: calc(100vh - 15rem) !important;
+        }
+        .cNewMediaVendorMappingCmp.cJntModalCmp .modal__closeBtn {
+        display: none;
+        background:red !important;
+        }
+    </aura:html>
+
+    <c:JntModalCmp isOpen="{!v.isOpen}" title="New Media Vendor Mapping" size="medium">
+        <aura:set attribute="body">
+            <div class="wrapper grid">
+                <div>
+                    <span><span class="required-dot">*</span>Media</span>
+                    <c:Lookup objectType="Media__c" label="Media" aura:id="mediaLookup" readOnly="false"
+                        showFiveRecent="true" widthPX="" objectIconPath="custom:custom15"                        
+                        errorNum="{!v.lookupErrorNum}">
+                        <!-- lookupConditionField="Media_Type_Code__c" lookupConditionVal="{!v.mediaType}" -->
+                    </c:Lookup>
+                </div>
+                <div>
+                    <span><span class="required-dot">*</span>Media Vendor Name</span>
+                    <lightning:input type="text" label="Media Vendor Name" value="{!v.name}" />
+                </div>
+                <div>
+                    <span><span class="required-dot">*</span>Media Vendor</span>
+                    <c:Lookup objectType="Vendor__c" label="Vendor" aura:id="vendorLookup" 
+                        showFiveRecent="true" widthPX="" objectIconPath="custom:custom15" readOnly="false"
+                        lookupDataClear="{!c.handleClear}" 
+                        errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup>
+                </div>
+                <div>         
+                    <span>Closed</span>
+                    <ui:inputCheckbox aura:id="isClosed"  value="{!v.closed}" />
+                </div>
+                <div>
+                    <span>Is Skip Buying Media</span>
+                    <ui:inputCheckbox aura:id="isSkipMedia" value="{!v.isSkipMedia}" />
+                </div>
+                <div>
+                    <span>Close Date</span>
+                    <lightning:input type="date" aura:id="endDate" value="{!v.endDate}" displayDatePicker="true"
+                        onchange="{!c.handleDateChange}" />
+                </div>
+                <div>
+                    <div class="slds-grid media-code">
+                        <div class="slds-col">
+                            <span><span class="required-dot">*</span>Media Code</span>
+                            <lightning:recordEditForm objectApiName="MediaVendorMapping__c">
+                                <lightning:inputField fieldName="MediaCode__c" value="{!v.selectedMediaCode}"/>
+                            </lightning:recordEditForm>
+                        </div>
+                        <div class="slds-col">
+                            <lightning:button label="New Media Code" onclick="{!c.openModal}" variant="brand" />
+                        </div>
+                    </div>
+                    <!-- <span><span class="required-dot">*</span>Media Code</span>
+                    <c:Lookup objectType="MediaCode__c" label="Media Code" aura:id="mediaCodeLookup" readOnly="false"
+                        showFiveRecent="true" widthPX="" objectIconPath="custom:custom15"
+                        errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup> -->
+                    <!-- lookupDataClear="{!c.handleClear}"  -->
+                </div>
+                <div>
+                    <span>Comment</span>
+                    <lightning:textarea name="comment" value="{!v.comment}" />
+                </div>
+                <div>
+                    <span><span class="required-dot">*</span>Media Type Code</span>
+                    <lightning:select aura:id="mediaTypeCode" variant="label-hidden"
+                        onchange="{! c.onChangeMediaTypeCode}" value="{!v.mediaTypeCode}"
+                        class="label-hidden">
+                        <aura:iteration var="item" items="{! v.mediaTypeCodeOptions}">
+                            <option value="{! item.value}">{! item.label}</option>
+                        </aura:iteration>
+                    </lightning:select>
+                </div>
+                <div>
+                    <span>Media Code (MDF)</span>
+                    <lightning:input type="text" label="Media Code (MDF)" value="{!v.mediaCodeMDF}" />
+                </div>
+                <div>
+                    <span>Media Type Code (MDF)</span>
+                    <lightning:input type="text" label="Media Type Code (MDF)" value="{!v.mediaTypeCodeMDF}" />
+                </div>
+            </div>            
+    
+        </aura:set>
+        <aura:set attribute="footer">
+            <div class="modal-footer-right">
+                <lightning:button class="modal__button_create" label="Create" onclick="{! c.onClickCreate }"
+                    disabled="{! v.btnDisabled}" />
+                <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }"
+                    disabled="{! v.btnDisabled}" />
+            </div>
+        </aura:set>
+        
+    </c:JntModalCmp>
+
+    <!-- Modal (New Media Code 생성 폼) -->
+    <aura:if isTrue="{!v.showModal}">
+        <section role="dialog" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">                
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Create New Media Code</h2>                    
+                </header>                
+                <div class="slds-modal__content slds-p-around_medium">
+                    <span>Media Code Name</span>
+                    <lightning:input label="Media Code Name" aura:id="mediaCodeName" required="true"/>                    
+                    
+                    <aura:if isTrue="{!not(empty(v.errorMessage))}">
+                        <div class="slds-text-color_error slds-m-top_small">{!v.errorMessage}</div>
+                    </aura:if>
+                </div>
+                
+                <footer class="slds-modal__footer">
+                    <lightning:button label="Cancel" onclick="{!c.closeModal}" />
+                    <lightning:button label="Save" onclick="{!c.handleSave}" variant="brand"/>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+
+</aura:component>

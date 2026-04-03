@@ -1,0 +1,6 @@
+<aura:event type="COMPONENT" description="Event template" >
+    <aura:attribute name="selectRecordId" type="String"/>
+    <aura:attribute name="selectRecordName" type="String"/>  
+    <aura:attribute name="selectedRecord" type="String" />
+    <aura:attribute name="label" type="String" />
+</aura:event>

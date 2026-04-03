@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_disuse_jhy</fullName>
+    <columns>CREATEDBY_USER</columns>
+    <columns>NAME</columns>
+    <columns>Status__c</columns>
+    <columns>period__c</columns>
+    <columns>Campaign__c</columns>
+    <columns>Client__c</columns>
+    <columns>Agency__c</columns>
+    <columns>MediaType__c</columns>
+    <columns>MediaSubtype__c</columns>
+    <columns>Media__c</columns>
+    <columns>MediaVendorMapping__c</columns>
+    <columns>CTC__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>CampaignName__c</field>
+        <operation>equals</operation>
+        <value>[폐기] Uber Local Airport OOH - November</value>
+    </filters>
+    <label>All (폐기_jhy)</label>
+</ListView>

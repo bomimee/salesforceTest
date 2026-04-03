@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>Media__c</columns>
+    <columns>NAME</columns>
+    <columns>MediaVendor__c</columns>
+    <columns>MediaCode__c</columns>
+    <columns>MediaCodeMDF__c</columns>
+    <columns>MediaTypeCode__c</columns>
+    <columns>MediaTypeCodeMDF__c</columns>
+    <columns>VendorCode__c</columns>
+    <columns>LAST_UPDATE</columns>
+    <columns>Closed__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>

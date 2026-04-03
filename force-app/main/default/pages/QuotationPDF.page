@@ -1,0 +1,397 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 01-22-2026
+  @last modified by  : JangJunHee
+-->
+<apex:page standardController="Estimate__c" Extensions="QuotationPDFController" showHeader="false" standardStylesheets="false"
+  sidebar="false" renderAs="pdf" applyHtmlTag="false" contentType="text/html;charset=UTF-8">
+
+  <!-- Static Resource -->
+  <apex:stylesheet value="{!URLFOR($Resource.PDFimage, 'PDFimage.zip')}" />
+  <apex:stylesheet value="{!URLFOR($Resource.Em_Logo, 'em-logo.zip')}" />
+
+  <head>
+    <meta charset="UTF-8" />
+    <link href="https://fonts.googleapis.com/css?family=Nanum+Gothic" rel="stylesheet" />
+    <style type="text / css">
+      @page {margin:0; margin-bottom:32px; margin-top: 20px; {!IF(pagelayout,'size: A4 landscape; padding: 0; ','size: A4 portrait; padding: 0; ')}
+      @bottom-center { content: counter(page); font-family: Arial Unicode MS, Helvetica, sans-serif; font-size: 10px; }  }
+      @page:first{margin-top:0px}
+      body,html { }
+      .pagebreak{page-break-inside:avoid;}
+      /* .page-break { display:table-row; page-break-after:always; }  */
+      body {font-family: Arial Unicode MS; font-weight: 600; font-size: 12px; }
+      h1,h2,h3,h4,h5,h6,a,p,span{}
+      .desc { font-family: Arial, sans-serif; }
+      html, body{ padding: 16px; margin: 0; font-size: 10px; }
+      .GroupMBox{ position:absolute; top: 16px; left: 16px; }
+      .GroupMBox p{ font-size: 12px; font-weight:700; margin: 4px; }
+      .clearfix{ *zoom:1; margin-top: 112px; margin-bottom: 32px; clear: both; }
+      .clearfix::before, .clearfix:after{ content: ''; display:block; line-height: 0; }
+      .clearfix:after{ clear: both; }
+      /* Left Box */
+      .leftBox{ /* flex: 1; */ float: left }
+      .leftBox h3{ margin-bottom: 8px; font-weight: 500; margin-top: 0; }
+      .leftBox p{ margin: 4px; font-size: 10px; text-indent: 16px; }
+      /* Right Box */
+      .rightBox{ /* flex: 1; */ float: right; width: 40%; }
+      .rightBox table {border-collapse: collapse;}
+      .rightBox table tr {border: 1px solid #444444; }
+      .rightBox table th {width: 30%; padding: 5px 0 5px; border: 1px solid #444444; border-right: none; border-left: none; padding-left: 7px;}
+      .rightBox table td {width: 69%; padding: 5px 0 5px; border: 1px solid #444444;  border-right: none; border-left: none; padding-left: 5px;}
+
+      /* Main Table */
+      .mainTable{ width: 100%; border-collapse: collapse; margin: 0 32px 0 0;}
+
+      .mainTable thead th{text-align: center; font-weight: 400; padding: 8px 4px; text-transform: capitalize; border: 1px solid #000;}
+      /* .mainTable thead th:first-child{border-left: none; }  */
+
+      .mainTable tbody td{ vertical-align: top; text-align: center; padding: 8px; border: 1px solid #000; vertical-align: top; }
+      /* .mainTable tbody td:first-child{ border-left: none; }  */
+      /* .mainTable tbody td:nth-child(2), .mainTable tbody td:nth-child(3){ text-align: right; }  */
+
+      .mainTable tfoot td{ text-align: center; border: 1px solid #000; padding: 8px; }
+      .mainTable tfoot td:first-child{text-align: left; font-weight: 600; }
+
+      .page-break { display:table-row; page-break-after:always;}
+      .mainTable{display: grid; grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); width: 100%;}
+      /* .campaignBox
+      p{font-size: 12px; text-indent: 16px;} */
+      .campaignBox span{font-size: 12px; text-indent: 16px;}
+      .table__footer div {font-size: 90%;}
+    </style>
+
+  </head>
+
+  <body>
+
+    <div class="GroupMBox">
+        <apex:outputPanel rendered="{!PDFLogo == null}">
+          <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'GROUPM.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'GroupM'}">
+          <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'GROUPM.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'ESSENCEMEDIACOM'}">
+          <img style="width: 50%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'ESSENCEMEDIA.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'MINDSHARE'}">
+          <img style="width: 45%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'MINDSHARE.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'WAVEMAKER'}">
+          <img style="width: 45%;  object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'WAVEMAKER.png')}" alt="Image" />
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFLogo == 'LATELIER'}">
+          <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'LATERLIER.png')}" alt="Image" />
+        </apex:outputPanel>
+      <p style="color:#538CD5;">WPP Media Korea Inc (a former GroupM Korea Inc.)</p>
+      <p>12F, KDB Life Tower</p>
+      <p>372 Hangang-daero, Yongsan-gu</p>
+      <p>Seoul, Korea</p>
+    </div>
+
+    <div style="font-size: 2em;">
+      <h1 style="text-align:center; clear:both; margin-bottom:40px; " class="title">{!estimateTitle}</h1>
+    </div>
+    <div class="clearfix">
+      <div class="leftBox" style="font-size: 15px;">
+        <apex:outputPanel rendered="{!!IsLanguage}">
+          <h3>To. {!clientName}</h3>
+          <p style="width:300px; text-indent: -5px;font-size: 12px">{!clientAddress}</p>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!IsLanguage}">
+          <h3>To. {!engClientName}</h3>
+          <p style="width:300px; text-indent: -5px;font-size: 12px">{!engClientAddress}</p>
+        </apex:outputPanel>
+      </div>
+
+      <apex:outputPanel rendered="{!isCustomField}">
+      <div class="rightBox" style="float: right; ">
+        <table>
+          <tr style="display: {!IF(fieldName1 != null, '','none')}">
+            <th style="width: 30%; min-width: 80px;">{!fieldName1}</th>  
+            <td style="width: 69%; min-width: 200px;">{!fieldValue1}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName2 != null, '','none')}">
+            <th>{!fieldName2}</th>  
+            <td>{!fieldValue2}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName3 != null, '','none')}">
+            <th>{!fieldName3}</th>  
+            <td>{!fieldValue3}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName4 != null, '','none')}">
+            <th>{!fieldName4}</th>  
+            <td>{!fieldValue4}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName5 != null, '','none')}">
+            <th>{!fieldName5}</th>  
+            <td>{!fieldValue5}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName6 != null, '','none')}">
+            <th>{!fieldName6}</th>  
+            <td>{!fieldValue6}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName7 != null, '','none')}">
+            <th>{!fieldName7}</th>  
+            <td>{!fieldValue7}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName8 != null, '','none')}">
+            <th>{!fieldName8}</th>  
+            <td>{!fieldValue8}</td>
+          </tr>
+        </table>
+        </div>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!!isCustomField}">
+        <div class="rightBox">
+        <table>          
+          <tr>
+            <th style="width: 30%; min-width: 80px;">PO No.</th>  
+            <td style="width: 69%; min-width: 200px;">{!poNumber}</td>  
+          </tr>
+          <tr>
+            <th>Campaign Name</th>  
+            <td>{!campaignName}</td>  
+          </tr>          
+          <tr>
+            <th>Date</th>  
+            <td>{!strDate}</td>  
+          </tr>
+          <tr>
+            <th>Account Contact</th>  
+            <td>{!contactName}</td>  
+          </tr>
+          <tr>
+            <th>Client Contact</th>
+            <td>{!clientContact}</td>
+          </tr>
+        </table>
+        </div>
+      </apex:outputPanel>
+    </div>
+    <!-- <div class="campaignBox">
+      <p style="font-size: 14px">Campaign</p>
+      <span style="font-size: 16px">{!campaignName}</span>
+    </div> -->
+
+     <div class="unit" style="width:100%; text-align:end;">
+      <apex:outputPanel rendered="{!!forCurrency}">
+        <apex:outputText value="(Unit:KRW)" /> &nbsp;
+      </apex:outputPanel>
+        <apex:outputPanel rendered="{!forCurrency}">
+          <apex:outputText value="({!ForeignCurrency} - Exchange Rate:{!ForeignCurrencyRate}) " />
+        </apex:outputPanel>
+    </div>
+
+    <table class="mainTable" style="word-wrap: break-word;">
+      <thead>
+        <tr>
+          <apex:repeat value="{!selectedLabels}" var="item">
+            <th>
+              <div>{!item}</div>
+            </th>
+          </apex:repeat>
+        </tr>
+      </thead>
+      <tbody>
+        <apex:repeat value="{!mWrapper}" var="data">
+          <apex:repeat value="{!data.plan}" var="record">
+            <tr class="pagebreak">
+              <apex:repeat value="{!selectedFields}" var="f">
+                <td class="wordwrap">
+                  <div>
+                    <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'GrossCost__c'),CONTAINS(f,'Media_Cost__c'),CONTAINS(f,'CTC'),CONTAINS(f,'Cost_for_foreign_currency__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{!record[f]}" escape="false"/>
+
+                    <apex:outputText rendered="{!IF(OR(CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'GrossCost__c'),CONTAINS(f,'Media_Cost__c'),CONTAINS(f,'CTC'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                      <apex:param value="{!record[f]}"/>
+                    </apex:outputText>
+                    
+                    <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Cost_for_foreign_currency__c')), true, false)}" 
+                            value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                      <apex:param value="{!ForeignCurrencySymbol}" />
+                      <apex:param value="{!record[f]}" />
+                    </apex:outputText>
+
+                  </div>
+                </td>
+              </apex:repeat>
+
+                <td style="text-align: right; display:{!IF(isEstimatePDF, 'table-cell', 'none')}">
+                  {!data.mediaCost}
+                </td>
+
+                <td style="text-align: right; display:{!IF(isEstimatePDF, 'table-cell', 'none')}">
+                  {!data.agencyComm}
+                </td>
+
+              <td style="text-align: right;">
+                {!data.totalCost}
+              </td>
+
+              <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')};">
+                {!ForeignCurrencySymbol}{!data.totalCost_Foreign}
+              </td>
+
+              <td style="text-align: left;">
+                {!data.descript}
+              </td>
+            </tr>
+          </apex:repeat>
+        </apex:repeat>
+
+    <!--    <tr>
+          <apex:repeat value="{!selectedLabels}" var="data">
+            <td>
+              <div>&nbsp;</div>
+            </td>
+          </apex:repeat>
+        </tr>   -->
+      </tbody>
+
+      <tfoot class="pagebreak">
+        <tr style="text-align: center; display:{!IF(isEstimatePDF, '', 'none')}">
+          <td colspan="{!colspanNumberOtherClient}" style="text-align: center; display:{!IF(isEstimatePDF, 'table-cell', 'none')}">Total Media Cost / AC Amount</td>
+          <td style="text-align: right;">
+            {!totalMediaCost}
+          </td>
+          <td style="text-align: right; ">
+            {!totalACAmount}
+          </td>
+          <td style="display:{!IF(forCurrency, 'table-cell', 'none')}"></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td colspan="{!colspanNumber}" style="text-align: center;">Total Amount</td>
+          <!-- <td style="display:{!IF(forCurrency, 'none', 'table-cell')}"></td> -->
+          <td style="text-align: right;">
+            {!totalPlanAmount}
+          </td>
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}">
+            {!ForeignCurrencySymbol}{!totalPlanAmount_f}
+          </td>
+          <td></td>
+        </tr>
+        <tr>
+          <td colspan="{!colspanNumber}" style="text-align: center;">VAT ({!VAT}%)</td>
+           <!--<td style="display:{!IF(forCurrency, 'none', 'table-cell')}"></td> -->
+          <td style="text-align: right;">
+            {!totalIncludingTax}
+          </td>
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}">
+            {!ForeignCurrencySymbol}{!totalIncludingTax_f}
+          </td>
+          <td></td>
+        </tr>
+        <tr>
+          <td colspan="{!colspanNumber}" style="text-align: center;">Grand Total</td>
+          <!-- <td style="display:{!IF(forCurrency, 'none', 'table-cell')}"></td>   -->
+          <td style="text-align: right;">
+            {!grandTotal}
+          </td>
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="cost">
+            {!ForeignCurrencySymbol}{!grandTotal_f}
+          </td>
+          <td></td>
+        </tr>
+        
+        <tr style="display: {!IF(IsSharkninja,'','none')}">
+          <td colspan="{!colspanNumber}" style="text-align: center;">Media Commission (-)</td>          
+          <td style="text-align: right;">
+            {!mcAmountTotal}
+          </td>
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="cost">
+            {!ForeignCurrencySymbol}{!mcAmountTotal_f}
+          </td>
+          <td></td>
+        </tr>
+        <tr style="display: {!IF(IsSharkninja,'','none')}">
+          <td colspan="{!colspanNumber}" style="text-align: center;">Cost To Client Total</td>          
+          <td style="text-align: right;">
+            {!clientTotal}
+          </td>
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="cost">
+            {!ForeignCurrencySymbol}{!clientTotal_f}
+          </td>
+          <td></td>
+        </tr>
+      
+      </tfoot>
+    </table>
+    <br/>
+    <div class="table__footer pagebreak">
+      <div class="pagebreak">
+        <apex:outputPanel rendered="{!isGoogleFooter == ''}" >
+          {!defaultFooter}
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!isGoogleFooter != '' }" >
+          <apex:outputText value="{!isGoogleFooter}" escape="false"/>
+        </apex:outputPanel>
+      </div>
+    </div>
+    <div class="table__footer pagebreak" style="display:{!IF(AND(optInClient, isNexusMedia), 'block', 'none')}; ">
+      <div class="pagebreak" style="margin-top: 7px;">
+        <span style="font-size: 12px;">{!optInSubject}</span> {!optInFooter}
+      </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+
+      <!-- 2025.07.09 수정 이후 -->
+      <div style="display:{!IF(BankInfo == 'none', 'none', '')};width:50%; border:1px solid #444444" class="pagebreak">
+        <apex:outputText value="{!bankInfoHTML}" escape="false"/>
+      </div>
+
+      <!-- 2025.07.09 수정 이전 
+        <div style="display:{!IF(BankInfo == 'HSBC', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> HSBC SEOUL
+          <br/> HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> GROUPM KOREA INC.
+          <br/> Bank Account : 002-777613-221 (KRW account)
+          <br/> Swift Code : HSBCKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'Shinhan', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> Shinhan Bank
+          <br/> DTSI INC.
+          <br/> Bank Account : 140-007-674719 (KRW account)
+          <br/> Swift Code : SHBKKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'HSBC USD', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> HSBC SEOUL
+          <br/> HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> GROUPM KOREA INC.
+          <br/> Bank Account : 002-777613-298 (USD account)
+          <br/> Swift Code : HSBCKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'SHB', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> SHB
+          <br/> 124, Sejong-daero, JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> KOBACO
+          <br/> Account No : 180-002-389493 (KRW)
+          <br/> Swift Code : KKRSEE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'KEB HANA BANK', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> KEB HANA BANK
+          <br/> SBS BR, SBS Broadcasting Center Mok 1(il)-dong Yangcheon-gu Seoul, South Korea
+          <br/> SBS M&amp;C
+          <br/> Account No : 650-008906-465(KRW)
+          <br/> Swift Code : KOEXKRSE
+          <br/>
+        </div>
+      -->
+    </div>
+  </body>
+
+</apex:page>

@@ -1,0 +1,95 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 12-24-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<template>
+  <div class="contetns-wrap">
+    <!-- <lightning-card> -->
+      <div class="header">
+        <lightning-icon icon-name='standard:file' alternative-text='file' size='small' title='file'></lightning-icon>
+        <h2>Preview Files</h2>
+      </div>
+      <div class="body">
+        <div class="wrap">
+          <h3>Media Plan Attachments</h3>
+          <template for:each={mpItemList} for:item="item" for:index="index">
+            <template if:true={item.fileNameList.length}>
+              <div key={item}>
+                <span><a onclick={recordHandler} data-id={item.id}>{item.name}</a>&nbsp; : &nbsp;<br/></span>
+                <template for:each={item.wrapper} for:item="file" for:index="fileIndex">
+                  <!-- <div key={file}> -->
+                  <span key={file}><a onclick={previewHandler} data-id={file.value}>{file.label}</a>&nbsp;&nbsp;<br/></span>
+                  <!-- </div> -->
+                </template>
+              </div>
+            </template>
+          </template>
+        </div>
+        <div class="wrap">
+          <h3>Media Plan Detail Attachments</h3>
+          <template for:each={mpdItemList} for:item="item">
+            <template if:true={item.fileNameList.length}>
+              <div key={item}>
+                <span><a onclick={recordHandler} data-id={item.id}>{item.name}</a>&nbsp; : &nbsp;<br/></span>
+                <template for:each={item.wrapper} for:item="file" for:index="fileIndex">
+                  <!-- <div key={file}> -->
+                  <span key={file}><a onclick={previewHandler} data-id={file.value}>{file.label}</a>&nbsp;&nbsp;<br/></span>
+                  <!-- </div> -->
+                </template>
+              </div>
+            </template>
+          </template>
+        </div>
+        <div class="wrap">
+          <h3>IO Attachments</h3>
+          <template for:each={ioItemList} for:item="item">
+            <template if:true={item.fileNameList.length}>
+              <div key={item}>
+                <span><a onclick={recordHandler} data-id={item.id}>{item.name}</a>&nbsp; : &nbsp;<br/></span>
+                <template for:each={item.wrapper} for:item="file" for:index="fileIndex">
+                  <!-- <div key={file}> -->
+                  <span key={file}><a onclick={previewHandler} data-id={file.value}>{file.label}</a>&nbsp;&nbsp;<br/></span>
+                  <!-- </div> -->
+                </template>
+              </div>
+            </template>
+          </template>
+        </div>
+        <div class="wrap">
+          <h3>Estimate Attachments</h3>
+          <template for:each={estItemList} for:item="item">
+            <template if:true={item.fileNameList.length}>
+              <div key={item}>
+                <span><a onclick={recordHandler} data-id={item.id}>{item.name}</a>&nbsp; : &nbsp;<br/></span>
+                <template for:each={item.wrapper} for:item="file" for:index="fileIndex">
+                  <!-- <div key={file}> -->
+                  <span key={file}><a onclick={previewHandler} data-id={file.value}>{file.label}</a>&nbsp;&nbsp;<br/></span>
+                  <!-- </div> -->
+                </template>
+              </div>
+            </template>
+          </template>
+        </div>
+        <div class="wrap">
+          <h3>Billing Attachments</h3>
+          <template for:each={billItemList} for:item="item">
+            <template if:true={item.fileNameList.length}>
+              <div key={item}>
+                <span><a onclick={recordHandler} data-id={item.id}>{item.name}</a>&nbsp; : &nbsp;<br/></span>
+                <template for:each={item.wrapper} for:item="file" for:index="fileIndex">
+                  <!-- <div key={file}> -->
+                  <span key={file}><a onclick={previewHandler} data-id={file.value}>{file.label}</a>&nbsp;&nbsp;<br/></span>
+                  <!-- </div> -->
+                </template>
+              </div>
+            </template>
+          </template>
+        </div>
+      </div>
+    <!-- </lightning-card> -->
+  </div>
+    
+  </template>

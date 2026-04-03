@@ -1,0 +1,7 @@
+<aura:event type="APPLICATION" description="Event template">
+    <aura:attribute name="globalId" type="String" default="" />
+    <aura:attribute name="actionParam" type="String" default="" />
+    <aura:attribute name="isConfirm" type="Boolean" default="false" />
+    <aura:attribute name="actionType" type="String" default="" />
+    <aura:attribute name="param" type="Object" default="{}" />
+</aura:event>

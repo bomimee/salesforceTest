@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OrderRequestNotiStatus__c</fullName>
+    <label>OrderRequestNotiStatus</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>BeforeAlert</fullName>
+                <default>true</default>
+                <label>BeforeAlert</label>
+            </value>
+            <value>
+                <fullName>ReuqestManagerSendAlert</fullName>
+                <default>false</default>
+                <label>Reuqest Manager Send Alert</label>
+            </value>
+            <value>
+                <fullName>ApprovedManagerSendAlert</fullName>
+                <default>false</default>
+                <label>Approved Manager Send Alert</label>
+            </value>
+            <value>
+                <fullName>ReuqestBuyerSendAlert</fullName>
+                <default>false</default>
+                <label>Reuqest Buyer Send Alert</label>
+            </value>
+            <value>
+                <fullName>ApprovedBuyerSendAlert</fullName>
+                <default>false</default>
+                <label>Approved Buyer Send Alert</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

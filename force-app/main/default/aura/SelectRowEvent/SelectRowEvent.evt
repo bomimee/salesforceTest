@@ -1,0 +1,7 @@
+<aura:event type="APPLICATION" description="Event template" >
+    <aura:attribute name="selectedTotalCost"                type="Integer"/>
+    <aura:attribute name="selectedTotalRows"                type="Integer"/>
+    <aura:attribute name="selectedTotalGrossCost"           type="Integer"/>
+    <aura:attribute name="selectedTotalAgencyCommission"    type="Integer"/>
+    <aura:attribute name="selectedTotalMediaCommission"     type="Integer"/>
+</aura:event>

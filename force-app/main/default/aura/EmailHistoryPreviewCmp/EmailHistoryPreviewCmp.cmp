@@ -1,0 +1,20 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:appHostable,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" 
+                access="global">
+
+    <!-- attribute -->
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="recordObj" type="Object" />
+    <aura:attribute name="recordError" type="String"/>
+    
+    <force:recordData   aura:id="recordLoader"
+                        recordId="{!v.recordId}" 
+                        fields="TO__c, CC__c, Subject__c, Body__c" 
+                        targetFields="{!v.recordObj}" 
+                        targetError="{!v.recordError}" 
+                        recordUpdated="{!c.handleUpdated}"/>
+    
+    <!-- screen start -->
+    <div class="slds-text-align_center wrapper">
+        <aura:unescapedHtml value="{!v.recordObj.Body__c }"/>
+    </div>
+</aura:component>

@@ -1,0 +1,82 @@
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global" controller="CampaignEditController">
+
+    <ltng:require styles="/resource/QuickActionWithoutFooter"/>
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+
+    <aura:attribute name="approverId" type="String" default=""/>
+    <aura:attribute name="approverName" type="String" default=""/>
+
+    <aura:attribute name="comments" type="String" default=""/> 
+
+    <aura:attribute name="approverDisplay" type="Boolean" default="false"/>
+    <aura:attribute name="submitDisabled" type="Boolean" default="true"/>
+
+    <aura:attribute name="supRoleUsers" type="User[]" default="[]"/>
+    <aura:attribute name="selectedApprover" type="List" default="[]"/>
+    <aura:attribute name="pillItems" type="List" default="[]"/>
+
+    <aura:attribute name="selectedUser" type="sObject" default="{}"/>
+    <aura:handler name="change" value="{!v.selectedUser }" action="{! c.handleUserInputData }"/>
+
+
+
+    <aura:attribute name="errorMessage" type="String" default=""/>
+    <aura:attribute name="errorLevel" type="String" default=""/>
+
+    <!-- RDSモード対象 -->
+    <aura:attribute name="billingRecord" type="Object"/>
+    <!-- 実際の対象 -->
+    <aura:attribute name="targetBillingObj" type="Billing__c" default="{sobjectType:'Billing__c'}"/>
+
+    
+
+    <div>
+        <aura:if isTrue="{!v.errorMessage != ''}">
+        <ui:message title="{!v.errorLevel}" severity="{!v.errorLevel}">
+            {!v.errorMessage}
+        </ui:message>
+        </aura:if>
+        <aura:if isTrue="{!v.approverDisplay}">
+            <lightning:select label="Approver" value="{!v.approverId}" required="true">
+                <option value="">-- None --</option>
+                <aura:iteration items="{!v.supRoleUsers}" var="supRoleUser">
+                    <option value="{!supRoleUser.Id}" text="{!supRoleUser.Name}"></option>
+                </aura:iteration>
+            </lightning:select>
+            <aura:set attribute="else">
+                <lightning:layoutItem size="12">
+                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-end participants-input_wrap">
+                    <div class="input-custom slds-float_left">
+                        <c:Lookup aura:Id="customLookup" 
+                                objectType="User"
+                                label="User"
+                                selectedRecordId="{!v.approverId}"
+                                selectedRecordTitle="{!v.approverName}"
+                                selectedRecord="{!v.selectedUser}"
+                                readOnly="false"
+                                showFiveRecent="true" widthPX=""
+                                objectIconPath="standard:user"
+                                >
+                        </c:Lookup>
+                    </div>                
+                    <lightning:button class="slds-float_right add_btn"  variant="destructive-text" label="Add" title="Add" onclick="{!c.AddApprover}" aura:id="addBtn" disabled="true"/>
+                </div>
+                </lightning:layoutItem>
+                
+                <lightning:layoutItem size="12">
+                    <div class="slds-clearfix slds-truncate custom-pill">
+                        <lightning:pillContainer  items="{!v.selectedApprover}" onitemremove="{!c.itemRemove}"></lightning:pillContainer>
+                    </div>
+                </lightning:layoutItem>    
+            </aura:set>
+        </aura:if>
+        <lightning:textarea value="{!v.comments}" label="Comments" maxlength="255" class="comments"/>
+        <footer class="slds-modal__footer">
+        <div style="text-align:right;padding-top:0.2rem;">
+            <lightning:button label="Cancel" onclick="{!c.doClose}"/>
+            <lightning:button label="Submit" variant="brand" onclick="{!c.doApproval}" disabled="{!v.submitDisabled}"/>
+        </div>
+        </footer>
+    </div>
+    <!--<lightning:spinner aura:id="mySpinner" variant="brand" />-->
+</aura:component>

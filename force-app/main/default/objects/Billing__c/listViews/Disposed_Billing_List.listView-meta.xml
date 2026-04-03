@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Disposed_Billing_List</fullName>
+    <columns>NAME</columns>
+    <columns>BillingMonth__c</columns>
+    <columns>Status__c</columns>
+    <columns>Campaign_Type__c</columns>
+    <columns>Campaign__c</columns>
+    <columns>Product__c</columns>
+    <columns>BillingClient__c</columns>
+    <columns>Agency__c</columns>
+    <columns>ApprovalStatus__c</columns>
+    <columns>PO_Number__c</columns>
+    <columns>Invoice_Date__c</columns>
+    <columns>Total_Gross_Cost__c</columns>
+    <columns>Total_AC_Amount__c</columns>
+    <columns>Total_MC_Amount__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Total_AC_Amount__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>Total_Gross_Cost__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>Total_MC_Amount__c</field>
+        <operation>equals</operation>
+        <value>0</value>
+    </filters>
+    <filters>
+        <field>NAME</field>
+        <operation>notContain</operation>
+        <value>B-0000000000,B-0000000001</value>
+    </filters>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>Actualized</value>
+    </filters>
+    <label>Zero Billing List</label>
+</ListView>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fee</fullName>
+    <columns>NAME</columns>
+    <columns>MediaType__c</columns>
+    <columns>MasterMediaName__c</columns>
+    <columns>Closed__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>MediaType__c</field>
+        <operation>equals</operation>
+        <value>Fee (unrelated to digital media type),Fee (unrelated to media type),RDT Fee (Traditional),RDT Fee (Digital)</value>
+    </filters>
+    <label>Fee</label>
+</ListView>

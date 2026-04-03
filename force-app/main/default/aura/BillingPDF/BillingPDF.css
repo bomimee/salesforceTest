@@ -1,0 +1,74 @@
+.THIS .modal__content {
+    padding: 2.5rem 1rem 3.5rem;
+}
+
+.THIS .off{
+    display : none;
+}
+.THIS.off{
+    display : none;
+}
+.THIS .spinner-holder {
+    height : 100%;
+}
+.THIS.pdf-spinner{
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    display:block;
+}
+.THIS .spinner-select{
+    height: 500px;
+    top: 50%;
+    margin-top: -250px;
+}
+.THIS.edge-pdf iframe{
+    vertical-align:unset!important;
+}
+
+.THIS .modal__container {    
+    min-width: 73rem;
+    height: calc(104vh - 6rem) !important;
+    max-height: 100rem;
+    max-width: none !important;
+    width: 60% !important;
+}
+
+/* invoice modal background 오류 */
+.THIS.cJntModalCmp .modal:has(.invoiceRadio) {
+    background-color: rgba(0,0,0,0);
+}
+.THIS .modal__container:has(.invoiceRadio) {
+    width: 100% !important;
+}
+.THIS.cJntModalCmp .modal:has(.invoiceRadioFee) {
+    background-color: rgba(0,0,0,0);
+}
+.THIS .modal__container:has(.invoiceRadioFee) {
+    width: 100% !important;
+}
+.THIS .invoiceRadio {
+    display: flex;
+
+    padding-left: 1rem;
+    justify-content: space-around;
+    
+}
+.THIS .invoiceRadioFee {
+    display: flex;
+
+    padding-left: 1rem;
+    justify-content: space-around;
+}
+.THIS .invoiceRadio .slds-form-element__control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* modal close btn */
+.THIS .modal .modal__closeBtn {
+    /* background-color: rgba(0,0,0,0); */
+    display: none;
+}

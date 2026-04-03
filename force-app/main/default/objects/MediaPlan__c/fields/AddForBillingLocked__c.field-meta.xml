@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AddForBillingLocked__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Billing을 위해 추가한 Media Plan은 Billing 데이터를 추가할 때 lock 처리하여 수정을 막는다.</description>
+    <label>AddForBillingLocked</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

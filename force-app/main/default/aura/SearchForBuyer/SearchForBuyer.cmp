@@ -1,0 +1,857 @@
+<!--
+  @description       :
+  @author            : JangJunHee
+  @group             :
+  @last modified on  : 11-14-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes" access="global"
+  controller="SearchForBuyerController">
+
+  <aura:attribute name="searchMap" type="Object" default="{}" description="search option Map" />
+  <aura:attribute name="mediaTypes" type="List" default="All" description="" />
+  <aura:attribute name="selectMedia" type="Object" default="" description="" />
+  <aura:attribute name="searchObj" type="List" default="" description="" />
+  <aura:attribute name="yearOption" type="List" default="" description="" />
+  <aura:attribute name="monthOption" type="List" default="" description="" />
+  <aura:attribute name="selectYear" type="Integer" default="" description="" />
+  <aura:attribute name="selectMonth" type="Integer" default="" description="" />
+  <aura:attribute name="searchOptionIO" type="List" default="All,Has IO" description="" />
+  <aura:attribute name="selectOptionIO" type="String" default="All" description="" />
+  <aura:attribute name="expandALL" type="Boolean" default="false" />
+  <aura:attribute name="searchIOStatus" type="List"
+    default="['All(Canceled excluded)', 'Draft', 'Under Approval', 'Vendor Confirmed', 'Cancel']" description="" />
+  <aura:attribute name="selectIOStatus" type="String" default="All" description="" />
+
+  <aura:attribute name="searchAgency" type="List" default="['All']" description="" />
+  <aura:attribute name="selectAgency" type="String" default="All" description="" />
+
+  <aura:attribute name="fileList" type="List" />
+  <aura:attribute name="AttachedPlanDetails" type="MediaPlanDetail__c[]" default="[]" />
+  <aura:attribute name="objList" type="List" default="" description="" />
+
+  <!-- Sort -->
+  <aura:attribute name="sortCampaign" type="Boolean" default="false" />
+  <aura:attribute name="sortProduct" type="Boolean" default="false" />
+  <aura:attribute name="sortClient" type="Boolean" default="false" />
+  <aura:attribute name="sortMediaType" type="Boolean" default="false" />
+  <aura:attribute name="sortMedia" type="Boolean" default="false" />
+  <aura:attribute name="sortVendor" type="Boolean" default="false" />
+  <aura:attribute name="sortStartDate" type="Boolean" default="false" />
+  <aura:attribute name="sortEndDate" type="Boolean" default="false" />  
+  <aura:attribute name="isOrderBy" type="String" default="" />
+  <aura:attribute name="sortList" type="List" />
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+
+  <aura:attribute name="selectObj" type="Object" default="" description="" />
+  <aura:attribute name="selectMediaType" type="String" default="" description="" />
+  <aura:attribute name="selectVendor" type="Object" default="" description="" />
+
+  <aura:attribute name="MediaVendorMapping" type="Object" default="" description="" />
+  <aura:attribute name="searchCampaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+
+  <aura:attribute name="startDate" type="Date" default="" description="" />
+  <aura:attribute name="endDate" type="Date" default="" description="" />
+  <aura:attribute name="isLoading" type="Boolean" default="false" />
+
+  <aura:attribute name="openIOPDF" type="Boolean" default="false" />
+  <aura:attribute name="openSendEmail" type="Boolean" default="false" />
+  <aura:attribute name="isSendCheck" type="Boolean" default="false" />
+
+  <aura:attribute name="isReadOnly" type="Boolean" default="true" />
+
+  <aura:attribute name="fieldList" type="List" default="" description="" />
+
+  <!-- MediaPlan__c -->
+  <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="mediaPlanDetailList" type="MediaPlanDetail__c[]" default="[]" />
+  <!-- IO__c -->
+  <aura:attribute name="IOIds" type="String" default="" />
+  <aura:attribute name="description" type="String" default="" />
+
+  <!-- paging -->
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+  <aura:attribute name="pageRows" type="Integer" default="10" />
+  <aura:attribute name="pageRowsOK" type="Integer" default="10" />
+  <aura:attribute name="lookupErrorNum" type="Integer" default="0" />
+  <aura:attribute name="target" type="String" default="Search" />
+
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <aura:attribute name="strOrderBy" type="String" default="" />  
+  <aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.handleOrderBy}" />
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:method name="deleteAction" action="{!c.deleteTarget}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+  <aura:method name="refreshFromChild" action="{!c.doInit}" access="public" />
+  <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+  <aura:html tag="style">
+    .slds-brand-band:has(.cSearchForBuyer) {
+      width: fit-content;
+      background: #fff;
+    }
+    .slds-table_cell-buffer tr>td:first-child {padding-left:0.5rem;}
+    .slds-table_cell-buffer tr>th:first-child {padding-left:0.5rem;}
+    .description lightning-textarea {width:11rem;}
+    <!-- file upload -->
+    .file_upload-btn .slds-form-element .slds-form-element__label {display:none;}
+    <!-- .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body .slds-file-selector__button {width:8rem;} -->
+    <!-- .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body .slds-file-selector__text {display:none;} -->
+    .forceStyle.desktop .oneContent.active:has(.cSearchForBuyer) {
+      display: block;
+      height: fit-content;
+    }
+  </aura:html>
+<div class="wrapper">
+
+
+  <!-- Search Box -->
+  <div class="search-div">
+    <!-- <div class="button-div">
+      <lightning:button iconName="standard:search" name="searchItems" label="Search" onclick="{!c.doSearch}" />
+    </div> -->
+    <c:JntPanelCmp title="Search Items" styleType="Style050">
+
+      <div class="button-div">
+        <lightning:button accesskey="s" iconName="utility:sort" name="Custom Sort" label="Custom Sort"
+                onclick="{!c.doSorting}" />
+        <lightning:button iconName="standard:search" name="searchItems" label="Search" onclick="{!c.doInit}" />
+      </div>
+
+      <div class="SearchContainer">
+        <div class="slds-grid slds-wrap">
+          <div class="column2">
+            <div class="width-18" style="display: flex; gap: 0.5rem;">
+              <!-- <ui:inputDate aura:id="searchStartDate" value="{!v.startDate}" displayDatePicker="true" format="MM/dd/yyyy" /> -->
+              <div style="width: 50%;">
+                <lightning:select name="executingYear" label="Year" value="{!v.selectYear}">
+                  <aura:iteration items="{!v.yearOption}" var="year" indexVar="index">
+                    <option value="{!year.value}">{!year.label}</option>
+                  </aura:iteration>
+                </lightning:select>
+              </div>
+              <div style="width: 50%;">
+                <lightning:select name="executingMonth" label="Month" value="{!v.selectMonth}">
+                  <aura:iteration items="{!v.monthOption}" var="month" indexVar="index">
+                    <option value="{!month.value}">{!month.label}</option>
+                  </aura:iteration>
+                </lightning:select>
+              </div>
+
+            </div>
+
+
+            <!-- <ui:inputDate aura:id="searchEndDate" value="{!v.endDate}" displayDatePicker="true" format="MM/dd/yyyy" /> -->
+            <!-- Campaign -->
+
+
+
+            <div class="width-18">
+              <lightning:input aura:id="searchCampaignName" label="Campaign Name" />
+            </div>
+
+            <div class="width-18 select-text-center">
+              <lightning:select name="mediatype" label="Media Type" value="{!v.selectMediaType}">
+                <aura:iteration items="{!v.mediaTypes}" var="mediaType" indexVar="index">
+                  <option value="{!mediaType}">{!mediaType}</option>
+                </aura:iteration>
+              </lightning:select>
+            </div>
+
+            <div class="width-18">
+              <lightning:select name="Agency" label="Agency" value="{!v.selectAgency}">
+                <aura:iteration items="{!v.searchAgency}" var="agencyName" indexVar="index">
+                  <option value="{! agencyName}">{! agencyName}</option>
+                </aura:iteration>
+              </lightning:select>
+            </div>
+
+            <div class="width-18">
+              <!-- <ui:inputDate aura:id="searchEndDate" value="{!v.endDate}" displayDatePicker="true" format="MM/dd/yyyy" /> -->
+              <lightning:select name="Range" label="Range" value="{!v.selectOptionIO}" onchange="{!c.handleChange}">
+                <aura:iteration items="{!v.searchOptionIO}" var="optionIO" indexVar="index">
+                  <option value="{!optionIO}">{!optionIO}</option>
+                </aura:iteration>
+              </lightning:select>
+            </div>
+          </div>
+
+          <div class="column2 ">
+            <div class="width-18">
+              <c:Lookup objectType="Client__c" label="Client" selectedRecordId="{!v.searchCampaignObj.Client__c}"
+                selectedRecordTitle="{!v.searchCampaignObj.Client__r.Name}"
+                selectedRecord="{!v.searchCampaignObj.Client__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                objectIconPath="custom:custom20">
+              </c:Lookup>
+            </div>
+            <div class="width-18">
+              <c:Lookup objectType="Product__c" label="Product" selectedRecordId="{!v.searchCampaignObj.Product__c}"
+                selectedRecordTitle="{!v.searchCampaignObj.Product__r.Name}"
+                selectedRecord="{!v.searchCampaignObj.Product__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                lookupConditionField="Client__c" lookupConditionVal="{!v.searchCampaignObj.Client__c}"
+                objectIconPath="custom:custom5">
+              </c:Lookup>
+            </div>
+
+            <div class="width-18">
+              <c:Lookup objectType="Media__c" label="Media" selectedRecordId="{!v.searchCampaignObj.Media__c}"
+                selectedRecordTitle="{!v.searchCampaignObj.Media__r.Name}"
+                selectedRecord="{!v.searchCampaignObj.Media__c}" readOnly="false" showFiveRecent="true" widthPX=""
+                objectIconPath="custom:custom73" errorNum="{!v.lookupErrorNum}" lookupDataClear="{!c.handleLookupClear}"
+                change="{!c.handleLookupClear}">
+              </c:Lookup>
+            </div>
+
+            <div class="width-18">
+              <c:Lookup objectType="MediaVendorMapping__c" label="Vendor" aura:id="vendorLookup"
+                selectedRecordId="{! v.searchCampaignObj.MediaVendor__c}"
+                selectedRecordTitle="{! v.searchCampaignObj.MediaVendor__r.Name}"
+                selectedRecord="{! v.searchCampaignObj.MediaVendor__r}" readOnly="false" showFiveRecent="true"
+                widthPX="" objectIconPath="custom:custom15" lookupConditionField="Media__c"
+                lookupConditionVal="{! v.searchCampaignObj.Media__c}" errorNum="{!v.lookupErrorNum}">
+              </c:Lookup>
+            </div>
+
+            <!--
+            <div class="width-18">
+              <c:Lookup objectType="Vendor__c" label="Vendor" selectedRecordId="{!v.MediaVendorMapping.MediaVendor__c}"
+                selectedRecordTitle="{!v.MediaVendorMapping.MediaVendor__r.Name}"
+                selectedRecord="{!v.MediaVendorMapping}" readOnly="false" showFiveRecent="true" widthPX=""
+                objectIconPath="custom:custom15" errorNum="{!v.lookupErrorNum}">
+              </c:Lookup>
+            </div>
+            -->
+
+            <div class="width-18">
+              <lightning:select name="IOStatus" label="IO Status" value="{!v.selectIOStatus}"
+                disabled="{!v.isReadOnly}">
+                <aura:iteration items="{!v.searchIOStatus}" var="ioStatus" indexVar="index">
+                  <option value="{! ioStatus}">{! ioStatus}</option>
+                </aura:iteration>
+              </lightning:select>
+            </div>
+
+
+            <!-- something next line-->
+          </div>
+        </div>
+      </div>
+
+    </c:JntPanelCmp>
+  </div>
+
+  <!-- Table -->
+  <div>
+    <aura:if isTrue="{!v.isLoading}">
+      <lightning:spinner alternativeText="Loading" size="medium" />
+    </aura:if>
+    <c:IOPDF isOpen="{!v.openIOPDF}" IOIds="{!v.IOIds}" />
+    <c:SendEmailWithTemplate isOpen="{!v.openSendEmail}" isSendCheck="{!v.isSendCheck}" recordId="{!v.IOIds}"
+      pageName="IOPDF" tempName="IO_Approval" targetObj="IO" parent="{! this }" />
+    <div class="slds-grid slds-wrap">
+      <lightning:input type="toggle" label="Expand ALL" checked="{!v.expandALL}" onchange="{!c.handleExpand}" />
+      <div class="column3">
+        <lightning:button label="IO PDF" iconName="action:add_file" variant="brand" onclick="{!c.openIOPDF}"
+          disabled="{!v.isEditUnable}" />
+        <lightning:button label="Send IO" iconName="action:email" variant="brand" onclick="{!c.doSendEmail}" />
+      </div>
+    </div>
+
+    <!-- <lightning:datatable data="{! v.objList }" columns="{! v.fieldList }" keyField="id" style="float:left;padding-left:0.2rem;"/> -->
+
+
+    <c:NewJntPaging records="{!v.mediaPlanList}" start="{!v.start}" end="{!v.end}" pageRows="{!v.pageRows}"
+      pageRowsOK="{!v.pageRowsOK}">
+
+      <div class="slds-scrollable_x C-table" style="width:100%;" >
+        <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered first-table">
+          <!-- thead -->
+          <thead id="theadscroll" style="position: sticky; top:305px; z-index:3;">
+            <tr class="slds-text-title_caps">
+              <!-- Campaign -->
+              <!-- 공수 협의 -->
+              <th scope="col" class="width-100">
+                <ui:inputCheckbox aura:id="totalCheck" change="{!c.AllCheck}" />
+              </th>
+              <!-- Campaign -->
+              <th scope="col" data-name="Campaign" class="width-200">
+                <div class="slds-truncate" title="Campaign" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleCampaignSort}">
+                  Campaign
+                  <aura:if isTrue="{!v.sortCampaign}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+              <th scope="col" data-name="Product" class="width-200">
+                <div class="slds-truncate" title="Product" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleProductSort}">
+                  Product
+                  <aura:if isTrue="{!v.sortProduct}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+              <th scope="col" data-name="Client" class="width-200">
+                <div class="slds-truncate" title="Campaign" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleClientSort}">
+                  Client
+                  <aura:if isTrue="{!v.sortClient}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+              <!-- Media Type -->
+              <th scope="col" data-name="Media Type" class="width-200">
+                <div class="slds-truncate" title="Media Type" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleMediaTypeSort}">
+                  Media Type
+                  <aura:if isTrue="{!v.sortMediaType}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+              <!-- Media SubType -->
+              <th scope="col" data-name="Media Subtype" class="width-200">
+                <div class="slds-truncate" title="Media Subtype" style="text-transform:none;">
+                  Subtype
+                </div>
+              </th>
+
+              <!-- Media -->
+              <th scope="col" data-name="Media" class="width-200">
+                <div class="slds-truncate" title="Media" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleMediaSort}">
+                  <span class="requiredClass">*</span>Media
+                  <aura:if isTrue="{!v.sortMedia}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+
+              <!-- Vendor -->
+              <th scope="col" data-name="Vendor" class="width-200">
+                <div class="slds-truncate" title="Vendor" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleVendorSort}">
+                  <span class="requiredClass">*</span>Vendor
+                  <aura:if isTrue="{!v.sortVendor}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+
+              <!-- Start Date -->
+              <th scope="col" data-name="Start Date" class="width-150">
+                <div class="slds-truncate" title="Start Date" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleStartDateSort}">
+                  <span class="requiredClass">*</span>Start Date
+                  <aura:if isTrue="{!v.sortStartDate}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+
+              <!-- End Date -->
+              <th scope="col" data-name="End Date" class="width-150">
+                <div class="slds-truncate" title="End Date" style="text-transform:none; cursor: pointer;"
+                  onclick="{!c.handleEndDateSort}">
+                  <span class="requiredClass">*</span>End Date
+                  <aura:if isTrue="{!v.sortEndDate}">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                      <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                          title='chevrondown'></lightning:icon>
+                      </span>
+                    </aura:set>
+                  </aura:if>
+                </div>
+              </th>
+
+              <!-- Status -->
+              <th scope="col" data-name="Status" class="width-150">
+                <div class="slds-truncate" title="Status" style="text-transform:none;">
+                  Status
+                </div>
+              </th>
+
+              <!-- Estimate -->
+              <th scope="col" data-name="Estimate No">
+                <div class="slds-truncate" title="Estimate No" style="text-transform:none;">
+                  Estimate No.
+                </div>
+              </th>
+
+              <!-- Actual Cost -->
+              <!-- <th scope="col" data-name="Total Actual Cost" class="width-150">
+                                <div class="slds-truncate" title="Total Actual Cost" style="text-transform:none;">
+                                    Total Actual Cost
+                                </div>
+                            </th> -->
+
+              <!-- Gross Cost -->
+
+              <th scope="col" data-name="Gross Cost" class="width-150">
+                <div class="slds-truncate" title="Gross Cost" style="text-transform:none;">
+                  <span class="requiredClass">*</span>Gross Cost
+                </div>
+              </th>
+
+
+              <!-- MC -->
+              <th scope="col" data-name="MC %">
+                <div class="slds-truncate" title="MC %" style="text-transform:none; width:12rem;">
+                  MC %
+                </div>
+              </th>
+
+
+              <!-- Media Net -->
+              <th scope="col" data-name="Media Net" class="width-150">
+                <div class="slds-truncate" title="Media Net" style="text-transform:none;">
+                  Media Net
+                </div>
+              </th>
+
+
+              <!-- AC Type -->
+              <th scope="col" data-name="AC Type">
+                <div class="slds-truncate" title="AC Type" style="text-transform:none;">
+                  AC Type
+                </div>
+              </th>
+
+              <!-- AC -->
+              <th scope="col" data-name="AC %">
+                <div class="slds-truncate" title="AC %" style="text-transform:none;">
+                  AC %
+                </div>
+              </th>
+
+
+              <!-- Agency Commission -->
+              <th scope="col" data-name="AC Amount">
+                <div class="slds-truncate" title="AC Amount" style="text-transform:none;">
+                  AC Amount
+                </div>
+              </th>
+
+
+              <!-- CTC (Client Cost) -->
+              <th scope="col" data-name="Client Cost">
+                <div class="slds-truncate" title="Client Cost" style="text-transform:none;">
+                  Client Cost
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <!-- tbody -->
+          <tbody>
+            <aura:iteration var="mediaPlanObj" items="{!v.mediaPlanList}" start="{!v.start}" end="{!v.end}"
+              indexVar="mediaPlanIdx">
+              <!-- , mediaPlanDetailList.MediaPlanDetail__r.length > 0 -->
+              <tr data-recordIdx="{!mediaPlanIdx}" class="first-line" style="border-bottom: 1px solid #dee2e6;">
+                <td> 
+                  <!-- 공수협의 -->
+                  <div style="width:3rem; text-align: -webkit-center;">
+                    <aura:if
+                      isTrue="{! mediaPlanObj.MediaPlanDetail__r.length > 0 }">
+                      <button class="open-btn" onclick="{!c.handleTableOpen}" data-index="{!mediaPlanIdx}" data-name="utility">
+                          <lightning:buttonIcon iconName="{!mediaPlanObj.Detailopen ? 'utility:chevrondown' : 'utility:chevronup'}"
+                                                aura:id="orderDetail" variant="bare" size='small' alternativeText='chevronup' />
+                      </button>
+                    </aura:if>
+                  </div>
+                </td>
+                <!-- 1. Campaign -->
+                <td data-name="Campaign" class="campaignTd">
+                  <ui:outputURL value="{!'/one/one.app#/n/Campaign?c__CampaignId=' + mediaPlanObj.Campaign__c}"
+                    label="{!mediaPlanObj.Campaign__r.Name}" target="_blank" />
+                </td>
+
+                <!-- 2. Product -->
+                <td data-name="Product" class="productTd">
+                  <ui:outputURL value="{!'/' + mediaPlanObj.Product__c}" label="{!mediaPlanObj.Product__r.Name}"
+                    target="_blank" />
+                </td>
+
+                <!-- 3. Client -->
+                <td data-name="Client" class="clientTd">
+                  <ui:outputURL value="{!'/' + mediaPlanObj.Client__c}" label="{!mediaPlanObj.Client__r.Name}"
+                    target="_blank" />
+
+                </td>
+
+                <!-- 4. Media Type -->
+                <td data-name="Media Type" class="mediaTypeTd">
+                  <ui:outputText value="{! mediaPlanObj.MediaType__c}" />
+                </td>
+
+                <!-- 5. Media SubType -->
+                <td scope="col" data-name="Media Subtype" class="mediaSubtypeTd">
+                  <ui:outputText value="{! mediaPlanObj.MediaSubtype__c}" />
+                </td>
+
+                <!-- 6. Media -->
+                <td data-name="Media" class="mediaTd">
+                  <ui:outputText value="{! mediaPlanObj.Media__r.Name}" />
+                </td>
+
+                <!-- 7. Vendor -->
+                <!-- <aura:if isTrue="{! v.fieldList[34] == true}"> -->
+                <td data-name="Vendor" class="vendorTd">
+                  <p>{! mediaPlanObj.Vendor__r.Name}</p>
+                </td>
+
+                <!-- 8. Start Date -->
+                <td data-name="Start Date" style="text-align: center;" class="startDatdTd">
+                  <ui:outputText value="{! mediaPlanObj.StartDate__c}" />
+                </td>
+
+
+                <!-- 9. End Date -->
+                <td data-name="End Date" style="text-align: center;" class="endDatdTd">
+                  <ui:outputText value="{! mediaPlanObj.EndDate__c}" />
+                </td>
+
+                <!-- 10. Status -->
+                <td data-name="Status" class="statusTd">
+                  <ui:outputText value="{! mediaPlanObj.Status__c}" />
+                </td>
+
+                <!-- 11. Estimate -->
+                <td class="estimateTd">
+                  <ui:outputText value="{! mediaPlanObj.Estimate__r.Name}" />
+                </td>
+
+                <!-- Actual Cost -->
+                <!-- <td data-name="Total Actual Cost">
+                                    <c:CurrencyInputText value="{! mediaPlanObj.ActualCost__c}" disabled="true"/>
+                                </td> -->
+
+                <!-- 12. Gross Cost -->
+                <td data-name="Gross Cost" class="grossCostTd">
+                  <c:CurrencyInputText value="{! mediaPlanObj.GrossCost__c}" disabled="true" />
+                </td>
+
+                <!-- 13. MC -->
+                <td data-name="MC %" class="MCTd">
+                  <ui:outputText value="{! mediaPlanObj.MC__c}" />
+                </td>
+
+                <!-- 14. Media Net -->
+                <td data-name="Media Net" class="mediaNetTd">
+                  <c:CurrencyInputText value="{! mediaPlanObj.MediaNet__c}" disabled="true" />
+                </td>
+
+                <!-- 15. AC Type -->
+                <td data-name="AC Type" class="ACTypeTd">
+                  <ui:outputText value="{! mediaPlanObj.ACType__c}" />
+                </td>
+
+                <!-- 16. AC -->
+                <td data-name="AC %" class="ACTd">
+                  <ui:outputText value="{! mediaPlanObj.AC__c}" />
+                </td>
+
+                <!-- 17. Agency Commission -->
+                <td data-name="AC Amount" class="ACAmountTd">
+                  <c:CurrencyInputText value="{! mediaPlanObj.AgencyCommission__c}" disabled="true" />
+                </td>
+
+
+                <!-- 18. CTC (Client Cost) -->
+                <td data-name="Client Cost" class="clientCostTd">
+                  <c:CurrencyInputText value="{! mediaPlanObj.CTC__c}" disabled="true" />
+                </td>
+              </tr>
+
+
+
+              <tr>
+                <td></td>
+                <td colspan="11">
+                  <aura:iteration var="tempPlanObj" items="{! v.mediaPlanDetailList}" indexVar="mediaPlanDetailIdx">
+                    <aura:if
+                      isTrue="{! and(tempPlanObj.Id == mediaPlanObj.Id, tempPlanObj.MediaPlanDetail__r.length > 0) }">
+                      <aura:if isTrue="{!not(mediaPlanObj.Detailopen)}">
+                        <div>
+                          <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped"
+                            style="background-color: #f8f9fa ;">
+                            <thead>
+                              <tr class="slds-text-title_caps">
+                                <th scope="col" style="width: 2.5rem;">
+                                  <ui:inputCheckbox aura:id="allCheck" change="{!c.onAllCheck}"
+                                    name="{!mediaPlanDetailIdx}" />
+                                </th>
+                                <th scope="col" style="min-width: 9rem; max-width: 9rem;">
+                                  <div class="slds-truncate" title="IO" style="text-transform:none;">
+                                    IO
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="IO Status" style="text-transform:none;">
+                                    IO Status
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="IO Pre Status" style="text-transform:none;">
+                                    IO Pre-Status
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="IO Status" style="text-transform:none;">
+                                    IO Send Date
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Order" style="text-transform:none;">
+                                    Order
+                                  </div>
+                                </th>
+
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Plan Detail" style="text-transform:none;">
+                                    Plan Detail
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Plan Detail Name" style="text-transform:none;">
+                                    Plan Detail Status
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Booking Month" style="text-transform:none;">
+                                    Booking Month
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Billing Month" style="text-transform:none;">
+                                    Billing Month
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Booking Amount" style="text-transform:none;">
+                                    Planed Amount <!--Booking Amount -->
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Actual Cost" style="text-transform:none;">
+                                    Actual Cost
+                                  </div>
+                                </th>
+                                <th scope="col">
+                                  <div class="slds-truncate" title="Description" style="text-transform:none;">
+                                    Description
+                                  </div>
+                                </th>
+                                <th scope="col" style="width: 11rem;">
+                                  <div class="slds-truncate" title="File" style="text-transform:none;">
+                                    File
+                                  </div>
+                                </th>
+                                <th class="button-width" scope="col">
+                                  <div class="slds-truncate" title="Save" style="text-transform:none;">
+                                    Save
+                                  </div>
+                                </th>
+                              </tr>
+                            </thead>
+
+                            <tbody class="second-tbody">
+                              <aura:iteration var="planDetail" items="{! tempPlanObj.MediaPlanDetail__r}"
+                                indexVar="tempPlanObjIdx">
+                                <tr class="second-line">
+                                  <td style="margin-left: 0rem;">
+                                    <aura:if isTrue="{!!OR(planDetail.Cancel__c,planDetail.IsDisable__c)}">
+                                      <ui:inputCheckbox name="{!tempPlanObjIdx}" value="{!planDetail.IsChecked__c}" />
+                                    </aura:if>
+                                  </td>
+
+                                  <td data-label="IO" class="ioTd">
+                                    <ui:outputURL value="{!'/' + planDetail.IO__c}" label="{!planDetail.IO__r.Name}"
+                                      target="_blank" />
+                                  </td>
+                                  <td data-label="IO Status">
+                                    <ui:outputText value="{!planDetail.IO__r.IO_Status__c}" />
+                                  </td>
+                                  <td data-label="IO Pre Status">
+                                    <ui:outputText value="{!planDetail.IO__r.Pre_Status__c}" />
+                                  </td>
+                                  <td data-label="IO Send Date">
+                                    <ui:outputText value="{!planDetail.IO__r.SendDate__c}" />
+                                  </td>
+
+                                  <td data-label="Order">
+                                    <ui:outputURL value="{!'/' + planDetail.Order__c}"
+                                      label="{!planDetail.Order__r.Name}" target="_blank" />
+                                  </td>
+                                  <td>
+                                    <ui:outputURL value="{!'/' + planDetail.Id}" label="{!planDetail.Name}"
+                                      target="_blank" />
+                                  </td>
+                                  <td data-label="Plan Detail status">
+                                    <ui:outputText value="{! planDetail.PlanDetailStatus__c}" />
+                                  </td>
+                                  <td data-label="Booking Month" style="text-align: center;">
+                                    <ui:outputText value="{! planDetail.BookingMonth__c}" />
+                                  </td>
+                                  <td data-label="Billing Month" style="text-align: center;">
+                                    <ui:outputText value="{! planDetail.BillingMonth__c}" />
+                                  </td>
+                                  <td data-label="Booking Amount" style="text-align: end;">
+                                    <ui:outputCurrency value="{! planDetail.PlanCost__c}" />
+                                  </td>
+                                  <td data-label="Actual Cost" style="text-align: end;">
+                                    <ui:outputCurrency value="{! planDetail.ActualCost__c}" />
+                                  </td>
+                                  <td data-label="Description" class="description">
+                                    <lightning:textarea aura:id="Description" type="text"
+                                      value="{! planDetail.IO__r.Description__c}" />
+                                  </td>
+
+                                  <!-- Upload File -->
+                                  <td data-label="File" class="file">
+                                    <aura:if isTrue="{! planDetail.IO__c == null}">
+                                      <aura:set attribute="else">
+                                        <aura:iteration items="{!v.fileList}" var="files">
+                                          <aura:if isTrue="{!planDetail.Id == files.detailId}">
+                                            <aura:iteration items="{!files.fInfo}" var="file">
+                                              <aura:if isTrue="{!file.documentId == ''}">
+                                                <aura:set attribute="else">
+                                                  <div class="slds-truncate">
+                                                    <div class="button-wrap">
+                                                      <lightning:button label="{!file.title}" variant="base"
+                                                        name="{!file.documentId}" onclick="{!c.openFileView}"
+                                                        class="slds-truncate btn_css" />
+                                                    </div>
+                                                    <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                      value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                                  </div>
+                                                </aura:set>
+                                              </aura:if>
+                                            </aura:iteration>
+                                            <lightning:fileUpload name="{!'target_'+planDetail.IO__c}"
+                                              recordId="{!planDetail.IO__c}" multiple="true"
+                                              onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn"
+                                              fileFieldName="TradingStatement__c" fileFieldValue="TSUploaded" />
+                                          </aura:if>
+                                        </aura:iteration>
+                                      </aura:set>
+                                    </aura:if>
+                                  </td>
+                                  <td style="padding: 0.75rem; text-align: center;">
+                                    <aura:if isTrue="{!planDetail.PlanDetailStatus__c != 'Cancel'}">
+                                      <lightning:buttonIcon iconName="utility:save" variant="bare" size="large"
+                                        value="{! 'target_'+planDetail.IO__c}" onclick="{! c.handleSave}" />
+                                    </aura:if>
+                                  </td>
+                                </tr>
+                              </aura:iteration>
+                            </tbody>
+
+
+                          </table>
+                          <!-- <div class="billingAdd">
+                          <lightning:icon iconName='utility:add' alternativeText='add' size='xx-small' title='add'>
+                          </lightning:icon>
+                        </div> -->
+                        </div>
+                      </aura:if>
+                    </aura:if>
+                  </aura:iteration>
+                </td>
+              </tr>
+            </aura:iteration>
+          </tbody>
+        </table>
+      </div>
+    </c:NewJntPaging>
+  </div>
+</div>
+
+
+</aura:component>

@@ -1,0 +1,400 @@
+.THIS{
+  width: fit-content;
+}
+
+.THIS .search-div {
+  position: sticky;
+    top: 90px;
+    z-index: 7;
+    background: #fff;
+}
+.THIS div.root {
+  padding: 0 0.5rem;
+}
+.THIS .gridWrapper{
+  width: 100%;
+}
+.THIS .slds-wrap{
+  flex-direction: column;
+}
+.THIS .slds-grid{
+  width: 100%;
+}
+.THIS .column2{
+  display: flex;
+  /* justify-content: flex-start; */
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+.THIS .chevrondownBtn svg{
+  fill: #0080FF;
+}
+.THIS .open-btn {
+  background-color: white;
+  padding: 0 1rem;
+  border: 1px solid #CED4DA;
+  border-radius: 0.75rem;
+}
+.THIS .open-btn:hover {
+  background-color: #e9ecef;
+}
+
+.THIS .SearchContainer .column2:first-child{
+  margin-bottom: 0.5rem;
+}
+.THIS .slds-wrap:has(.column3){
+  position: sticky;
+  top: 7.5rem;
+  left: 0;
+  z-index: 5;
+  width: 100%;
+  background: #fff;
+}
+.THIS .column3 {
+  position: sticky;
+  left: 0;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  width: calc(100vw - 1.5rem);
+  padding: 0.5rem 0;
+}
+
+.THIS .column3 >button:nth-child(2){
+  margin-right: 1.25rem;
+}
+
+/* Serach Box - Date Icon */
+.THIS .column1 .uiInput--datetime .datePicker-openIcon{
+  bottom: 10px;
+}
+/* Search Box - Media Type, Item Type box height */
+.THIS .column2 .slds-select{
+  height: 2.25rem;
+  border: 1px solid #c9c9c9;
+}
+
+.THIS .width-18 {
+  width: 18%;
+}
+
+.THIS .slds-grid .slds-size_2-of-4,
+.THIS .slds-grid .slds-size_1-of-4 {
+  box-sizing: border-box;
+  padding: 6px;
+}
+
+/* Search Button */
+.THIS .button-div{
+  position: absolute;
+  top: 24px;
+  right: 24px;
+}
+
+/* ======= Table ======= */
+.THIS table {
+  border-collapse: collapse;
+}
+
+.THIS .dt-outer-container{
+  border: 1px solid #d7dae0;
+  width: fit-content;
+  height: auto;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+.THIS .slds-th__action{
+  /* thead */
+  background: #fff;
+}
+
+.THIS .slds-table_header-fixed_container{
+  /* display: none; */
+  background-color: #fff;
+}
+.THIS .slds-table_header-fixed thead th{
+  /* thead th */
+  color: #1f72c5;
+  font-size: 0.813rem;
+}
+
+/* thead th .slds-has-focus */
+.THIS .slds-has-focus .slds-th__action{
+  box-shadow: none;
+  background-color: #d7dae0;
+}
+
+/* td */
+.THIS .slds-table td{
+  padding: 0.75rem 0.5rem;
+}
+.THIS .second-line td{
+  padding: 0.5rem 0.75rem;
+}
+.THIS .first-line + tr>td {
+  border:none !important;
+}
+/* Table Body Horizontal Line Combine */
+
+/* .THIS .slds-table tbody tr{
+  box-shadow: var(--slds-g-color-border-base-1, var(--lwc-colorBorder,rgb(229, 229, 229))) 0 calc(-1 * var(--lwc-borderWidthThin,1px)) 0 inset,var(--slds-g-color-border-base-1, var(--lwc-colorBorder,rgb(229, 229, 229))) 0 1px 0 inset;
+} */
+
+.THIS .slds-table_bordered:not(.slds-no-row-hover) tbody tr:hover>td:not(.slds-has-focus){
+  box-shadow: none;
+}
+.THIS .slds-table:not(.slds-no-row-hover) tbody tr:hover>td{
+  /* Body Hover Fill */
+  background-color: #F8F9FB;
+  mix-blend-mode: multiply;
+}
+.THIS .slds-table_header-fixed_container[lightning-datatable_table] > .slds-scrollable_y[lightning-datatable_table]::before{
+  border: none;
+}
+.THIS .slds-table_bordered{
+  border: none;
+}
+/* table 간격 없애기 */
+.THIS .slds-table.first-table>tbody>tr:nth-child(even)>td {
+  padding: 0;
+}
+
+/* Table Column Divider Line */
+.THIS .slds-resizable__divider:before{
+  /* Header */
+  background-color: #e9ecef;
+}
+.THIS .slds-resizable__divider:after{
+  /* Body */
+  background-color: #e9ecef;
+  /* width: 2px; */
+  margin-right: 1px;
+  z-index: -1;
+  opacity: 100%;
+}
+.THIS .requiredClass {
+  color:#ea5550;
+  margin-right:0.1rem;
+}
+.THIS .check-column {
+  width: 3rem;
+  text-align: center;
+}
+
+
+/* STARTS */
+
+.THIS .slds-table thead th {
+  background: #e9ecef;
+  border: 1px solid #d7dae0;
+}
+
+.THIS .slds-table_bordered tbody td{
+     border: 1px solid #d7dae0;
+}
+
+.THIS tbody .first-line:nth-child(odd) td{
+  border-bottom: 1px solid #dee2e6;
+}
+
+.THIS .slds-table:not(.slds-no-row-hover) tbody tr:hover>td{
+  background: none;
+}
+
+.THIS .slds-table:not(.slds-no-row-hover) tbody tr:hover>td{
+  background: none;
+}
+
+.THIS tbody .second-line td{
+  border-bottom: 1px solid #dee2e6;
+}
+
+.THIS lightning-textarea label{
+  display: none;
+}
+
+.THIS .slds-table_striped tbody tr:nth-of-type(even)>td{
+  background-color: #f8f9fa;
+}
+
+.THIS thead th div{
+  color: #0053b4;
+}
+
+/* Billing Add */
+
+
+.THIS .billingAdd {
+  position: relative;
+  width: 100%;
+  height: 2rem;
+  background-color: #E9ECEF;
+  border-radius: 0.4rem;
+  margin-top: 0.6rem;
+  transition: 0.15s;
+}
+.THIS .billingAdd .slds-icon_container{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+.THIS .billingAdd:hover {
+  background-color: #d7dae0;
+  cursor: pointer;
+}
+.THIS .billingAdd:hover:after {
+  color: #868E96;
+}
+
+
+/* Left line */
+
+.THIS .second-tbody:after {
+  /* content: '';
+  position: absolute;
+  display: inline-block;
+  width: 56px;
+  height: 29px;
+  top: 0;
+  left: -48px;
+  border: 1px solid #d7dae0;
+  border-top: none;
+  border-right: none; */
+}
+
+/* .THIS tbody .second-line td:first-child:before {
+  position: absolute;
+    top: 50%;
+    right: 100%;
+    content: "";
+    width: 57px;
+    height: 0.75px;
+    background-color: #d7dae0;
+} */
+
+/* 2023-10-18 File Text Overflow */
+.THIS .second-tbody .second-line .file .slds-truncate{
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.THIS .second-tbody .second-line .file .button-wrap{
+  width: 9rem;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-wrap: nowrap;
+}
+
+.THIS .second-tbody .second-line .file .button-wrap .slds-button{
+  display: block !important;
+}
+
+/* 2023-10-18 Width Fix + Text Overflow */
+.THIS tbody .first-line .campaignTd a{
+  text-wrap: nowrap;
+  width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+}
+.THIS tbody .first-line .productTd a{
+  text-wrap: nowrap;
+  width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+}
+.THIS tbody .first-line .clientTd a{
+  text-wrap: nowrap;
+    width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .mediaTypeTd span{
+  text-wrap: nowrap;
+    width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .mediaSubtypeTd span{
+  text-wrap: nowrap;
+    width: 8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .mediaTd span{
+  text-wrap: nowrap;
+    width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .vendorTd p{
+  text-wrap: nowrap;
+    width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .statusTd span{
+  text-wrap: nowrap;
+    width: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .estimateTd span{
+  text-wrap: nowrap;
+    width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+.THIS tbody .first-line .MCTd,
+.THIS tbody .first-line .ACTd{
+  text-align: right !important;
+}
+
+.THIS tbody .first-line .ACTypeTd span{
+  text-wrap: nowrap;
+    width: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+
+.THIS tbody .second-line .ioTd a{
+  text-wrap: nowrap;
+  /* width: 6rem; */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+}
+
+/* 2023-10-25 Spinner Size */
+.THIS .slds-spinner_container{
+  position: fixed !important;
+}
+.THIS .slds-spinner_container .slds-spinner{
+  top: 55% !important;
+}
+
+
+/* .THIS .slds-table .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body .slds-file-selector__button{
+  width: 9rem;
+} */
+
+
+.THIS .slds-table_bordered:not(.slds-no-row-hover) tbody tr:hover>th:not(.slds-has-focus){
+  box-shadow: none !important;
+}
+
+.THIS .slds-table:not(.slds-no-row-hover) tbody tr:hover>th{
+  background: #eaecef !important;
+}

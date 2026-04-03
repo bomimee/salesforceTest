@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Content_and_Production</fullName>
+    <columns>NAME</columns>
+    <columns>MediaType__c</columns>
+    <columns>MasterMediaName__c</columns>
+    <columns>Closed__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>MediaType__c</field>
+        <operation>equals</operation>
+        <value>Content and Production</value>
+    </filters>
+    <filters>
+        <field>NAME</field>
+        <operation>contains</operation>
+        <value>Digi Others</value>
+    </filters>
+    <label>Content and Production</label>
+</ListView>

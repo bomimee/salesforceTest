@@ -1,0 +1,73 @@
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global"
+    controller="BillingController">
+    <aura:attribute name="isShow" type="Boolean" default="true" />
+    <aura:attribute name="billingObj" type="Billing__c" default="{sobjectType:'Billing__c'}" />
+    <aura:handler name="init" value="{! this }" action="{!c.init}" />
+
+    <aura:html tag="style">
+        .slds-p-around--medium{
+        padding: 0 !important;
+        height: fit-content !important;
+        max-height: none !important;
+        }
+        .forceChatterBasePublisher :not(.PHONE) .cuf-content{
+        padding: 0 !important;
+        }
+        .footer .slds-button{
+        font-size: 13px;
+        }
+
+        .slds-modal__container:has(.cBillingClientRejected) {
+        width: fit-content;
+        }
+    </aura:html>
+
+
+    <div class="wrapper">
+        <!-- <div class="header">
+            <h1>Billing Client Rejected</h1>
+        </div> -->
+
+        <div class="body">
+            <aura:if isTrue="{!v.isShow == true}">
+                <!-- Email Sent true -->
+                <div class="reject-wrapper">
+                    <div class="icon-div">
+                        <lightning:icon iconName='utility:warning' alternativeText='warning' size='large' title='warning'>
+                        </lightning:icon>
+                    </div>
+                    <div class="txt">
+                        <h1>Billing Client Rejected</h1>
+                        <div>해당 Billing을 Client Rejected 처리하시겠습니까?</div>
+                    </div>
+                </div>
+                <div class="commentDiv">
+                    <lightning:textarea class="popUpComments" value="{!v.billingObj.ClientRejectReason__c}" required="true"
+                        label="Rejected Reason" maxlength="255" />
+                </div>
+                <!-- EmailSenct false -->
+                <aura:set attribute="else">
+                    <div class="reject-wrapper">
+                        <lightning:icon iconName='utility:warning' alternativeText='warning' size='large' title='warning'>
+                        </lightning:icon>
+                        <div class="txt">
+                            <div class="warning">해당 Billing은 아직 Client에게 이메일 전송되지 않았습니다.</div>
+                            <div class="warning">그래도 Rejected 처리하시겠습니까?</div>
+                            <div class="warning">Status가 다시 Actualized로 전환됩니다.</div>
+                        </div>
+                    </div>
+
+
+                    <div class="commentDiv">
+                        <lightning:textarea class="popUpComments" value="{!v.billingObj.ClientRejectReason__c}" required="true"
+                            label="Rejected Reason" maxlength="255" />
+                    </div>
+                </aura:set>
+            </aura:if>
+        </div>
+        <div class="footer">
+            <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.close}" />
+            <lightning:button aura:Id="rejectedBtn" variant="destructive" label="Rejected" onclick="{!c.rejected}" />
+        </div>
+    </div>
+</aura:component>

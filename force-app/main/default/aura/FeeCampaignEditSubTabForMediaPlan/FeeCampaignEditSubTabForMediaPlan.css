@@ -1,0 +1,210 @@
+.THIS .requiredClass {
+    color:#ea5550;
+    margin-right:0.1rem;
+}
+.THIS .check-column {
+    width: 3rem;
+    text-align: center;
+}
+
+.THIS .color-blue {
+  color:#0053b4
+}
+.THIS .slds-table td {padding:0.75rem 0.5rem;}
+.THIS thead tr th {background-color: #e9ecef; border: 1px solid #d7dae0;}
+.THIS .label-hidden > label {
+  display: none;
+}
+.THIS .first-line {
+  border-bottom: 1px solid #DEE2E6;
+}
+.THIS .first-line td {
+  border: 1px solid #DEE2E6;
+}
+.THIS .first-line-copied {
+  background-color: #f1f9ff;
+  border-bottom: 1px solid #DEE2E6;
+}
+.THIS .first-line-copied td {
+  border: 1px solid #DEE2E6;
+}
+/* .THIS .first-line + tr td {border: none;} */
+.THIS .second-line {
+  border-bottom: 1px solid #DEE2E6;
+  border-left: 1px solid #DEE2E6;
+}
+.THIS .second-line .slds-button__icon {width: 15px; height: 15px; margin-left: 0.5rem; border: 1px solid #0053b4; border-radius: 50%; background-color: #0053b4; color:#fff}
+
+.THIS tbody .second-line td {
+  border: 1px solid #d7dae0;
+}
+.THIS tbody .second-line td a {
+  padding: 0.5rem;
+}
+.THIS tbody .second-line td:first-child {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 0.5rem;
+  border-width: 0;
+  border-style: solid;
+  border-color: #d7dae0;
+}
+.THIS tbody .second-line td:first-child:before {
+  position: absolute;
+  top: 21px;
+  right: 100%;
+  content: "";
+  width: 18px;
+  height: 0.75px;
+  background-color: #d7dae0;
+}
+.THIS .second-tbody {
+  position: relative;
+}
+.THIS .second-tbody::after{
+  content: '';
+  position: absolute;
+  display: inline-block;
+  height: calc(100% + 9px);
+  width: 1px;
+  top: -37px;
+  background-color: #d7dae0;
+  left: -18px;
+}
+.THIS .billingAdd {
+  position: relative;
+  width: 100%;
+  height: 2rem;
+  background-color: #E9ECEF;
+  border-radius: 0.4rem;
+  margin-top: 0.6rem;
+  transition: 0.15s;
+}
+.THIS .billingAdd .slds-icon_container{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+.THIS .billingAdd:hover {
+  background-color: #d7dae0;
+  cursor: pointer;
+}
+.THIS .billingAdd:hover:after {
+  color: #868E96;
+}
+
+.THIS .slds-pill-container .slds-pill {
+  width: 16rem !important;
+}
+
+.THIS .confirm button {
+  background: #0080FF;
+  border: #0080FF;
+  padding: 0.35rem;
+}
+.THIS .confirm button:hover {
+  background: #0063c7;
+  border: #0063c7;
+}
+
+.THIS .confirm button lightning-icon span svg {
+  fill: #fff;
+}
+
+/* .THIS .second_confirm button {
+  background-color: #0080FF;
+  border: #0080FF;
+  padding: 0.25rem;
+} */
+
+.THIS .second_confirm button:hover {
+  /* background-color: #f1f3f5;  */
+}
+
+/* Td > a 줄바꿈 */
+/* .THIS .slds-table td{
+  text-wrap: wrap;
+  word-break: break-all;
+} */
+
+/* Width */
+.THIS .width-9{
+  min-width: 9rem;
+  max-width: 9rem;
+}
+.THIS .width-10{
+  min-width: 10rem;
+  max-width: 10rem;
+}
+.THIS .width-11{
+  min-width: 11rem;
+  max-width: 11rem;
+}
+.THIS .width-12{
+  min-width: 12rem;
+  max-width: 12rem;
+}
+.THIS .width-13{
+  min-width: 13rem;
+  max-width: 13rem;
+}
+.THIS .width-14{
+  min-width: 14rem;
+  max-width: 14rem;
+}
+.THIS .width-15{
+  min-width: 15rem;
+  max-width: 15rem;
+}
+.THIS .width-16{
+  min-width: 16rem;
+  max-width: 16rem;
+}
+
+/* Text Align */
+.THIS .align-end{
+  text-align: end !important;
+}
+.THIS .align-center{
+  text-align: center !important;
+}
+
+
+.THIS .cCampaignDetailCmp .cCurrencyInputText .slds-input{
+  width: 12rem;
+  background-color: red;
+}
+.THIS .first-line .descriptionTd{
+  white-space: unset !important;
+}
+.THIS .first-line .descriptionTd span{
+  text-wrap: wrap;
+  word-break: break-all;
+}
+.THIS .first-line-copied .descriptionTd{
+  white-space: unset !important;
+}
+.THIS .first-line-copied .descriptionTd span{
+  text-wrap: wrap;
+  word-break: break-all;
+}
+
+.THIS .first-table tbody td .slds-dropdown-trigger_click.slds-is-open .slds-dropdown table td{
+  padding: 0 !important;
+}
+
+.THIS .cCurrencyInputText .slds-has-error .slds-form-element__help{
+  word-break: break-all;
+  text-overflow: ellipsis;
+  width: 8rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+
+/* header 고정 */
+.THIS .mediaThead {
+  position: sticky; top: 8.5rem; z-index:3;
+}

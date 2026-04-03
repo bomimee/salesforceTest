@@ -1,0 +1,234 @@
+<!--
+  @description       :
+  @author            : geonsang.park@sobetec.com
+  @group             :
+  @last modified on  : 07-22-2025
+  @last modified by  : JangJunHee
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   03-25-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId"
+  access="global" Controller="BillingPDFController">
+  <aura:attribute name="recordId" type="String" />
+  <aura:attribute name="name" type="String" />
+  <aura:attribute name="isLoaded" type="boolean" default="false" />
+  <aura:attribute name="disabled" type="boolean" default="false" />
+  <aura:attribute name="vfHost" type="String" default='' />
+  <aura:attribute name="url" type="String" default="" />
+  <aura:attribute name="btnDisabled" type="boolean" default="false" />
+  <aura:attribute name="isMobile" type="boolean" default="false" />
+  <aura:attribute name="recordTypeName" type="String" default="" />
+  <!-- 2024-07-03 PDF 고도화 작업중 -->
+  <aura:attribute name="isOpen" type="boolean" default="false" />
+  <aura:attribute name="isPDFOpen" type="boolean" default="false" />
+  <aura:attribute name="defaultOption" type="String" default="" />
+  <!-- <aura:attribute name="gcOptions" type="List" default="[
+  {'label':'Media Cost Only (MultiLine)','value':'GC_O_M'},
+  {'label':'Media Cost Only (total, SingleLine)','value':'GC_O_T'}]"/>
+  <aura:attribute name="acOptions" type="List" default="[
+  {'label':'Agency Commission Only (MultiLine)','value':'AC_O_M'},
+  {'label':'Agency Commission Only (total, SingleLine)','value':'AC_O_T'}]"/>
+  <aura:attribute name="cnOptions" type="List" default="[
+  {'label':'Credit Note Only (MultiLine)','value':'CN_O_M'},
+  {'label':'Credit Note Only (total, SingleLine)','value':'CN_O_T'}]"/>
+  <aura:attribute name="gcacOptions" type="List" default="[
+  {'label':'Media cost + Agency Commission (Media cost MultiLine + AC MultiLine)','value':'GC_AC_M'},
+  {'label':'Media cost + Agency Commission (Media cost MultiLine + AC total SingleLine)','value':'GC_M_AC_T'},
+  {'label':'Media cost + Agency Commission (Media cost total SingleLine + AC total SingleLine)','value':'GC_T_AC_T'}]"/>
+  <aura:attribute name="groupGcOptions" type="List" default="[
+  {'label':'Media Cost Only (MultiLine)','value':'G_GC_O_M'},
+  {'label':'Media Cost Only (total, SingleLine)','value':'G_GC_O_T'}]"/>
+  <aura:attribute name="groupAcOptions" type="List" default="[
+  {'label':'Agency Commission Only (MultiLine)','value':'G_AC_O_M'},
+  {'label':'Agency Commission Only (total, SingleLine)','value':'G_AC_O_T'}]"/>
+  <aura:attribute name="groupCnOptions" type="List" default="[
+  {'label':'Credit Note Only (MultiLine)','value':'G_CN_O_M'},
+  {'label':'Credit Note Only (total, SingleLine)','value':'G_CN_O_T'}]"/>
+  <aura:attribute name="groupGcAcOptions" type="List" default="[
+  {'label':'Media cost + Agency Commission (Media cost MultiLine + AC MultiLine)','value':'G_GC_AC_M'},
+  {'label':'Media cost + Agency Commission (Media cost MultiLine + AC total SingleLine)','value':'G_GC_M_AC_T'},
+  {'label':'Media cost + Agency Commission (Media cost total SingleLine + AC total SingleLine)','value':'G_GC_T_AC_T'}]"/> -->
+  <aura:attribute name="gcOptions" type="List" default="[
+  {'label':'Multi-Line','value':'GC_O_M'},
+  {'label':'Total (Single-Line)','value':'GC_O_T'}]"/>
+  <aura:attribute name="acOptions" type="List" default="[
+  {'label':'Multi-Line','value':'AC_O_M'},
+  {'label':'Total (Single-Line)','value':'AC_O_T'}]"/>
+  <aura:attribute name="cnOptions" type="List" default="[
+  {'label':'Multi-Line','value':'CN_O_M'},
+  {'label':'Total (Single-Line)','value':'CN_O_T'}]"/>
+  <aura:attribute name="gcacOptions" type="List" default="[
+  {'label':'Media cost Multi-Line + AC Multi-Line','value':'GC_AC_M'},
+  {'label':'Media cost Total (Single-Line) + AC Total (Single-Line)','value':'GC_T_AC_T'}]"/>
+  <!-- {'label':'Media cost Multi-Line + AC Total (Single-Line)','value':'GC_M_AC_T'}, -->
+  <aura:attribute name="groupGcOptions" type="List" default="[
+  {'label':'Multi-Line','value':'G_GC_O_M'},
+  {'label':'Total(Single-Line)','value':'G_GC_O_T'}]"/>
+  <aura:attribute name="groupAcOptions" type="List" default="[
+  {'label':'Multi-Line','value':'G_AC_O_M'},
+  {'label':'Total (Single-Line)','value':'G_AC_O_T'}]"/>
+  <aura:attribute name="groupCnOptions" type="List" default="[
+  {'label':'Multi-Line','value':'G_CN_O_M'},
+  {'label':'Total (Single-Line)','value':'G_CN_O_T'}]"/>
+  <aura:attribute name="groupGcAcOptions" type="List" default="[
+  {'label':'Media cost Multi-Line + AC Multi-Line','value':'G_GC_AC_M'},
+  {'label':'Media cost Total (Single-Line) + AC Total (Single-Line)','value':'G_GC_T_AC_T'}]"/>
+  <!-- {'label':'Media cost Multi-Line + AC Total (Single-Line)','value':'G_GC_M_AC_T'}, -->
+  <!-- 2023-10-05 -->
+  <!-- <aura:method name="reload" action="{!c.handleIframeLoad}" access="public" /> -->
+  <aura:handler name="init" value="{!this}" action="{!c.init}" />
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <aura:html tag="style">
+    .slds-modal__content:has(.cBillingPDF) {
+      height: auto !important;
+      max-height:none !important;
+      padding: 0 !important;
+    }
+    .slds-modal__container:has(.cBillingPDF){
+      width: 60vw;
+      max-width: none;
+    }
+    .runtime_platform_actionsQuickActionWrapper .quick-actions-panel:has(.cBillingPDF) {
+      overflow-y: clip;
+    }
+    .cBillingPDF .frame_wrap {
+      overflow: hidden;
+      overflow-y: clip;
+      height: 65vh;
+    }
+    @media (min-width: 48em)
+    .slds-modal__container:has(.cBillingPDF){
+      <!-- border: 3px solid red;
+      margin: 0 auto;
+      min-width: 480px;
+      padding: 0 !important;
+      max-width: none !important;
+      width: 60% !important; -->
+    }
+    .Billing-PDF iframe {
+    height:70vh!important;
+    }
+    .cPDF_SetupModal {
+    width:100% !important;
+    max-width:none !important;
+    }
+    .cPDF_SetupModal .slds-modal__content {
+    padding:1rem !important;
+    }
+    .modal-body:has(.cPDF_SetupModal) {
+    width:40rem;
+    margin: 0 auto;
+    }
+    .cPDF_SetupModal fieldset {
+    dispaly: flex;
+    gap:10rem;
+    }
+  </aura:html>
+    <c:JntModalCmp isOpen="{!v.isOpen}" title="Invoice">
+      <aura:set attribute="body">
+        <div class="{!v.recordTypeName == 'Campaign' ? 'slds-modal__content invoiceRadio' : 'slds-modal__content invoiceRadioFee'}" aura:id="choiceRadio">
+          <div>
+            <div style="font-size: 1.15rem !important;
+                        font-weight: 600 !important;
+                        margin: 0.5rem 0 0.75rem 0 !important;
+                        color: #0A2756 !important;">
+            <!-- None Grouping -->
+            WPP Media-Centric
+          </div>
+            <aura:if isTrue="{!v.recordTypeName == 'Campaign'}">
+              <lightning:radioGroup name="radioGroup" label="Media Cost" options="{!v.gcOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.acOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Credit Note" options="{!v.cnOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Media Cost + Agency Commission" options="{!v.gcacOptions}"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+              <aura:set attribute="else">
+                <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.acOptions}" style="margin-bottom: 10px;"
+                value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+                <!-- <lightning:radioGroup name="radioGroup" label="Only Credit Note" options="{!v.cnOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />             -->
+              </aura:set>
+            </aura:if>
+          </div>
+          <div>
+            <div style="font-size: 1.15rem !important;
+            font-weight: 600 !important;
+            margin: 0.5rem 0 0.75rem 0 !important;
+            color: #0A2756 !important;">
+            <!-- Grouping -->
+            Client-Centric
+            </div>
+            <aura:if isTrue="{!v.recordTypeName == 'Campaign'}">
+              <lightning:radioGroup name="radioGroup" label="Media Cost" options="{!v.groupGcOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+            <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.groupAcOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+            <lightning:radioGroup name="radioGroup" label="Credit Note" options="{!v.groupCnOptions}" style="margin-bottom: 10px;"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" />
+            <lightning:radioGroup name="radioGroup" label="Media Cost + Agency Commission" options="{!v.groupGcAcOptions}"
+              value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+              <aura:set attribute="else">
+                <lightning:radioGroup name="radioGroup" label="Agency Commission" options="{!v.groupAcOptions}" style="margin-bottom: 10px;"
+                  value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}"  />
+                <!-- <lightning:radioGroup name="radioGroup" label="Only Credit Note" options="{!v.groupCnOptions}" style="margin-bottom: 10px;"
+                  value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" /> -->
+              </aura:set>
+            </aura:if>
+          </div>
+      </div>
+      </aura:set>
+      <aura:set attribute="footer">
+        <div class="modal-footer-right">
+          <lightning:button class="modal__button_create" label="Next" onclick="{! c.onClickNext }" />
+          <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+        </div>
+      </aura:set>
+    </c:JntModalCmp>
+    <aura:if isTrue="{!v.isPDFOpen}">
+      <div class="Billing-PDF">
+        <div class="modal-header slds-modal__header slds-size_1-of-1">
+          <h4 class="title slds-text-heading--medium">Preview PDF</h4>
+        </div>
+        <div aura:id="ex_content" class="frame_wrap">
+          <div aura:id="Guide"
+            style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+            Please Wait...
+          </div>
+          <aura:if isTrue="{!not(v.isMobile)}">
+            <div aura:id="frame" class="off">
+              <aura:if isTrue="{! v.recordTypeName == 'Campaign'}">
+                <iframe name="pdfpage" aura:id="pdfpage" src="{!v.url}" onload="{!c.handleIframeLoad}" width="100%"
+                  height="500px;" frameBorder="0" />
+                <aura:set attribute="else">
+                  <iframe name="pdfpage" aura:id="pdfpage" src="{!v.url}" onload="{!c.handleIframeLoadFee}" width="100%"
+                          height="500px;" frameBorder="0" />
+                </aura:set>
+              </aura:if>
+            </div>
+          </aura:if>
+          <aura:if isTrue="{!v.isMobile}">
+            <div aura:id="mobileFrame" class="off"
+              style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+              <!-- <c:PI_PDF_Detail PDFDataWrapper="{!v.PDFDataWrapper}" PDFType="OfferSheet" />-->
+            </div>
+          </aura:if>
+          <lightning:spinner alternativeText="Loading" size="medium" variant="brand"
+            class="spinner-save backgroundSpinner off" aura:id="spinner" />
+        </div>
+        <div aura:id="SelectedBtn" class="modal-footer slds-modal__footer slds-size_1-of-1">
+          <aura:if isTrue="{!!v.isMobile}">
+            <div style="float:left">
+              <lightning:buttonIcon iconName="utility:settings" variant="border-filled" alternativeText="Settings"
+                title="Settings" onclick="{! c.handleSetting }" disabled="{!v.btnDisabled}" />
+            </div>
+          </aura:if>
+          <lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleClose}" />
+          <!--<lightning:button variant="Brand" class="slds-button" label="{!$Label.c.Save}" onclick="{!c.handleSave}"/> -->
+        </div>
+      </div>
+    </aura:if>
+</aura:component>

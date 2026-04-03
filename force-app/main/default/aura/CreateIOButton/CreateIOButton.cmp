@@ -1,0 +1,42 @@
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global" controller="CreateIOController">
+
+    <!-- not sure -->
+    <aura:attribute name="mediaPlanDetailList" type="MediaPlanDetail__c[]" default="[]"/>
+    <aura:attribute name="targetOrderObj" type="Order__c" default="{sobjectType:'Order__c'}"/>
+
+    <aura:handler name="init" value="{! this }" action="{!c.doInit}"/>
+    <aura:html tag="style">
+        .quick-actions-panel .slds-modal__content:has(.cCreateIOButton) {
+            padding: 0;
+          }
+          .cuf-content:has(.cCreateIOButton) {
+            padding:0 !important;
+          }
+          .body.icon lightning-icon {
+            background-color:#fff;
+          }
+          .body.icon lightning-icon svg {
+            fill:#747474;
+          }
+          
+    </aura:html>
+    <div class="wrapper">
+        <header class="header">
+            <h1>IO Create</h1>
+        </header>
+
+        <div class="body icon">
+            <lightning:icon iconName='action:add_relationship' alternativeText='add_relationship' size='large' title='add_relationship'></lightning:icon>
+            <p>Are you sure create an IO from this order ?</p>
+        </div>
+
+        <footer class="footer">
+            <lightning:button variant="neutral" label="Cancel" onclick="{!c.close}" />
+            <lightning:button variant="brand" label="Create" onclick="{!c.createIOBtn}" />
+
+        </footer>
+        
+    </div>
+
+
+</aura:component>

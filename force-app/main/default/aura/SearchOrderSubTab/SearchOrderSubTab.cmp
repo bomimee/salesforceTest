@@ -1,0 +1,195 @@
+<!--
+  @description       : 
+  @author            : JangJunHee
+  @group             : 
+  @last modified on  : 01-21-2026
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" 
+    controller="SearchOrderController" extends="c:Helper">
+    <!-- event-->
+    <aura:registerEvent name="searchEvent" type="c.ChangeVariablesEvent" />
+
+    <!-- 기본 세팅 -->
+    <aura:attribute name="campaignId" type="String" default="" />
+
+    <!-- 검색 옵션 -->
+    <aura:attribute name="seaConSearchType" type="String" default="1" />
+    <aura:attribute name="seaConMediaPlanNo" type="String" default="" />
+    <aura:attribute name="seaConMediaPlanStatus" type="String" default="ALL" />
+    <aura:attribute name="seaConMediaPlanDetailNo" type="String" default="" />
+    <aura:attribute name="seaConMediaPlanDetailStatus" type="String" default="ALL" />
+    <aura:attribute name="seaConMediaType" type="String" default="" />
+
+    <aura:attribute name="seaConStartDate" type="String" default="" />
+    <aura:attribute name="seaConEndDate" type="String" default="" />
+
+    <aura:attribute name="seaConMediaTypeObj"   type="MediaType__c" default="{'sobjectType': 'MediaType__c'}" />
+    <aura:attribute name="seaConCampaignObj"    type="Campaign__c"  default="{'sobjectType': 'Campaign__c'}" />
+	<aura:attribute name="seaConMediaPlanObj"   type="MediaPlan__c" default="{'sobjectType': 'MediaPlan__c'}" />
+    <aura:attribute name="sortList"             type="List"         default="[]"/>
+    <aura:attribute name="isOrderBy"            type="String"       default=""/>
+
+    <!-- 금액 및 합계 부분 -->
+    <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalGrossCost" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalAgencyCommission" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalMediaCommission" type="Integer" default="0" />
+
+    <!-- 로딩 및 화면 제어 -->
+    <aura:attribute name="doOpenSearchBox" type="Boolean" default="true" />
+    <aura:attribute name="isOpen"          type="Boolean" default="false" />
+    <aura:attribute name="isAdminEditMode" type="Boolean" default="false" />
+
+    <!-- 핸들러 -->
+    <!-- <aura:handler name="selectRowEvent" event="c:SelectRowEvent" action="{!c.changeTotalCost}" /> -->
+    <aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.handleOrderBy}" />
+    <aura:handler name="init" value="{! this }" action="{!c.init}" />
+
+    <!-- 라이브러리 -->
+    <lightning:overlayLibrary aura:id="overlayLib" />
+
+    <div class="info-text" style="display: inline-table; padding-left: 1rem;">
+        <span style="padding-right: 2rem;">Selected Media Plans : {!v.selectedTotalRows}</span>
+        <span style="padding-right: 2rem;">Total Gross Cost :
+            <lightning:formattedNumber value="{!v.selectedTotalGrossCost}" />
+        </span>
+        <span style="padding-right: 2rem;">Total Agency Commission :
+            <lightning:formattedNumber value="{!v.selectedTotalAgencyCommission}" />
+        </span>
+        <span style="padding-right: 2rem;">Total Media Commission :
+            <lightning:formattedNumber value="{!v.selectedTotalMediaCommission}" />
+        </span>			
+        <span style="padding-right: 2rem;">Client Total Cost :
+            <lightning:formattedNumber value="{!v.selectedTotalCost}" />
+        </span>			
+    </div>
+    <div class="searchbox-wrapper">
+        <div class="SearchBox">
+            <div class="panelHeader" onclick="{!c.handleClick}">
+                Search Media Plan
+                <aura:if isTrue="{!v.doOpenSearchBox}">
+                    <span class="chevrondownBtn">
+                        <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                            title='chevronup'>
+                        </lightning:icon>
+                    </span>
+                    <aura:set attribute="else">
+                        <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                title='chevrondown'></lightning:icon>
+                        </span>
+                    </aura:set>
+                </aura:if>
+            </div>
+
+            <aura:if isTrue="{!v.doOpenSearchBox}">
+                <div class="SearchButton">
+                    <lightning:button accesskey="s" iconName="utility:sort" name="Custom Sort" label="Custom Sort" 
+                        onclick="{!c.doSorting}"  disabled="{! v.isAdminEditMode}"/>
+                    <lightning:button iconName="standard:search" label="Search" 
+                        onclick="{!c.doSearch}"   disabled="{! v.isAdminEditMode}"/>
+                </div>
+                <c:JntPanelCmp styleType="Style049" columns="1">
+                    <div class="row1">
+                        <div class="width21">
+                            <p>Search Type</p>
+                            <lightning:select label="Search Type" value="{!v.seaConSearchType}" class="label-hidden"
+                                variant="label-hidden">
+                                <option value="1">Only My Campaign</option>
+                                <option value="2">All</option>
+                            </lightning:select>
+                        </div>
+                        <div class="width21">
+                            <p>Media Plan Start Date</p>
+                            <ui:inputDate aura:id="searchStartDate" displayDatePicker="true" value="{! v.seaConStartDate}"
+                                format="yyyy-MM" />
+                        </div>
+                        <div class="width21">
+                            <p>Media Plan End Date</p>
+                            <ui:inputDate aura:id="searchEndDate" displayDatePicker="true" value="{! v.seaConEndDate}"
+                                format="yyyy-MM" />
+                        </div>
+                        <div class="width21">
+                            <p>Media Type</p>
+                            <!-- <lightning:input label="Media Type" aura:id="seaConMediaType" value="{!v.seaConMediaType}"
+                                class="label-hidden" variant="label-hidden" /> -->
+                            <c:Lookup objectType="MediaPlan__c" selectedRecordId="{!v.seaConMediaPlanObj.MediaType__c}"
+                                selectedRecordTitle="{!v.seaConMediaPlanObj.MediaType__c}" 
+                                selectedRecord="{!v.seaConMediaPlanObj.MediaType__c}" readOnly="false"  widthPX=""
+                                additionalCondition="MediaPlan-MediaType" 
+                                lookupConditionField="Campaign__c" lookupConditionVal="{!v.campaignId}" objectIconPath="custom:custom15">
+                            </c:Lookup>
+                        </div>
+                        <div class="width21">
+                            <p>Media</p>
+                            <c:Lookup objectType="MediaPlan__c" selectedRecordId="{!v.seaConMediaPlanObj.Media__c}"
+                                selectedRecordTitle="{!v.seaConMediaPlanObj.Media__r.Name}"
+                                selectedRecord="{!v.seaConMediaPlanObj.Media__r}" readOnly="false" widthPX=""
+                                additionalCondition="MediaPlan-Media" objectIconPath="custom:custom15" 
+                                lookupConditionField="MediaType__c" lookupConditionVal="{! v.seaConMediaPlanObj.MediaType__c}"
+                                lookupConditionField2="Campaign__c" lookupConditionVal2="{!v.campaignId}">
+                            </c:Lookup>
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="width21">
+                            <p>Vendor</p>
+                            <c:Lookup objectType="MediaPlan__c" selectedRecordId="{! v.seaConMediaPlanObj.Vendor__c}"
+                                selectedRecordTitle="{! v.seaConMediaPlanObj.Vendor__r.Name}"
+                                selectedRecord="{! v.seaConMediaPlanObj.Vendor__r}" readOnly="false"  widthPX=""
+                                additionalCondition="MediaPlan-Vendor" objectIconPath="custom:custom15"
+                                lookupConditionField="Media__c" lookupConditionVal="{!v.seaConMediaPlanObj.Media__c}" 
+                                lookupConditionField2="Campaign__c" lookupConditionVal2="{!v.campaignId}">
+                            </c:Lookup>
+                        </div>
+                        <div class="width21">
+                            <p>Media Plan No.</p>
+                            <lightning:input label="Media Plan No." aura:id="seaConMediaPlanNo" value="{!v.seaConMediaPlanNo}"
+                                class="label-hidden" variant="label-hidden" />
+                        </div>
+                        <div class="width21">
+                            <p>Media Plan Status</p>
+                            <lightning:select label="Media Plan Status" value="{! v.seaConMediaPlanStatus}" class="label-hidden"
+                                variant="label-hidden">
+                                <option value="All">All</option>
+                                <option value="Draft">Draft</option>
+                                <option value="Estimate">Estimate</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Canceled">Canceled</option>
+                                <option value="Revising">Revising</option>
+                            </lightning:select>
+                        </div>
+                        <div class="width21">
+                            <p>Media Plan Detail No.</p>
+                            <lightning:input label="Media Plan No." aura:id="seaConMediaPlanNo" value="{!v.seaConMediaPlanDetailNo}"
+                                class="label-hidden" variant="label-hidden" />
+                        </div>
+                        <div class="width21">
+                            <p>Media Plan Detail Status</p>
+                            <lightning:select label="Media Plan Status" value="{! v.seaConMediaPlanDetailStatus}" class="label-hidden"
+                                variant="label-hidden">
+                                <option value="All">All</option>
+                                <option value="Ordered to Buyer">Ordered to Buyer</option>
+                                <option value="IO Created">IO Created</option>
+                                <option value="Vendor Confirmed">Vendor Confirmed</option>
+                                <option value="Executing">Executing</option>
+                                <option value="Execution Completed">Execution Completed</option>
+                                <option value="Billing (In Progress)">Billing (In Progress)</option>
+                                <option value="Billing Completed">Billing Completed</option>
+                                <option value="Revising">Revising</option>
+                                <option value="Canceled">Canceled</option>
+                            </lightning:select>
+                        </div>
+
+                        
+                    </div>
+                </c:JntPanelCmp>
+            </aura:if>
+        </div>
+    </div>
+
+    <!-- <lightning:spinner aura:id="mySpinner" variant="brand" /> -->
+</aura:component>

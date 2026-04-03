@@ -1,0 +1,209 @@
+<aura:component 
+    implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:appHostable"
+    access="global"
+    controller="CustomLookupController"
+    >
+    <aura:handler name="sendValue" event="c:ChildToParentEvent" action="{!c.handleValue}"/>
+    <aura:registerEvent name="sendClose" type="c:ChildToParentEvent"/>
+
+    <aura:attribute name="records" type="List" default="[]" />
+    <aura:attribute name="selectedRecords" type="List" default="[]" />
+    <aura:attribute name="keyword"          type="String"/>
+    <aura:attribute name="userList"         type="User[]"/>
+    <aura:attribute name="selectedUserId"   type="Id"/>
+    <aura:attribute name="selectedCampaignId" type="String" />
+    <aura:attribute name="selectedCampaign" type="Object" />
+    <aura:attribute name="selectedUserName" type="String"/>
+    <aura:attribute name="selectedCampaignIds" type="List" default="[]" />
+    <aura:attribute name="changeOwnerId" type="String"/>
+    <aura:attribute name="errorMessage" type="String"/>
+
+    <!-- 내부 사용 속성 -->
+    <aura:attribute name="searchKey"        type="String"/>
+    <aura:attribute name="results"          type="User[]"/>
+    <aura:attribute name="isDropdownOpen"   type="Boolean" default="false"/>
+    <aura:attribute name="isLoading"        type="Boolean" default="false"/>
+    <!-- 모달 오픈 여부 -->
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="isDetailOpen" type="Boolean" default="true" />
+    <!-- 서버에서 내려주는 JSON 구조 그대로 저장 -->
+    <aura:attribute name="mediaPlanList" type="Object[]" />
+
+    <!-- 메인 버튼 -->
+     <div  style="padding-left: 0.5rem; position: sticky; z-index: 5; top: 305px;">
+        <lightning:button label="Campaign Owner Change"
+                      variant="brand"
+                      onclick="{!c.openModal}" />
+        <aura:if isTrue="{!not(empty(v.errorMessage))}">
+            <div class="slds-text-color_error slds-m-bottom_x-small">
+                {!v.errorMessage}
+            </div>
+        </aura:if>
+     </div>
+    
+
+    <!-- 모달 -->
+    <aura:if isTrue="{!v.isOpen}">
+
+        <!-- 백드롭 -->
+        <div class="slds-backdrop slds-backdrop_open"></div>
+
+        <!-- 모달 본문 -->
+        <section role="dialog"
+                 tabindex="-1"
+                 class="slds-modal slds-fade-in-open"
+                 aria-modal="true">
+            <div class="slds-modal__container">
+                    <aura:if isTrue="{!v.isLoading}">
+                        <lightning:spinner
+                            alternativeText="Loading"
+                            size="medium"
+                            variant="brand"/>
+                    </aura:if>
+                <!-- 헤더 -->
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                            onclick="{!c.closeModal}">
+                        <lightning:icon iconName="utility:close"
+                                        alternativeText="Close"
+                                        size="small" />
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 class="slds-text-heading_medium">
+                        Campaign Owner Change
+                    </h2>
+                </header>
+
+                <!-- 컨텐츠 -->
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div><c:CustomUserLookup aura:id="userLookup"/></div>                    
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout" style="display: flex; flex-direction: column;table-layout: fixed;">
+                        <thead>
+                            <tr >
+                                <th style="width:15%;">Client</th>
+                                <th style="width:20%;">Product</th>
+                                <th style="width:20%;">Campaign</th>
+                                <th style="width:8%; ">Campaign Type</th>
+                                <th style="width:7%; ">Start</th>
+                                <th style="width:7%; ">End</th>
+                                <th style="width:7%; ">Owner</th>
+                                <th style="width:5%; ">Detail View</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- <aura:iteration var="campaignObj" items="{!v.campaignList}" start="{!v.start}" end="{!v.end}"></aura:iteration> -->
+                            <aura:iteration items="{!v.selectedRecords}" var="campaignObj">
+                                <tr id="{!campaignObj.num}">            
+                                    <td style="width:15%;">{!campaignObj.clientName}</td>
+                                    <td style="width:20%;">{!campaignObj.productName}</td>
+                                    <td style="width:20%;">{!campaignObj.campaignName}</td>
+                                    <td style="width:8%; ">{!campaignObj.recordTypeName}</td>
+                                    <td style="width:7%; ">{!campaignObj.startDate}</td>
+                                    <td style="width:7%; ">{!campaignObj.endDate}</td>
+                                    <td style="width:7%; ">{!campaignObj.OwnerName}</td>
+                                    <td style="width:5%; ">
+                                        <lightning:button variant="{! campaignObj.campaignId == v.selectedCampaignId ? 'brand' : 'neutral' }"
+                                            label="{! campaignObj.campaignId == v.selectedCampaignId ? 'Close' : 'Open' }"
+                                            value="{!campaignObj.campaignId }"
+                                            onclick="{!c.handleSelectCampaign}"
+                                            class="slds-m-right_x-small slds-m-bottom_x-small"/>
+                                    </td>                               
+                                </tr>
+                                 <aura:if isTrue="{! AND(!empty(v.selectedCampaign), campaignObj.campaignId == v.selectedCampaignId)}">
+                                    <div class="table-scroll-wrapper">
+                                        <lightning:card title="Detail"
+                                        class="slds-m-top_medium">
+                                        <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                            <thead>
+                                                <tr>
+                                                    <!-- <th scope="col">Campaign</th> -->
+                                                    <th scope="col">Media Plan</th>
+                                                    <th scope="col">Estimate</th>
+                                                    <th scope="col">MP Detail</th>
+                                                    <th scope="col">IO</th>
+                                                    <th scope="col">Order</th>
+                                                    <th scope="col">Billing</th>
+                                                    <th scope="col">Billing Detail</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+
+                                                <!-- Depth 1: MediaPlan -->
+                                                <aura:iteration items="{!v.selectedCampaign.MediaPlans}" var="mp">
+                                                    <tr class="Type">
+                                                        <!-- <td></td> -->
+                                                        <td>{!mp.Name}</td>
+                                                        <td>{!mp.EstimateName}</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+
+                                                    <!-- Depth 2: MediaPlanDetail (MedaiaPlanDetails) -->
+                                                    <aura:iteration items="{!mp.MedaiaPlanDetails}" var="mpd" indexVar="idx2">
+                                                        <tr class="Type-2">
+                                                            <!-- <td>Estimate</td> -->
+                                                            <td style="padding-left:20px;">
+                                                                ┗
+                                                            </td>
+                                                            <td></td>
+                                                            <td>{!mpd.Name}</td>
+                                                            <td>{!mpd.IoName}</td>
+                                                            <td>{!mpd.OrderName}</td>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+
+                                                        <!-- Depth 3: BillingDetails (있을 수도, 없을 수도 있음) -->
+                                                        <aura:if isTrue="{!not(empty(mpd.BillingDetails))}">
+                                                            <aura:iteration items="{!mpd.BillingDetails}" var="bd" indexVar="idx3">
+                                                                <tr class="Type-3">
+                                                                    <!-- <td>Billing</td> -->
+                                                                    <td style="padding-left:40px;">
+                                                                        ┗
+                                                                    </td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                    <td>{!bd.BillingName}</td>
+                                                                    <td>{!bd.BillingDetailName}</td>
+                                                                </tr>
+                                                            </aura:iteration>
+                                                        </aura:if>
+
+                                                    </aura:iteration>
+
+                                                </aura:iteration>
+
+                                            </tbody>
+                                        </table>
+                                        </lightning:card>
+                                    </div>
+                                    </aura:if>
+                            </aura:iteration>
+                        </tbody>
+                    </table>   
+                
+
+                
+                </div>
+                <!-- 푸터 -->
+                <footer class="slds-modal__footer">
+                    <lightning:button variant="neutral"
+                                      label="Close"
+                                      onclick="{!c.closeModal}" />
+                    <lightning:button class="slds-m-left_small"
+                                      variant="brand"
+                                      label="Confirm"
+                                      onclick="{!c.handleConfirm}" />
+                </footer>
+            </div>
+        </section>
+
+    </aura:if>
+
+</aura:component>

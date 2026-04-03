@@ -1,0 +1,263 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 07-02-2025
+  @last modified by  : JangJunHee
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   12-09-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId"
+  access="global" controller="EmailTemplateController">
+
+  <aura:attribute name="tempInfo" type="Object" default="" />
+  <aura:attribute name="setData" type="String" default="" />
+  <aura:attribute name="inputSubject" type="String" default="" />
+  <aura:attribute name="inputData" type="String" default="" />
+  <aura:attribute name="languageOptions" type="List" default="[]" />
+  <aura:attribute name="isLoading" type="Boolean" default="false" />
+  <aura:attribute name="recordId" type="String" default="" />
+  <aura:attribute name="description" type="String" default="" />
+  <aura:attribute name="emailLists" type="List" default="[]" />
+  <aura:attribute name="user" type="String" default="" />
+  <aura:attribute name="fileList" type="List" />
+  <aura:attribute name="ccEmails" type="List" default="[]" />
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSendCheck" type="Boolean" default="false" />
+  <aura:attribute name="isResend" type="Boolean" default="false" />
+
+  <aura:attribute name="selectContact" type="sObject" default="{}" />
+  <aura:attribute name="isMobile" type="Boolean" default="false" />
+  <aura:attribute name="clinetEmail" type="String" default="" />
+  <aura:attribute name="contactsName" type="String" default="" />
+  <aura:attribute name="ccEmail" type="String" default="" />
+  <aura:attribute name="pageName" type="String" default="" />
+  <aura:attribute name="tempName" type="String" default="" />
+  <aura:attribute name="targetObj" type="String" default="" />
+  <aura:attribute name="targetId" type="String" default="" />
+  
+  <aura:attribute name="utility_icons" type="String" default="utility:up" />
+  <aura:attribute name="utility_open" type="Boolean" default="true" />
+
+
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:method name="deleteAction" action="{!c.deleteTarget}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+  <aura:html tag="style">
+    .slds-modal__content:has(.foldItem) {
+    height:650px;
+    max-height:650px;
+    }
+    .SendEmailWithTemplate .file_upload-btn {width:30%; !important}
+    .SendEmailWithTemplate .file_upload-btn .slds-file-selector {
+      width:100% !important;
+    }
+    .SendEmailWithTemplate .file_upload-btn .slds-file-selector .slds-file-selector__dropzone 
+    width:100%{
+    !important;
+    }
+    .SendEmailWithTemplate slot[interop-primitiveFileDroppableZone_primitiveFileDroppableZone] {
+      width:100%
+    !important;
+  }
+    .SendEmailWithTemplate .file_upload-btn .slds-form-element .slds-form-element__label {
+      display:none !important;
+    }  
+    .SendEmailWithTemplate .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body
+    .slds-file-selector__text {
+      display:none !important;
+    }
+    .cSendEmailWithTemplate .slds-modal__container:has(.submit-email) {
+    max-width: 30rem;
+  }
+
+ .cJntModalCmp .modal__content:has(.sendEmailLoad){
+    height: 650px !important;
+    max-height: 650px !important;
+  }
+
+  </aura:html>
+
+  <!-- <aura:handler name="init" value="{!this}" action="{!c.doInit}" /> -->
+  <aura:handler name="change" value="{!v.isOpen }" action="{! c.handleOpen}" />
+  <!-- UTIL -->
+  <lightning:navigation aura:id="navService" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <aura:attribute name="parent" type="Aura.Component" />
+
+  <c:JntModalCmp isOpen="{! v.isOpen}" title="Send Email" size="medium">
+    <aura:set attribute="body">
+      <aura:if isTrue="{! v.isOpen}">
+        <aura:if isTrue="{!! v.isLoading}">
+          <lightning:spinner aura:id="mySpinner" variant="brand" class="" />
+          <div class="sendEmailLoad"></div>
+          <aura:set attribute="else">
+            <div aura:id="isFoldDiv" class="foldItem" isTrue="{!v.isFoldUp}">
+              <lightning:layoutItem size="12" padding="around-small">
+                <div style="display:flex; gap:1rem; overflow-y: auto;">
+                  <lightning:fileUpload name="{!v.recordId}" recordId="{!v.targetId}" multiple="true"
+                    onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" /> <!-- fileFieldName="From_RecordId_fileupload__c" fileFieldValue="{!v.recordId}" -->
+                  <table class="slds-table slds-table_cell-buffer slds-table_bordered"
+                    aria-label="Example default base table of Opportunities">
+                    <thead>
+                      <tr class="slds-line-height_reset">
+                        <th class="" scope="col">
+                          <div class="slds-truncate" title="File Name">File Name</div>
+                        </th>
+                        <th class="" scope="col">
+                          <div class="slds-truncate" title="File Size">Size</div>
+                        </th>
+                        <th class="" scope="col">
+
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <lightning:spinner aura:id="fileSpinner" variant="brand" class="off" />
+                      <aura:if isTrue="{! not(empty(v.fileList))}">
+
+                        <aura:iteration items="{!v.fileList}" var="file" indexVar="idx">
+                          <tr class="slds-hint-parent">
+
+                            <th data-label="File Name" scope="row"
+                              style="border-bottom:1px solid #d7dae0; border-left:1px solid #d7dae0;">
+                              <div class="slds-truncate" title="File Name">
+                                <a href="" data-index="{!idx}" title="{!file.fileName}"
+                                  onclick="{!c.fileDetail}">{!file.fileName}</a>
+                              </div>
+                            </th>
+                            <td data-label="File Size">
+                              <div class="slds-truncate" title="File Size">
+                                {!file.unitData.size} {!file.unitData.unit}</div>
+                            </td>
+                            <td>
+                              <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                value="{!file.contentDocumentId}" onclick="{! c.handleDelete }" />
+                            </td>
+
+
+                          </tr>
+
+                        </aura:iteration>
+                        <aura:set attribute="else">
+                          <tr class="slds-hint-parent">
+                            <td colspan="2">
+                              No Data
+                            </td>
+                          </tr>
+                        </aura:set>
+                      </aura:if>
+                    </tbody>
+                  </table>
+                </div>
+              </lightning:layoutItem>
+
+              <lightning:layout multipleRows="true">
+                
+                <!-- To -->
+                <lightning:layoutItem size="12">
+                  <div class="input-wrap">
+                    <div class="label">
+                      <span>To</span>
+                      <lightning:helptext
+                        content="If you want to send to multiple destinations, please add ',' to the address.      ex) a@test.co.kr,b@test.co.kr,c@test.co.kr" />
+                        <span>{!v.contactsName}</span>
+                    </div>
+                    <lightning:input type="text" value="{!v.clinetEmail}" variant="label-hidden" class="" />
+                  </div>
+                </lightning:layoutItem>
+
+                <!-- <c:Lookup aura:Id="contactLookup" objectType="Contact" label="Contact" selectedRecordId="{! v.ContactId}"
+                selectedRecordTitle="{! v.ContactName}" selectedRecord="{! v.selectContact}" readOnly="false"
+                showFiveRecent="true" widthPX="" lookupConditionField="Vendor__c" objectIconPath="standard:contact"
+                lookupConditionVal2="{!v.recordId}" lookupSQLFreeCondition="IO" change="{! c.AddContact}">
+              </c:Lookup> -->
+
+                <!-- CC -->
+                <lightning:layoutItem size="12">
+                 <div class="input-wrap">
+                  <div class="label">
+                    <span>CC</span>
+                    <lightning:helptext
+                        content="If you want to send to multiple destinations, please add ',' to the address.      ex) a@test.co.kr,b@test.co.kr,c@test.co.kr" />
+                  </div>
+                  <lightning:input type="text" value="{!v.ccEmail}" variant="label-hidden" class="" />
+                  </div>
+                </lightning:layoutItem>
+                
+                <!-- Subject -->
+                <lightning:layoutItem size="12">
+                  <div class="input-wrap">
+                    <div class="label">
+                      <span>Subject</span>
+                    </div>
+                    <lightning:input type="text" value="{!v.inputSubject}" label="" variant="label-hidden" class="" />
+                  </div>
+                </lightning:layoutItem>
+
+                <!-- Description -->
+                <lightning:layoutItem size="12">
+                  <lightning:textarea value="{!v.inputData}" label="Body" class="long-text"
+                    onchange="{!c.handleContext}" />
+                </lightning:layoutItem>
+
+              </lightning:layout>
+            </div>
+            <lightning:layoutItem size="12">
+              <div class="slds-form-element" style="width: 100%;">
+                <div id="request-template"
+                  class="slds-form-element__control slds-box slds-box_xx-small email-temp request-email-template">
+
+                </div>
+              </div>
+            </lightning:layoutItem>
+
+          </aura:set>
+        </aura:if>
+
+      </aura:if>
+    </aura:set>
+    <aura:set attribute="footer">
+      <div class="footer-box">
+        <button class="up-button" onclick="{!c.handleOpenUp}" data-isopen="{! v.utility_open }" data-name="utility">
+          <lightning:icon iconName="{!v.utility_icons}" alternativeText='up' size='xx-small' title='up'
+            aura:id="utilityUpDown">
+          </lightning:icon>
+        </button>
+        <div>
+          <lightning:button class=" slds-m-right_x-small slds-button slds-button_neutral" label="Cancel"
+            onclick="{!c.handleCancel }" />
+          <lightning:button class="slds-button slds-button_neutral" variant="brand" label="Submit"
+            onclick="{!c.doCheckSisFileConditions}" />
+        </div>
+      </div>
+    </aura:set>
+  </c:JntModalCmp>
+  <c:JntModalCmp isOpen="{! v.isSendCheck}" title="Send Email" size="medium">
+    <aura:set attribute="body">
+      <aura:if isTrue="{! v.isSendCheck}">
+        <div class="submit-email">
+          <lightning:icon iconName='standard:email' alternativeText='email' size='large' title='email'></lightning:icon>
+          <div style="font-size:1rem; font-weight:bold;">재 발송 하시겠습니까?</div>
+        </div>
+
+      </aura:if>
+    </aura:set>
+    <aura:set attribute="footer">
+      <div class="footer-box submit-footer">
+
+        <lightning:button class=" slds-m-right_x-small slds-button slds-button_neutral" label="No"
+          onclick="{!c.handleCancel }" />
+        <lightning:button class="slds-button slds-button_neutral" variant="brand" label="Yes"
+          onclick="{!c.handleSendTemplate}" />
+
+
+
+      </div>
+    </aura:set>
+  </c:JntModalCmp>
+</aura:component>

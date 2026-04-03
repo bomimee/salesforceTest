@@ -1,0 +1,419 @@
+<!--
+  @description       : 
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 02-25-2026
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" controller="CampaignListController">
+  <!-- attribute -->
+  <aura:attribute name="isNewCampaignOpen"            type="Boolean"                      default="false" />
+  <aura:attribute name="searchCampaignObj"            type="Campaign__c"                  default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="campaignList"                 type="List"                         default="[]" />
+  <!-- <aura:attribute name="campaignMap"                  type="Map"                          default="{}" /> -->
+
+  <aura:attribute name="isEditUnable"                 type="Boolean"                      default="true" />
+  <aura:attribute name="cancelFlag"                   type="Boolean"                      default="false" />
+  <aura:attribute name="scCancelType"                 type="String"                       default="1" />
+  <aura:attribute name="scSearchType"                 type="String"                       default="1" />
+  <aura:attribute name="scCampaignType"               type="String"                       default="1" />
+
+
+  <aura:attribute name="start"                        type="Integer"                      default="0" />
+  <aura:attribute name="end"                          type="Integer"                      default="10" />
+  <aura:attribute name="pageRows"                     type="Integer"                      default="10" />
+  <aura:attribute name="pageRowsOK"                   type="Integer"                      default="10" />
+  <aura:attribute name="target"                       type="String"                       default="CampaignList" />
+  <aura:attribute name="isAdmin" type="Boolean" default="false"/>
+  <aura:attribute name="selectAllChecked"            type="Boolean"                     default="false" />
+
+
+  <!-- <aura:attribute name="scSortingType" type="String" default="0" /> -->
+  <!-- <aura:attribute name="isLoaded" type="Boolean" default="false" /> -->
+
+  <!-- Search Box Toggle Open/Closed -->
+  <!-- <aura:attribute name="isBoxOpen" type="Boolean" default="false" /> -->
+  <aura:attribute name="doOpenSearchBox"              type="Boolean"                      default="false" />
+
+  <!-- Sort -->
+  <aura:attribute name="sortCampaign"                 type="Boolean"                      default="false" />
+  <aura:attribute name="sortCampaignType"             type="Boolean"                      default="false" />
+  <aura:attribute name="sortClient"                   type="Boolean"                      default="false" />
+  <aura:attribute name="sortStartDate"                type="Boolean"                      default="false" />
+  <aura:attribute name="sortEndDate"                  type="Boolean"                      default="false" />
+  <aura:attribute name="sortOwner"                    type="Boolean"                      default="false" />
+  
+  <aura:html tag="style">
+	 .column1 span .slds-form-element__label:empty{
+    display: none !important;
+}
+  </aura:html>
+
+  <!-- <aura:handler name="closeModalEvent" event="c:PassVariablesEvent" action="{!c.closeModal}"/> -->
+  <!-- handler -->
+  <aura:handler name="init" value="{! this }" action="{!c.doInit}" />
+  <aura:handler name="sendClose" event="c:ChildToParentEvent" action="{!c.doSearch}"/>
+
+  <lightning:navigation aura:id="navigationService" />
+  <c:CampaignEdit isOpen="{! v.isNewCampaignOpen}" />
+
+  <div class="root">
+    <div class="button-div">
+      <lightning:button variant="brand" iconName="action:new" name="newCampaign" label="New Campaign"
+        onclick="{!c.newCampaign}" disabled="{! v.isEditUnable}" />
+    </div>
+    <div class="searchBoxWrapper">
+         <div class="SearchBox">
+      <div class="panelHeader" onclick="{!c.handleClick}">
+        Search Campaign
+        <aura:if isTrue="{!v.doOpenSearchBox}">
+
+          
+
+          <span class="chevrondownBtn">
+            <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+              title='chevrondown'></lightning:icon>
+          </span>
+
+          <aura:set attribute="else">
+           
+          <span class="chevrondownBtn">
+            <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+            </lightning:icon>
+          </span>
+
+          </aura:set>
+        </aura:if>
+      </div>
+    
+      <div aura:id="toggle"> <!-- class="tog" -->
+        <div class="SearchButton">
+          <lightning:button iconName="standard:search" label="Search" onclick="{!c.doSearch}" />
+        </div>
+
+        <c:JntPanelCmp styleType="Style049" columns="1">
+          <div style="display: flex; gap:2rem; justify-content: space-between;" class="column1">
+            <span class="width-100" style="margin-top: 3px;">
+              <p>Campaign</p>
+              <lightning:input variant="label-hidden" aura:id="searchCampaignName" />
+            </span>
+            <lightning:select label="Search Type" aura:id="seaConSearchType" value="{!v.scSearchType}" class="width-100">
+              <option value="1">My Campaign</option>
+              <option value="2">All</option>
+            </lightning:select>
+            <lightning:select label="Campaign Type" aura:id="campaignTypes" class="width-100">
+              <option value="ALL">ALL</option>
+              <option value="Campaign">Campaign</option>
+              <option value="Fee">Fee</option>
+            </lightning:select>
+            <span class="width-100">
+              <label>Start Date (by month)</label>
+              <ui:inputDate aura:id="searchStartDate" displayDatePicker="true" format="yyyy-MM"/>
+            </span>
+            <span class="width-100">
+              <label>End Date (by month)</label>
+              <ui:inputDate aura:id="searchEndDate" displayDatePicker="true" format="yyyy-MM"/>
+            </span>
+          </div>
+          <div style="display: flex; gap:2rem;">
+            <span class="width-100">
+              <c:Lookup objectType="Client__c" label="Client" selectedRecordId="{!v.searchCampaignObj.Client__c}"
+                selectedRecordTitle="{!v.searchCampaignObj.Client__r.Name}"
+                selectedRecord="{!v.searchCampaignObj.Client__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                objectIconPath="custom:custom20">
+              </c:Lookup>
+            </span>
+            <span class="width-100">
+              <c:Lookup objectType="Product__c" label="Product" selectedRecordId="{!v.searchCampaignObj.Product__c}"
+                selectedRecordTitle="{!v.searchCampaignObj.Product__r.Name}"
+                selectedRecord="{!v.searchCampaignObj.Product__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                lookupConditionField="Client__c" lookupConditionVal="{!v.searchCampaignObj.Client__c}"
+                objectIconPath="custom:custom5">
+              </c:Lookup>
+            </span>
+            <!-- TODO : campaign cancel ? -->
+            <lightning:select label="Active/Cancelled/Disposed" aura:id="seaConCancelType" value="{!v.scCancelType}"
+              class="width-100">
+              <option value="1">Active Campaigns Only</option>
+              <option value="2">Cancelled Only</option>
+              <option value="4">Disposed Only</option>
+              <option value="3">All (Active/Cancelled/Disposed)</option>
+            </lightning:select>
+
+            <span class="width-100">
+              <c:Lookup objectType="User" label="Owner Name" selectedRecordId="{!v.searchCampaignObj.OwnerId}"
+                selectedRecordTitle="{!v.searchCampaignObj.Owner.Name}" selectedRecord="{!v.searchCampaignObj.Owner}"
+                readOnly="false" showFiveRecent="true" widthPX="" objectIconPath="standard:user">
+              </c:Lookup>
+            </span>
+            <lightning:select label="Order By" aura:id="searchOrderBy" class="width-100">
+              <option value="1">Recently Viewed</option>
+              <option value="2">Start</option>
+              <option value="3">Campaign Name</option>
+            </lightning:select>
+            
+          </div>
+        </c:JntPanelCmp>
+      </div>
+    </div>
+    </div>
+ 
+
+    <c:NewJntPaging records="{!v.campaignList}" start="{!v.start}" end="{!v.end}" pageRows="{!v.pageRows}" pageRowsOK="{!v.pageRowsOK}">
+      
+    <div class="slds-grid slds-gutters" style="padding: .75rem;">
+      
+      <!-- 2026.02.25 배포 후 주석 해제 -->
+      <aura:if isTrue="{!v.isAdmin}">
+        <div>
+          <c:CampaignOwnerChangeModal aura:id="CampaignOwnerChangeModal" records="{!v.campaignList}"/>    
+        </div>      
+        <!-- <div>
+          <c:DeleteCampaignModal aura:id="DeleteCampaignModal" records="{!v.campaignList}"/>    
+        </div> -->
+      </aura:if>
+    </div>    
+      <table class="neutralTable">
+        <thead aura:id="tableThead" style="width: 100%;z-index: 1;">
+          <tr>
+            <th rowspan="2" style="width:5%; min-width: 10rem; ">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span>Select</span>
+                <lightning:input type="checkbox" checked="{!v.selectAllChecked}" onchange="{!c.handleSelectAll}" title="Select all campaigns on this page"/>
+              </div>
+            </th>
+            <th rowspan="2" style="width:20%; min-width: 10rem;">
+              <div onclick="{!c.handleClientSort}" style="cursor: pointer;">
+                Client
+                <aura:if isTrue="{!v.sortClient}">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                    </lightning:icon>
+                  </span>
+                  <aura:set attribute="else">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                        title='chevrondown'></lightning:icon>
+                    </span>
+                  </aura:set>
+                </aura:if>
+              </div>
+            </th>
+            <th rowspan="2" style="width:10%; min-width: 20rem;">
+              <div onclick="{!c.handleClientSort}" style="cursor: pointer;">
+                Product
+                <aura:if isTrue="{!v.sortClient}">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                    </lightning:icon>
+                  </span>
+                  <aura:set attribute="else">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                        title='chevrondown'></lightning:icon>
+                    </span>
+                  </aura:set>
+                </aura:if>
+              </div>
+            </th>
+            <th rowspan="2" style="width:20%; min-width: 40rem;">
+              <div onclick="{!c.handleCampaignSort}" style="cursor: pointer;">
+              Campaign
+              <aura:if isTrue="{!v.sortCampaign}">
+                <span class="chevrondownBtn">
+                  <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                  </lightning:icon>
+                </span>
+                <aura:set attribute="else">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                      title='chevrondown'></lightning:icon>
+                  </span>
+                </aura:set>
+              </aura:if>
+            </div>
+            </th>
+            <th rowspan="2" style="width:8%; min-width: 20rem;">
+              <div onclick="{!c.handleCampaignTypeSort}" style="cursor: pointer;">
+              Campaign Type
+              <aura:if isTrue="{!v.sortCampaignType}">
+                <span class="chevrondownBtn">
+                  <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                  </lightning:icon>
+                </span>
+                <aura:set attribute="else">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                      title='chevrondown'></lightning:icon>
+                  </span>
+                </aura:set>
+              </aura:if>
+            </div>
+            </th>
+            <!-- TODO : campaign cancel ? -->
+            <aura:if isTrue="{!v.cancelFlag}">
+              <th rowspan="2" style="min-width: 6.3rem;">Cancel</th>
+            </aura:if>
+            
+            <th rowspan="2" style="width:7%; min-width: 12.8rem;">
+              <div onclick="{!c.handleStartDateSort}" style="cursor: pointer;">
+                Start
+                <aura:if isTrue="{!v.sortStartDate}">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                    </lightning:icon>
+                  </span>
+                  <aura:set attribute="else">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                        title='chevrondown'></lightning:icon>
+                    </span>
+                  </aura:set>
+                </aura:if>
+              </div>
+            </th>
+            <th rowspan="2" style="width:7%; min-width: 12.8rem;">
+              <div onclick="{!c.handleEndDateSort}" style="cursor: pointer;">
+                End
+                <aura:if isTrue="{!v.sortEndDate}">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                    </lightning:icon>
+                  </span>
+                  <aura:set attribute="else">
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                        title='chevrondown'></lightning:icon>
+                    </span>
+                  </aura:set>
+                </aura:if>
+              </div>
+            </th>
+            <th rowspan="2" style="width:7%; min-width: 20rem;">
+              <div onclick="{!c.handleOwnerSort}" style="cursor: pointer;">
+               Owner
+               <aura:if isTrue="{!v.sortOwner}">
+                <span class="chevrondownBtn">
+                  <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small' title='chevronup'>
+                  </lightning:icon>
+                </span>
+                <aura:set attribute="else">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                      title='chevrondown'></lightning:icon>
+                  </span>
+                </aura:set>
+              </aura:if>
+              </div>
+            </th>
+            <th colspan="4" style="min-width: 20rem;">  
+              <div style="display: flex; gap: 0.75rem;">
+                <div style="flex: 1;"></div>
+                <div>Status</div>            
+                <div style="display: flex; flex: 1; justify-content: end;" class="progress-info">
+                  <div class="table-bar" style="{!'float:left;background-color:#CFD8DC; padding: 0 1rem; height:1.4rem;'}">Complete</div>
+                  <div style="{!'float:left;width:0;height:0;border-left:0.6rem solid #CFD8DC;border-top:0.7rem solid transparent;border-bottom:0.7rem solid transparent; margin-right: 0.5rem;'}" />
+          
+                  <div class="table-bar" style="{!'float:left;background-color:#4bca81;min-width:6rem; padding: 0 1rem;'}">Progressing</div>
+                  <div style="{!'float:left;width:0;height:0;border-left:0.6rem solid #4bca81;border-top:0.7rem solid transparent;border-bottom:0.7rem solid transparent;'}" />
+                </div>
+              </div>
+              
+             
+            </th>
+          </tr>
+          <tr>
+            <th style="width:7rem;min-width:7rem;">Planning  <lightning:helptext content="견적단계까지의 진척 상태"/></th>
+            <th style="width:7rem;min-width:7rem;">Order <lightning:helptext content="Order여부에 대한 상태"/></th>
+            <th style="width:7rem;min-width:7rem;">Executing <lightning:helptext content="Buyer업무 처리 상태"/></th>
+            <th style="width:7rem;min-width:7rem;">Billing <lightning:helptext content="Billing 진행 상태"/></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <aura:iteration var="campaignObj" items="{!v.campaignList}" start="{!v.start}" end="{!v.end}">
+            <tr id="{!campaignObj.num}">
+              <td style="width:5%; min-width: 10rem; text-align: center;">
+                    <lightning:input 
+                      type="checkbox"
+                      name="{!campaignObj.idx}"
+                      checked="{!campaignObj.selected}"
+                      onchange="{!c.handleSelectedCampaign}"
+                  />
+              </td>
+              <td style="width:15%; min-width: 10rem;">
+                <ui:outputURL value="{!'/' + campaignObj.clientId}" label="{!campaignObj.clientName}" target="_blank" />
+              </td>
+              <td style="width:15%; min-width: 10rem;">
+                <ui:outputURL value="{!'/' + campaignObj.productId}" label="{!campaignObj.productName}" target="_blank" />
+              </td>
+              <td style="width:25%; min-width: 40rem;">
+                <a href="{!'/one/one.app#/n/Campaign?c__CampaignId='+campaignObj.campaignId+'&amp;c__CampaignType='+campaignObj.recordTypeName }"
+                  id="{!campaignObj.campaignId}" target="_blank">{!campaignObj.campaignName}</a>
+              </td>
+              <td style="width:15%; min-width: 10rem;">
+                <ui:outputText value="{!campaignObj.recordTypeName}" /> 
+              </td>
+
+              <!-- TODO : campaign cancel ? -->
+              <aura:if isTrue="{!v.cancelFlag}">
+                <td style="min-width: 6.3rem; " class="centerCol">
+                  <ui:outputCheckbox value="{!campaignObj.Cancel}" />
+                </td>
+              </aura:if>
+
+              <td class="{! campaignObj.background}" style="width:15%; min-width: 12.8rem; text-align: center;">
+                <ui:outputDate value="{!campaignObj.startDate}" format="yyyy-MM-dd" />
+              </td>
+              <td style="width:15%; min-width: 12.8rem; text-align: center;">
+                <ui:outputDate value="{!campaignObj.endDate}" format="yyyy-MM-dd" />
+              </td>
+              <td style="width:15%; min-width: 10rem;">
+                <ui:outputText value="{!campaignObj.OwnerName}" /> 
+              </td>
+
+              
+              <td style="width:7rem;min-width:7rem;">
+                <div style="display:flex;">
+                  <div class="table-bar"
+                    style="{!'float:left;background-color:' + campaignObj.planningStyle + ';min-width:3rem;width:90%; height:1.4rem;'}" />
+                  <div
+                    style="{!'float:left;width:0;height:0;border-left:0.6rem solid' + campaignObj.planningStyle + ';border-top:0.7rem solid transparent;border-bottom:0.7rem solid transparent;'}" />
+                </div>
+              </td>
+              <td style="width:7rem;min-width:7rem;">
+                <div style="display:flex;">
+                  <div class="table-bar"
+                    style="{!'float:left;background-color:' + campaignObj.orderStyle + ';min-width:3rem;width:90%; height:1.4rem;'}" />
+                  <div
+                    style="{!'float:left;width:0;height:0;border-left:0.6rem solid' + campaignObj.orderStyle + ';border-top:0.7rem solid transparent;border-bottom:0.7rem solid transparent;'}" />
+                </div>
+              </td>
+              <td style="width:7rem;min-width:7rem;">
+                <div style="display:flex;">
+                  <div class="table-bar"
+                    style="{!'float:left;background-color:' + campaignObj.executingStyle + ';min-width:3rem;width:90%; height:1.4rem;'}" />
+                  <div
+                    style="{!'float:left;width:0;height:0;border-left:0.6rem solid' + campaignObj.executingStyle + ';border-top:0.7rem solid transparent;border-bottom:0.7rem solid transparent;'}" />
+                </div>
+              </td>
+              <td style="width:7rem;min-width:7rem;">
+                <div style="display:flex;">
+                  <div class="table-bar"
+                    style="{!'float:left;background-color:' + campaignObj.billingtyle + ';min-width:3rem;width:90%; height:1.4rem;'}" />
+                  <div
+                    style="{!'float:left;width:0;height:0;border-left:0.6rem solid' + campaignObj.billingtyle + ';border-top:0.7rem solid transparent;border-bottom:0.7rem solid transparent;'}" />
+                </div>
+              </td>
+            </tr>
+          </aura:iteration>
+        </tbody>
+      </table>
+    </c:NewJntPaging>
+
+
+
+  </div>
+
+  <!-- <lightning:spinner aura:id="mySpinner" variant="brand" /> -->
+</aura:component>

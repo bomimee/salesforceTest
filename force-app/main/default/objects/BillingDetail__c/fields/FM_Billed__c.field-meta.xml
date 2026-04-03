@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FM_Billed__c</fullName>
+    <description>Gross / AC / MC 세금계산서 승인번호 하나라도 있으면 Billed (check)
+Gross / AC / MC 세금계산서 모두 취소되어서 승인번호 없으면 unbilled (uncheck)</description>
+    <formula>IF(AND(BillingCost__c == 0, AgencyCommissionForBilling__c == 0, MediaCommissionForBilling__c == 0), FALSE, IF(AND(GCBilled__c,ACBilled__c,MCBilled__c), TRUE, FALSE))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Billed</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

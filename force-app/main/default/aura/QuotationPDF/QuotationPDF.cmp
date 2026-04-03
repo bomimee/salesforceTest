@@ -1,0 +1,84 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 03-27-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   02-16-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:lightningQuickActionWithoutHeader,flexipage:availableForRecordHome,force:hasRecordId"
+  access="global" controller="QuotationPDFController">
+  <aura:attribute name="recordId" type="String" />
+  <aura:attribute name="name" type="String" />
+  <aura:attribute name="isLoaded" type="boolean" default="false" />
+  <aura:attribute name="disabled" type="boolean" default="false" />
+  <aura:attribute name="vfHost" type="String" default='' />
+  <aura:attribute name="url" type="String" default="" />
+  <aura:attribute name="btnDisabled" type="String" default="false" />
+
+  <aura:attribute name="isOpen" type="Boolean" default="false" />  
+
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+
+  <aura:handler name="init" value="{!this}" action="{!c.init}" />
+  <aura:handler name="change" value="{!v.isOpen}" action="{!c.init}"/> 
+  <aura:html tag="style">
+    
+    .cQuotationPDF_SetupModal {
+        width:100% !important;
+        max-width:none !important;
+    }
+    .cQuotationPDF_SetupModal .slds-modal__content {
+        padding:1rem !important;
+    }
+    .modal-body:has(.cQuotationPDF_SetupModal) {
+        width:40rem;
+        margin: 0 auto;
+    }
+    .cQuotationPDF_SetupModal fieldset {
+        dispaly: flex;
+        gap:10rem;
+    }
+    </aura:html>
+
+  <c:JntModalCmp isOpen="{! v.isOpen}" title="Preview PDF" size="medium">
+    <aura:set attribute="body">
+      <aura:if isTrue="{! v.isOpen}">
+        <div aura:id="ex_content" class="frame_wrap">
+          <div aura:id="Guide"
+            style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+            Please Wait...
+          </div>
+          <aura:if isTrue="{!not(v.isMobile)}">
+            <div aura:id="frame" class="off">
+              <iframe name="pdfpage" aura:id="pdfpage" src="{!v.url}" onload="{!c.handleIframeLoad}" width="100%"
+                frameBorder="0" id="pdfpage" />
+            </div>
+          </aura:if>
+          <aura:if isTrue="{!v.isMobile}">
+            <div aura:id="mobileFrame" class="off"
+              style="width:100%;height:500px;line-height:500px;font-size:1.2em;text-align:center;vertical-align:middle;">
+            </div>
+          </aura:if>
+          <lightning:spinner alternativeText="Loading" size="medium" variant="brand"
+            class="spinner-save backgroundSpinner off" aura:id="spinner" />
+        </div>
+      </aura:if>
+    </aura:set>
+    <aura:set attribute="footer">
+      <div class="QPDF-footer">
+        <lightning:buttonIcon iconName="utility:settings" alternativeText="Settings" onclick="{!c.handleSetting}" disabled="{!v.btnDisabled}"
+          size='Large' variant="label-hidden" />
+      </div>
+      <div>
+        <!-- <lightning:button variant="Brand" class="slds-button" label="Excel Download" onclick="{!c.handleDownload}" /> -->
+        <lightning:button variant="Neutral" class="slds-button" label="Cancel" onclick="{!c.handleClose}" />
+      </div>    
+    </aura:set>
+  </c:JntModalCmp>
+  
+</aura:component>

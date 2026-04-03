@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>IO_Status__c</columns>
+    <columns>Agency__c</columns>
+    <columns>SendDate__c</columns>
+    <columns>BookingMonth__c</columns>
+    <columns>FM_ActualCost__c</columns>
+    <columns>Campaign__c</columns>
+    <columns>MediaLInk__c</columns>
+    <columns>FM_MediaType__c</columns>
+    <columns>Vendor__c</columns>
+    <columns>CREATED_DATE</columns>
+    <columns>OWNER.LAST_NAME</columns>
+    <columns>LAST_UPDATE</columns>
+    <columns>IO_Generate__c</columns>
+    <columns>FM_CampaignName__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>

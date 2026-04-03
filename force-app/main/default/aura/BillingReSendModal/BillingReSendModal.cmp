@@ -1,0 +1,924 @@
+<!--
+  @description       :
+  @author            : deokjun.kim@sobetec.com
+  @group             :
+  @last modified on  : 07-09-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<aura:component
+  implements="force:appHostable,flexipage:availableForRecordHome,flexipage:availableForAllPageTypes,force:hasSObjectName,lightning:isUrlAddressable,force:lightningQuickActionWithoutHeader"
+  access="global" controller="BillingPublishController">
+<aura:attribute name="samartBillingNumber" type="String" default="" />
+<aura:attribute name="billingStatus" type="String" default="" />
+<aura:attribute name="billingDetailIDS" type="List" default="[]" />
+<aura:attribute name="billingDetailIDSS" type="List" default="[]" />
+
+<aura:attribute name="billingObj" type="BillingPublishController.BillingSendWrapper" />
+<aura:attribute name="billingObjList" type="BillingPublishController.BillingSendWrapper[]" />
+<aura:attribute name="billingMinusObjList" type="BillingPublishController.BillingSendWrapper[]" />
+
+<aura:attribute name="resultData" type="List" />
+<aura:attribute name="columns" type="List" />
+
+<aura:attribute name="isHidden" type="Boolean" default="True" />
+<aura:attribute name="isCancelHidden" type="Boolean" default="True" />
+
+<aura:attribute name="billingOPS" type="List" default="[]" />
+<aura:attribute name="billingType" type="String" default="Bilateral" />
+
+<aura:attribute name="customerOPS" type="List" default="[]" />
+<aura:attribute name="customerType" type="String" default="" />
+
+<aura:attribute name="costOPS" type="List" default="[]" />
+<aura:attribute name="costType" type="String" default="AC" />
+<aura:attribute name="resendCostType" type="String" default="" />
+<aura:attribute name="currPageNum" type="Integer" default="1" />
+
+<aura:attribute name="calloutNum" type="Integer" default="0" />
+
+<aura:attribute name="uploadOPS" type="List" default="[]" />
+<aura:attribute name="uploadType" type="String" default="Single" />
+
+<aura:attribute name="reqMonth" type="String" default="" />
+<aura:attribute name="reqDate" type="String" default="" />
+<aura:attribute name="successAppNo" type="String" default="Success BD No. " />
+<aura:attribute name="isLoading" type="boolean" default="false" />
+<aura:attribute name="isConsignment" type="boolean" default="false" />
+<aura:attribute name="isBilateral" type="boolean" default="false" />
+<aura:attribute name="isMinusCompelete" type="boolean" default="false" />
+<aura:attribute name="targetValue" type="String" default="" />
+<aura:attribute name="issuedId" type="String" default="" />
+
+<aura:attribute name="receiptOption" type="String" default="Bill" />
+
+<aura:handler name="init" action="{!c.doInit}" value="{!this}" />
+
+<aura:handler name="passVariablesEvent" event="c.PassVariablesEvent" action="{! c.handlePassVariablesEvent}" />
+<aura:registerEvent name="compEvent" type="c.BillingEvent"/>
+<lightning:overlayLibrary aura:id="overlayLib" />
+<aura:html tag="style">
+  .modal-body{
+    background: none;
+    box-shadow: none;
+  }
+  .cBillingCancelBtn .slds-fade-in-open{
+    background: none;
+  }
+  .forceChatterBasePublisher :not(.PHONE) .cuf-content {
+  padding:0;
+  }
+  .slds-modal__content:has(.GM-modal) {
+  height:auto !important;
+  padding:0;
+  width: 100%;
+  max-height: none !important;
+  }
+  .GM-modal .slds-card {
+  display:flex;
+  justify-content:center;
+  <!-- /* height: 70vh; */ -->
+  height: fit-content;
+  overflow-y: auto;
+  }
+  .GM-modal .slds-card__header {display:none;}
+  .cBillingSendBtn .slds-card__body {
+    padding:1rem;
+    <!-- text-align: center; -->
+  }
+  .table-wrap .slds-input{
+  border: none !important;
+  }
+  .table-wrap .slds-textarea{
+  border: none !important;
+  }
+  .table-address .slds-textarea{
+  min-height: 4rem;
+  }
+  .container-fluid .slds-textarea::-webkit-scrollbar {
+  <!-- width: 13px; -->
+  border: none;
+  }
+  .container-fluid .slds-textarea::-webkit-scrollbar-button{
+  display: none;
+  }
+  .container-fluid .slds-textarea::-webkit-scrollbar-thumb {
+  background-color: #D9D9D9;
+  }
+  .container-fluid .slds-textarea::-webkit-scrollbar-track {
+  background-color: #fff;
+  }
+  .table-wrap .uiInput--default .form-element__label{
+  display: none;
+  }
+  .cBillingSendBtn .table-wrap .slds-form-element__label{
+    display: none !important;
+  }
+
+  @media (min-width: 48em) {
+  .slds-modal__container:has(.cBillingReSendModal){
+    margin: 0 auto;
+    min-width: 480px;
+    padding: 0 !important;
+    <!-- 모달 키우기 -->
+    max-width: none;
+    width: 60% !important;
+  }
+  }
+</aura:html>
+<c:JntModalCmp isOpen="{!NOT(v.isHidden)}" title="Tax" size="medium">
+  <aura:set attribute="body">
+    <aura:if isTrue="{!v.isLoading}">
+      <lightning:spinner alternativeText="Loading" size="medium" />
+    </aura:if>
+    <lightning:card>
+      <div class="container-fluid">
+        <!-- 위수탁 전자세금계산서 -->
+        <div aura:id="Consignment" class="hideCls">
+          <!-- <aura:if isTrue="{!v.isConsignment}"> -->
+            <!-- <aura:iteration items="{!v.billingObjList}" var="billingObj" indexVar="idx">              -->
+            <div class="table-wrap">
+              <!-- 전체 테이블 -->
+              <table>
+                <tr>
+                  <!-- Table 1 -->
+                  <td colspan="2">
+                    <table>
+                      <tr>
+                        <td rowspan="3" colspan="7" class="title">
+                          <aura:if isTrue="{!v.targetValue == 'originTax'}">
+                            <div style="float: left; padding-left: 2rem; margin-top: 0.4rem;">위수탁 전자세금계산서</div>
+                          </aura:if>
+                          <aura:if isTrue="{!v.targetValue == 'finalTax'}">
+                            <div style="float: left; padding-left: 2rem; margin-top: 0.4rem;">수정 위수탁 전자세금계산서</div>
+                          </aura:if>
+                          <div style="float: right; padding-right: 2rem;">
+                            <span>공급자</span>
+                            <span>&#40;보관용&#41;</span>
+                          </div>
+                        </td>
+                        <td style="color: #e66464; font-weight: bold; width: 6rem; text-align: center;">승인번호</td>
+                        <td>{!v.samartBillingNumber}</td>
+                      </tr>
+                      <aura:if isTrue="{!v.targetValue == 'finalTax'}">
+                        <tr>
+                          <td style="color: #e66464; font-weight: bold; width: 6rem; text-align: center;">당초승인번호</td>
+                          <td>{!v.issuedId}</td>
+                        </tr>
+                      </aura:if>
+                      <tr>
+                        <td style="color: #e66464; font-weight: bold; width: 6rem; text-align: center;">관리번호</td>
+                        <td></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 2-1 -->
+                  <td>
+                    <table>
+                      <tr>
+                        <th rowspan="4" style="width: 1.5rem;">공급자</th>
+                        <th>등록번호</th>
+                        <td colspan="3" style="text-align: center; font-weight: bold;">
+                          {!v.billingObj.Vendor.BusinessNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.BusinessNumber}"
+                            stlye="text-align: center;" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>상호&#40;법인명&#41;</th>
+                        <td>
+                          {!v.billingObj.Vendor.Name}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Name}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Vendor.Name}" /> -->
+                        </td>
+                        <th>성명</th>
+                        <td style="width: 7rem;">
+                          {!v.billingObj.Vendor.CEO}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.CEO}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Vendor.CEO}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>사업장 주소</th>
+                        <td class="table-address">
+                          {!v.billingObj.Vendor.Address}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Address}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.GroupM.Address}" /> -->
+                        </td>
+                        <th>종사업장번호</th>
+                        <td>
+                          {!v.billingObj.Vendor.PlaceNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.PlaceNumber}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>업태</th>
+                        <td>
+                          {!v.billingObj.Vendor.Department}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Department}" /> -->
+                        </td>
+                        <th>종목</th>
+                        <td>
+                          {!v.billingObj.Vendor.Industry}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Industry}" /> -->
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+
+                  <!-- Table 2-2 -->
+                  <td>
+                    <table>
+                      <tr>
+                        <th rowspan="4" style="width: 1.5rem;">공급받는자</th>
+                        <th>등록번호</th>
+                        <td colspan="3" style="text-align: center; font-weight: bold;">
+                          {!v.billingObj.Client.BusinessNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.BusinessNumber}"
+                            stlye="text-align: center;" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>상호&#40;법인명&#41;</th>
+                        <td>
+                          {!v.billingObj.Client.Name}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Name}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Client.Name}" /> -->
+                        </td>
+                        <th>성명</th>
+                        <td style="width: 7rem;">
+                          {!v.billingObj.Client.CEO}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.CEO}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Client.CEO}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>사업장 주소</th>
+                        <td class="table-address">
+                          {!v.billingObj.Client.Address}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Address}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Client.Address}" /> -->
+                        </td>
+                        <th>종사업장번호</th>
+                        <td>
+                          {!v.billingObj.Client.PlaceNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.PlaceNumber}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>업태</th>
+                        <td>
+                          {!v.billingObj.Client.Department}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Department}" /> -->
+                        </td>
+                        <th>종목</th>
+                        <td>
+                          {!v.billingObj.Client.Industry}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Industry}" /> -->
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 2-3 -->
+                  <td>
+                    <table>
+                      <tr>
+                        <th style="width: 7rem;">작성일자</th>
+                        <th>공급가액</th>
+                        <th>세 액</th>
+                      </tr>
+                      <tr>
+                        <td>
+                          {!v.billingObj.RequestDate}
+                          <!-- <ui:inputDate label="{!idx}" value="{!v.billingObj.RequestDate}" displayDatePicker="true"
+                            format="yyyy-MM-dd" change="{!c.onChangeReqDate}" /> -->
+                        </td>
+                        <td style="text-align: end;">
+                          <!-- {!v.billingObj.TotAmount} -->
+                            <lightning:formattedNumber value="{!v.billingObj.TotAmount}"/>
+                        </td>
+                        <td style="text-align: end;">
+                          <!-- {!v.billingObj.TotTax} -->
+                            <lightning:formattedNumber value="{!v.billingObj.TotTax}"/>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+
+                  <!-- Table 2-4 -->
+                  <td>
+                    <table>
+                      <tr>
+                        <th rowspan="4" style="width: 1.5rem;">수탁자</th>
+                        <th>등록번호</th>
+                        <td colspan="3" style="text-align: center; font-weight: bold;">
+                          {!v.billingObj.GroupM.BusinessNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.BusinessNumber}"
+                            stlye="text-align: center;" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>상호&#40;법인명&#41;</th>
+                        <td>
+                          {!v.billingObj.GroupM.Name}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Name}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.GroupM.Name}" /> -->
+                        </td>
+                        <th>성명</th>
+                        <td style="width: 7rem;">
+                          {!v.billingObj.GroupM.Manager}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Manager}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.GroupM.Manager}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>사업장 주소</th>
+                        <td class="table-address">
+                          {!v.billingObj.GroupM.Address}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Address}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.GroupM.Address}" /> -->
+                        </td>
+                        <th>종사업장번호</th>
+                        <td>
+                          {!v.billingObj.GroupM.PlaceNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.PlaceNumber}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>업태</th>
+                        <td>
+                          {!v.billingObj.GroupM.Industry}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Industry}" /> -->
+                        </td>
+                        <th>종목</th>
+                        <td>
+                          {!v.billingObj.GroupM.IndustryDetail}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.IndustryDetail}" /> -->
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 4 -->
+                  <td colspan="2">
+
+                    <table>
+                      <tr>
+                        <th style="width: 7rem;">수정사유</th>
+                        <td>
+                          {!v.billingObj.AmendTxt}
+                          <!-- <lightning:select variant="label-hidden" value="{!v.billingObj.AmendCode}">
+                            <option value=""></option>
+                            <option value="01">기재사항의 착오·정정</option>
+                            <option value="02">공급가액 변동</option>
+                            <option value="03">환입</option>
+                            <option value="04">계약의 해제</option>
+                            <option value="05">내국신용장 사후 개설</option>
+                            <option value="06">착오에 의한 이중발생</option>
+                          </lightning:select> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th style="width: 7rem;">비고 1</th>
+                        <td>
+                          {!v.billingObj.Description1}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Description1}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th style="width: 7rem;">비고 2</th>
+                        <td>
+                          {!v.billingObj.Description2}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Description2}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th style="width: 7rem;">비고 3</th>
+                        <td>
+                          {!v.billingObj.Description3}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Description3}" /> -->
+                        </td>
+                      </tr>
+                    </table>
+
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 5 -->
+                  <td colspan="2">
+                    <table class="table5">
+                      <tr>
+                        <th style="width: 3% !important;">월</th>
+                        <th style="width: 3% !important;">일</th>
+                        <th style="width: fit-content !important;">품목</th>
+                        <th style="width: 8% !important;">규격</th>
+                        <th style="width: 7% !important;">수량</th>
+                        <th style="width: 7% !important;">단가</th>
+                        <th>공급가액</th>
+                        <th>세액</th>
+                        <th style="width: fit-content !important;">비고</th>
+                      </tr>
+                      <aura:iteration items="{!v.billingObj.BillingDetails}" var="item">
+                        <tr>
+                          <td style="text-align: center !important;">{!v.billingObj.RequestMonth}</td>
+                          <td style="text-align: center !important;">{!v.billingObj.RequestDay}</td>
+                          <td>
+                            <lightning:input variant="label-hidden" value="{!item.ItemName}" />
+                          </td>
+                          <td>{!item.Name}</td>
+                          <td style="text-align: center;">1</td>
+                          <td></td>
+                          <td style="text-align: end;">
+                            <!-- {!item.CommissionForBilling} -->
+                              <lightning:formattedNumber value="{!item.CommissionForBilling}" />
+                            <!--<lightning:input variant="label-hidden" type="number"
+                              value="{!item.CommissionForBilling}" />-->
+                          </td>
+                          <td style="text-align: end;">
+                            <!-- {!item.Tax} -->
+                              <lightning:formattedNumber value="{!item.Tax}" />
+                            <!--<lightning:input variant="label-hidden" type="number" value="{!item.Tax}" />-->
+                          </td>
+                          <td>
+                            {!item.InvoiceDescription}
+                            <!-- <lightning:input variant="label-hidden" value="{!item.InvoiceDescription}" /> -->
+                          </td>
+                        </tr>
+                      </aura:iteration>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 6 -->
+                  <td colspan="2">
+                    <table class="table6">
+                      <tr>
+                        <th>합계금액</th>
+                        <th>현 금</th>
+                        <th>수 표</th>
+                        <th>어 음</th>
+                        <th>외상미수금</th>
+                        <td rowspan="2">
+                          <div class="last-cell">
+                            <span>이 금액을</span>
+                            <p>
+                              <span aura:id="receipt" class="{!v.billingObj.ReceiptOption == '01' ? 'checked' : ''}">
+                                <a style="color:black" id="{! 'receiptOption_' + idx}"
+                                  onclick="{!c.onChangeReceipt}">영수</a>
+                              </span>
+                              <span aura:id="bill" class="{!v.billingObj.ReceiptOption == '02' ? 'checked' : ''}">
+                                <a style="color:black" id="{! 'billOption_' + idx}"
+                                  onclick="{!c.onChangeReceipt}">청구</a>
+                              </span>
+                            </p>
+                            <span>함</span>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="text-align: end;">
+                          <!-- {!v.billingObj.TotCost} -->
+                          <lightning:formattedNumber value="{!v.billingObj.TotCost}" />
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <!--<div class="table-password">
+                          <lightning:input type="password" label="Password" name="password" placeholder="Enter Password" />
+                      </div>-->
+            <!-- <aura:if isTrue="{!v.billingObjList.length - 1 > idx}">
+              <div class="breakLine"></div>
+            </aura:if> -->
+          <!-- </aura:iteration> -->
+          <!-- </aura:if> -->
+          <div class="manager-wrap">
+            <div class="title">공급받는자 담당자</div>
+            <div class="manager-input">
+
+              <div class="input-wrap" style="width: 300px;">
+                <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Manager}" placeholder="이름" /> -->
+                 <div class="input-wrap-email">
+                  <lightning:input variant="label-hidden" value="{!v.billingObj.Email}" placeholder="E-mail"/>
+                 </div>
+                
+              </div>
+              <!-- <span>*메일 변경 시 위의 이메일 주소로 발송 됩니다.</span> -->
+
+              <div class="input-wrap" style="width: 300px;">
+                <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Manager2}" placeholder="이름"/> -->
+                 <div class="input-wrap-email">
+                  <lightning:input variant="label-hidden" value="{!v.billingObj.Email2}" placeholder="E-mail"/>
+                 </div>
+                
+              </div>
+              <!-- <span>*추가로 입력한 담당자에게 메일이 발송되며 추가 담당자는 수신승인 권한이 없습니다.</span> -->
+            </div>
+          </div>
+        </div>
+        <!-- 일반 전자세금계산서 -->
+        <div aura:id="Bilateral" class="hideCls">
+          <!-- <aura:if isTrue="{!v.isBilateral}"> -->
+            <!-- <aura:iteration items="{!v.billingObjList}" var="billingObj" indexVar="idx"> -->
+            <div class="table-wrap">
+              <!-- 전체 테이블 -->
+              <table>
+                <tr>
+                  <!-- Table 1 -->
+                  <td colspan="2">
+                    <table>
+                      <tr>
+                        <td rowspan="3" colspan="7" class="title">
+                          <aura:if isTrue="{!v.targetValue == 'originTax'}">
+                            <div style="float: left; padding-left: 2rem; margin-top: 0.4rem;">전자세금계산서</div>
+                            <div style="float: right; padding-right: 2rem;">
+                              <span>공급자</span>
+                              <span>&#40;보관용&#41;</span>
+                            </div>
+                          </aura:if>
+                          <aura:if isTrue="{!v.targetValue == 'finalTax'}">
+                            <div style="float: left; padding-left: 2rem; margin-top: 0.4rem;">수정 전자세금계산서</div>
+                            <div style="float: right; padding-right: 2rem;">
+                              <span>공급자</span>
+                              <span>&#40;보관용&#41;</span>
+                            </div>
+                          </aura:if>
+                        </td>
+                        <td style="color: #e66464; font-weight: bold; width: 6rem; text-align: center;">승인번호</td>
+                        <!-- <td>{!v.billingObj.BillingNumber}</td> -->
+                        <td>{!v.samartBillingNumber}</td>
+                      </tr>
+                      <aura:if isTrue="{!v.targetValue == 'finalTax'}">
+                        <tr>
+                          <td style="color: #e66464; font-weight: bold; width: 6rem; text-align: center;">당초승인번호</td>
+                          <td>{!v.issuedId}</td>
+                        </tr>
+                      </aura:if>
+                      <tr>
+                        <td style="color: #e66464; font-weight: bold; width: 6rem; text-align: center;">관리번호</td>
+                        <td></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 2-1, 2-2 -->
+                  <td colspan="2">
+                    <table>
+                      <tr>
+                        <th rowspan="4" style="width: 1.5rem;">공급자</th>
+                        <th>등록번호</th>
+                        <td colspan="3" style="text-align: center; font-weight: bold;">
+                          {!v.billingObj.GroupM.BusinessNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.BusinessNumber}" /> -->
+                        </td>
+
+                        <th rowspan="4" style="width: 1.5rem;">공급받는자</th>
+                        <th>등록번호</th>
+                        <td colspan="3" style="text-align: center; font-weight: bold;">
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                            {!v.billingObj.Vendor.BusinessNumber}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.BusinessNumber}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.BusinessNumber}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.BusinessNumber}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>상호&#40;법인명&#41;</th>
+                        <td>
+                          {!v.billingObj.GroupM.Name}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Name}" /> -->
+                        </td>
+                        <th>성명</th>
+                        <td style="width: 7rem;">
+                          {!v.billingObj.GroupM.Manager}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Manager}" /> -->
+                        </td>
+
+                        <th>상호&#40;법인명&#41;</th>
+                        <td>
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                            {!v.billingObj.Vendor.Name}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Name}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.Name}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Name}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <th>성명</th>
+                        <td style="width: 7rem;">
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                            {!v.billingObj.Vendor.CEO}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.CEO}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.CEO}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.CEO}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>사업장 주소</th>
+                        <td>
+                          {!v.billingObj.GroupM.Address}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Address}" /> -->
+                          <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.GroupM.Address}" /> -->
+                        </td>
+                        <th>종사업장번호</th>
+                        <td>
+                          {!v.billingObj.GroupM.PlaceNumber}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.PlaceNumber}" /> -->
+                        </td>
+
+                        <th>사업장 주소</th>
+                        <td>
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                              {!v.billingObj.Vendor.Address}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Address}" /> -->
+                            <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Vendor.Address}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.Address}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Address}" /> -->
+                              <!-- <lightning:textarea variant="label-hidden" value="{!v.billingObj.Client.Address}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <th>종사업장번호</th>
+                        <td>
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                            {!v.billingObj.Vendor.PlaceNumber}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.PlaceNumber}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.PlaceNumber}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.PlaceNumber}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>업태</th>
+                        <td>
+                          {!v.billingObj.GroupM.Industry}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.Industry}" /> -->
+                        </td>
+                        <th>종목</th>
+                        <td>
+                          {!v.billingObj.GroupM.IndustryDetail}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.GroupM.IndustryDetail}" /> -->
+                        </td>
+
+                        <th>업태</th>
+                        <td>
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                            {!v.billingObj.Vendor.Department}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Department}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.Department}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Department}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <th>종목</th>
+                        <td>
+                          <aura:if isTrue="{!v.billingObj.customerType == 'Vendor'}">
+                            {!v.billingObj.Vendor.Industry}
+                            <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Vendor.Industry}" /> -->
+                            <aura:set attribute="else">
+                              {!v.billingObj.Client.Industry}
+                              <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Client.Industry}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 2-3 -->
+                  <td colspan="2">
+                    <table>
+                      <tr>
+                        <th style="width: 10.1rem">작성일자</th>
+                        <th>공급가액</th>
+                        <th>세 액</th>
+                      </tr>
+                      <tr>
+                        <td style="min-width: 7.5rem;">
+                          {!v.billingObj.RequestDate}
+                          <!-- <ui:inputDate value="{!v.billingObj.RequestDate}" displayDatePicker="true" format="yyyy-MM-dd"
+                            change="{!c.onChangeReqDate}" /> -->
+                        </td>
+                          <td style="text-align: end;">
+                            <!-- {!v.billingObj.TotAmount} -->
+                              <lightning:formattedNumber value="{!v.billingObj.TotAmount}"/>
+                          </td>
+                          <td style="text-align: end;">
+                            <!-- {!v.billingObj.TotTax} -->
+                              <lightning:formattedNumber value="{!v.billingObj.TotTax}"/>
+                          </td>
+                      </tr>
+                      <tr>
+                        <th>수정사유</th>
+                        <td colspan="2">
+                          {!v.billingObj.AmendTxt}
+                          <!-- <lightning:select value="{!v.billingObj.AmendCode}" variant="label-hidden">
+                            <option value=""></option>
+                            <option value="01">기재사항의 착오·정정</option>
+                            <option value="02">공급가액 변동</option>
+                            <option value="03">환입</option>
+                            <option value="04">계약의 해제</option>
+                            <option value="05">내국신용장 사후 개설</option>
+                            <option value="06">착오에 의한 이중발생</option>
+                          </lightning:select> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th style="width: 5rem;">비고 1</th>
+                        <td colspan="2">
+                          {!v.billingObj.Description1}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Description1}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th style="width: 5rem;">비고 2</th>
+                        <td colspan="2">
+                          {!v.billingObj.Description2}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Description2}" /> -->
+                        </td>
+                      </tr>
+                      <tr>
+                        <th style="width: 5rem;">비고 3</th>
+                        <td colspan="2">
+                          {!v.billingObj.Description3}
+                          <!-- <lightning:input variant="label-hidden" value="{!v.billingObj.Description3}" /> -->
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 5 -->
+                  <td colspan="2">
+                    <table class="table5">
+                      <tr>
+                        <th style="width: 3% !important;">월</th>
+                        <th style="width: 3% !important;">일</th>
+                        <th style="width: fit-content !important;">품목</th>
+                        <th style="width: 8% !important;">규격</th>
+                        <th style="width: 7% !important;">수량</th>
+                        <th style="width: 7% !important;">단가</th>
+                        <th>공급가액</th>
+                        <th>세액</th>
+                        <th style="width: fit-content !important;">비고</th>
+                      </tr>
+                      <aura:iteration items="{!v.billingObj.BillingDetails}" var="item">
+                        <tr>
+                          <td style="text-align: center !important;">{!v.billingObj.RequestMonth}</td>
+                          <td style="text-align: center !important;">{!v.billingObj.RequestDay}</td>
+                          <td>
+                            {!item.ItemName}
+                            <!-- <lightning:input variant="label-hidden" value="{!item.ItemName}" /> -->
+                          </td>
+                          <td>{!item.Name}</td>
+                          <td style="text-align: center;">1</td>
+                          <td></td>
+                          <td style="text-align: end;">
+                            <lightning:formattedNumber value="{!item.CommissionForBilling}" />
+                            <!-- {!item.CommissionForBilling} -->
+                              <!-- <lightning:formattedNumber value="{!item.CommissionForBilling}" /> -->
+                            <!--<lightning:input variant="label-hidden" type="number"
+                              value="{!item.CommissionForBilling}" />-->
+                          </td>
+                          <td style="text-align: end;">
+                            <lightning:formattedNumber value="{!item.Tax}" />
+                            <!-- {!item.Tax} -->
+                            <!-- <lightning:formattedNumber value="{!item.Tax}" /> -->
+                            <!--<lightning:input variant="label-hidden" type="number" value="{!item.Tax}" />-->
+                          </td>
+                          <td>
+                            {!item.InvoiceDescription}
+                            <!-- <lightning:input variant="label-hidden" value="{!item.InvoiceDescription}" /> -->
+                          </td>
+                        </tr>
+                      </aura:iteration>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <!-- Table 6 -->
+                  <td colspan="2">
+                    <table class="table6">
+                      <tr>
+                        <th>합계금액</th>
+                        <th>현 금</th>
+                        <th>수 표</th>
+                        <th>어 음</th>
+                        <th>외상미수금</th>
+                        <td rowspan="2">
+                          <div class="last-cell">
+                            <span>이 금액을</span>
+                            <p>
+                              <span aura:id="Bilateral_receipt" class="{!v.billingObj.ReceiptOption == '01' ? 'checked' : ''}">
+                                <a style="color:black" id="receiptOption" onclick="{!c.onChangeReceipt}">영수</a>
+                              </span>
+                              <span aura:id="Bilateral_bill" class="{!v.billingObj.ReceiptOption == '02' ? 'checked' : ''}">
+                                <a style="color:black" id="billOption" onclick="{!c.onChangeReceipt}">청구</a>
+                              </span>
+                            </p>
+                            <span>함</span>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="text-align: end; height: 2rem;">
+                          <!-- {!v.billingObj.TotCost} -->
+                          <lightning:formattedNumber value="{!v.billingObj.TotCost}" />
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="manager-wrap">
+              <div class="title">공급받는자 담당자</div>
+              <div class="manager-input">
+
+                <div class="input-wrap">
+                  <lightning:input variant="label-hidden" value="{!v.billingObj.Manager}" placeholder="이름" />
+                  <div class="input-wrap-email">
+                    <lightning:input style="width: 300px;" variant="label-hidden" value="{!v.billingObj.Email}" placeholder="E-mail"/>
+                  </div>
+                  
+                </div>
+                <!-- <span>*메일 변경 시 위의 이메일 주소로 발송 됩니다.</span> -->
+
+                <div class="input-wrap">
+                  <lightning:input variant="label-hidden" value="{!v.billingObj.Manager2}" placeholder="이름"/>
+                  <div class="input-wrap-email">
+                    <lightning:input style="width: 300px;" variant="label-hidden" value="{!v.billingObj.Email2}" placeholder="E-mail"/>
+                  </div>
+                  
+                </div>
+                <!-- <span>*추가로 입력한 담당자에게 메일이 발송되며 추가 담당자는 수신승인 권한이 없습니다.</span> -->
+              </div>
+            </div>
+            <!--<div class="table-password">
+                            <lightning:input type="password" label="Password" name="password" placeholder="Enter Password" />
+                        </div>-->
+          <!-- </aura:iteration> -->
+          <!-- </aura:if> -->
+          <!-- <lightning:input variant="label-hidden" value="{}" /> -->
+
+        </div>
+
+      </div>
+      <!-- <c:billingCancelBtn isHidden="{!v.isCancelHidden}" billingDetailIDS="{!v.billingDetailIDS}" /> -->
+    </lightning:card>
+
+  </aura:set>
+
+  <aura:set attribute="footer">
+
+    <div class="cancel-next">
+      <aura:if isTrue="{!v.billingStatus == 'Billing Accepted'}">
+        <lightning:button label="Cancel Tax" onclick="{!c.onClickCancelTax}" />
+      </aura:if>
+      <lightning:button aura:Id="sendBtn" variant="brand" label="Send" onclick="{!c.onClickSend}" />
+    </div>
+
+    <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.onClickClose}" />
+
+  </aura:set>
+
+</c:JntModalCmp>
+
+</aura:component>

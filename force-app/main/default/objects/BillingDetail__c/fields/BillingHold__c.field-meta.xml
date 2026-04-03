@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BillingHold__c</fullName>
+    <description>MDF BOOK_Billing_Hold
+IF Billing type이 accrual일 경우, Billing Hold : True
+IF Billing type이 billing일 경우, Billing Hold : False
+IF Billing type이 prebill일 경우, Billing Hold : True</description>
+    <formula>IF(ISPICKVAL(BillingType__c,&apos;Accrual&apos;), true, (IF(ISPICKVAL(BillingType__c,&apos;Billing&apos;), false, (IF(ISPICKVAL(BillingType__c,&apos;Prebill&apos;), true, false)))))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Billing Hold</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

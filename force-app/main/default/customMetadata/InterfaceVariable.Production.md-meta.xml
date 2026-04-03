@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Production</label>
+    <protected>false</protected>
+    <values>
+        <field>GroupMAddress__c</field>
+        <value xsi:type="xsd:string">서울특별시 용산구 한강대로 372 (동자동, KDB 생명타워)</value>
+    </values>
+    <values>
+        <field>GroupMBusinessNumber__c</field>
+        <value xsi:type="xsd:string">1078651949</value>
+    </values>
+    <values>
+        <field>GroupMCertNumber__c</field>
+        <value xsi:type="xsd:string">41000008</value>
+    </values>
+    <values>
+        <field>GroupMCode__c</field>
+        <value xsi:type="xsd:string">g04</value>
+    </values>
+    <values>
+        <field>GroupMIndustryDetail__c</field>
+        <value xsi:type="xsd:string">광고대행</value>
+    </values>
+    <values>
+        <field>GroupMIndustry__c</field>
+        <value xsi:type="xsd:string">서비스</value>
+    </values>
+    <values>
+        <field>GroupMManager__c</field>
+        <value xsi:type="xsd:string">MICHAEL FRANCIS BEECROFT</value>
+    </values>
+    <values>
+        <field>GroupMName__c</field>
+        <value xsi:type="xsd:string">더블유피피미디어코리아 주식회사 (WPP Media Korea Inc.)</value>
+    </values>
+    <values>
+        <field>GroupM_Place_Code__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>SmartBillAuthToken__c</field>
+        <value xsi:type="xsd:string">Mm9vYWFVRU9iVjEvdmszam9zT0pOb1hkRDRITFpDSUtiNWdyNEQ4M2lacFZ4d2ZreVNBcjZYeUZrdTEvYWRUUQo=</value>
+    </values>
+    <values>
+        <field>SmartBillDomain__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>isSandbox__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+</CustomMetadata>

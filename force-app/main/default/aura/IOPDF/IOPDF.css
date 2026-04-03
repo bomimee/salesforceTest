@@ -1,0 +1,47 @@
+.THIS .off{
+    display : none;
+}
+
+.THIS.off{
+    display : none;
+}
+.THIS .spinner-holder {
+    height : 100%;
+}
+.THIS.pdf-spinner{
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    display:block;
+}
+.THIS .spinner-select{
+    height: 500px;
+    top: 50%;
+    margin-top: -250px;
+}
+.THIS.edge-pdf iframe{
+    vertical-align:unset!important;
+}
+
+/* 모달 키우기 */
+
+.THIS .modal__container{
+    height: calc(100vh - 10rem) !important;
+    max-height: 100rem;
+    max-width: none !important;
+    width: 60% !important;
+}
+
+.THIS .modal__content{
+    padding-bottom: 0 !important;
+    flex: auto;
+}
+
+.THIS .frame_wrap{
+    height: 100%;
+}
+
+.THIS iframe{
+    height: calc(100vh - 20rem) !important;
+}

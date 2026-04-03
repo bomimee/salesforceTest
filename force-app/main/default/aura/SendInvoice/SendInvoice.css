@@ -1,0 +1,166 @@
+.THIS >div.sendInvoiceWrap{
+    position: relative;
+}
+
+.THIS .slds-spinner_container{
+    display : block;
+}
+
+/* .THIS .slds-spinner_container:has(.foldItem){
+    display : none;
+} */
+
+.THIS tbody{
+    position: relative;
+}
+
+.THIS .slds-modal__header{
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+}
+
+.THIS .body-form {
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+    max-height: 500px;
+    min-height: 300px;
+    position: relative;
+}
+
+.THIS .long-text .slds-textarea {
+    max-height: 120px;
+}
+
+.THIS .email-temp {
+    width: 100%;
+    min-height: 300px;
+    background-color: #fff;
+}
+ 
+
+.THIS .pillSize{
+	/* width:100%;  */
+    padding: 0.25rem;
+    justify-content: flex-start;
+    min-height: calc(1.875rem + ( 1px * 2 )); 
+} 
+.THIS .pillSize .slds-pill__remove {
+    margin-left: auto;
+}
+
+/* 2023 08 17 Hyerin Ro */
+
+.THIS .file_upload-btn .slds-form-element__label:empty{
+    display: none;
+}
+
+.THIS .file_upload-btn .slds-form-element__control{
+    margin-bottom: 0.75rem;
+}
+
+.THIS .foldItem .descriptionLabel .slds-form-element__label:empty{
+    /* 2023-10-17 Subject Label 사라지는 현상 해결 */
+    display: inline !important;
+}
+
+.THIS .footer-box .up-button{
+    position: relative;
+    text-align: center;
+    border: 1px solid #747474;
+    color: rgb(255, 255, 255);
+    border-radius: 0.25rem;
+    line-height: 1.875rem;
+    background-color: #fff;
+    padding: 0 0.5rem;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.THIS .footer-box .up-button:hover{
+    background-color: rgb(243, 243, 243);
+}
+
+.THIS .footer-box{
+    display: flex;
+    justify-content: space-between;
+}
+
+.THIS .foldItem{
+    display: block;
+    /* height: 20.5rem; */
+    /* height: 100%; */
+    /* transition: 0.35s linear; */
+}
+
+.THIS .foldItem.fold{
+    display: none;
+    /* height: 0; */
+    /* opacity: 0; */
+}
+
+.THIS .bodyWrap{
+    display: flex;
+    flex-direction: column;
+}
+
+/* 2023-09-11 Hyerin Ro - Input Help Text */
+
+.THIS .bodyWrap .input-wrap .label{
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 2px;
+}
+.THIS .bodyWrap .input-wrap .label span{
+    color: #444;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.THIS .modal__container {    
+    min-width: 73rem;
+    height: calc(104vh - 6rem) !important;
+    max-height: 100rem;
+    max-width: none !important;
+    width: 60% !important;
+}
+
+.THIS.cJntModalCmp .modal:has(.invoiceRadio) {
+    background-color: rgba(0,0,0,0);
+}
+.THIS .modal__container:has(.invoiceRadio) {
+    width: 100% !important;
+}
+.THIS.cJntModalCmp .modal:has(.invoiceRadioFee) {
+    background-color: rgba(0,0,0,0);
+}
+.THIS .modal__container:has(.invoiceRadioFee) {
+    width: 100% !important;
+}
+.THIS .invoiceRadio {
+    display: flex;
+
+    padding-left: 1rem;
+    justify-content: space-around;
+    
+}
+.THIS .invoiceRadioFee {
+    display: flex;
+
+    padding-left: 1rem;
+    justify-content: space-around;
+}
+.THIS .invoiceRadio .slds-form-element__control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+/* modal close btn */
+.THIS .modal .modal__closeBtn {
+    /* background-color: rgba(0,0,0,0); */
+    display: none;
+}

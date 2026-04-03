@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IPTV</fullName>
+    <active>true</active>
+    <label>IPTV</label>
+    <picklistValues>
+        <picklist>ACType__c</picklist>
+        <values>
+            <fullName>On Gross</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>On Net</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>IsApproval__c</picklist>
+        <values>
+            <fullName>false</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>true</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>MediaType__c</picklist>
+        <values>
+            <fullName>CATV-WPP Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>CIS Fee %28Choreograph Intelligence Services%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cable TV</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Content and Production</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Content-GOAT</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Digital Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Digital_Non Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fee %28unrelated to digital media type%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fee %28unrelated to media type%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Magazine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Newspaper</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>OOH-WPP Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outdoor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Programmatic</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RDT Fee %28DIgital%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>RDT Fee %28Traditional%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Radio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>SEO</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Search</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Social Non Biddable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>TV</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>eCommerce on platform</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>OrderRequestCan__c</picklist>
+        <values>
+            <fullName>BeforeApprovalRequest</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>BuyerApprovalInProgress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ManagerApprovalInProgress</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>OrderRequestNotiStatus__c</picklist>
+        <values>
+            <fullName>ApprovedBuyerSendAlert</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ApprovedManagerSendAlert</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>BeforeAlert</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>ReuqestBuyerSendAlert</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>ReuqestManagerSendAlert</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>PartnerType__c</picklist>
+        <values>
+            <fullName>On Gross</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>On Net</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status__c</picklist>
+        <values>
+            <fullName>Canceled</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Draft</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Estimate</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>In Progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Revising</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>TaxBillingType__c</picklist>
+        <values>
+            <fullName>Consignment</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

@@ -1,0 +1,67 @@
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global" controller="ApprovalController">
+
+    <ltng:require styles="/resource/QuickActionWithoutFooter"/>
+    <lightning:notificationsLibrary aura:id="notifLib"/>
+
+    <aura:attribute name="approverId" type="String" default=""/>
+    <aura:attribute name="approverName" type="String" default=""/>
+
+    <aura:attribute name="comments" type="String" default=""/> 
+
+    <aura:attribute name="approverDisplay" type="Boolean" default="false"/>
+    <aura:attribute name="submitDisabled" type="Boolean" default="true"/>
+
+    <aura:attribute name="supRoleUsers" type="User[]" default="[]"/>
+    <aura:attribute name="selectedApprover" type="List" default="[]"/>
+    <aura:attribute name="pillItems" type="List" default="[]"/>
+
+    <aura:attribute name="selectedUser" type="sObject" default="{}"/>
+    <!--<aura:handler name="change" value="{!v.selectedUser }" action="{! c.handleUserInputData }"/>-->
+
+
+
+    <aura:attribute name="errorMessage" type="String" default=""/>
+    <aura:attribute name="errorLevel" type="String" default=""/>
+
+   
+    <!--<lightning:spinner aura:id="mySpinner" variant="brand" />-->
+    
+
+
+    <section role="dialog" tabindex="-1" aura:id="Modalbox" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+        <div class="slds-modal__container slds-col slds-size_1-of-1 slds-small-size_1-of-1 slds-medium-size_1-of-1">
+            <header class="slds-modal__header">
+                <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Submit For Approval</h2> 
+            </header> 
+            <div class="slds-modal__content slds-p-around_medium " id="modal-content-id-1">
+                <div class="slds-grid slds-wrap"> 
+            <div class="slds-col slds-size_1-of-1 slds-small-size_1-of-1 slds-medium-size_1-of-1 slds-p-right_xx-small" >
+                <c:Lookup aura:Id="customLookup" 
+                                objectType="User"
+                                label="Approver"
+                                selectedRecordId="{!v.approverId}"
+                                selectedRecordTitle="{!v.approverName}"
+                                selectedRecord="{!v.selectedUser}"
+                                readOnly="false"
+                                showFiveRecent="true" widthPX=""
+                                objectIconPath="standard:user"
+                                >
+                        </c:Lookup>
+            </div> 
+                        <div class="slds-col slds-size_1-of-1 slds-small-size_1-of-1 slds-medium-size_1-of-1 inputArea">
+                            <lightning:textarea name="comment" label="Comments" value="{!v.comment}" placeholder="type here..." />
+                        </div>
+                 </div>
+                <div class="slds-grid slds-m-around_x-small">
+                    <div class="slds-col slds-clearfix">
+                        <div class="slds-m-top_x-large slds-float_right"> 
+                            
+                            <lightning:button class=" slds-m-right_x-small slds-button slds-button_neutral" label="Cancel" onclick="{!c.handleCancel }"/> 
+                            <lightning:button class="slds-button slds-button_neutral" variant="brand" label="Submit" onclick="{!c.handleSubmit}" />
+                        </div> 
+                    </div>
+                </div>
+                </div>
+        </div>
+    </section>
+</aura:component>

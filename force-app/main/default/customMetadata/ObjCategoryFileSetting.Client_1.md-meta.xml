@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Client (1)</label>
+    <protected>false</protected>
+    <values>
+        <field>Category__c</field>
+        <value xsi:type="xsd:string">사업자등록증,광고대행계약서,신용분석보고서,Client Audit Trail Report</value>
+    </values>
+    <values>
+        <field>Expected_Annual_Revenue__c</field>
+        <value xsi:type="xsd:string">1</value>
+    </values>
+    <values>
+        <field>SObject__c</field>
+        <value xsi:type="xsd:string">Client__c</value>
+    </values>
+</CustomMetadata>

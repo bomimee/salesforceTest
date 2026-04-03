@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsMerged__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True이면 Billing의 Invoice &amp; 세금계산서 발행시 Detail 단위로 쪼개지지 않고 하나로 병합되어 보여진다.</description>
+    <label>Is Merged</label>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

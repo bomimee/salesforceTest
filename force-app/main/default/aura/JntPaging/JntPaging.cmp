@@ -1,0 +1,118 @@
+<aura:component implements="flexipage:availableForAllPageTypes" access="global">
+  <aura:attribute name="records" type="List" default="[]" />
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+
+  <!-- ページごと行数 -->
+  <aura:attribute name="pageRows" type="Integer" default="10" />
+  <aura:attribute name="pageRowsOK" type="Integer" default="10" />
+  <!-- 行総数 -->
+  <aura:attribute name="rowsTotal" type="Integer" default="0" />
+  <!-- 今のページ数 -->
+  <aura:attribute name="pageNo" type="Integer" default="0" />
+  <!-- ページ総数 -->
+  <aura:attribute name="pageNoTotal" type="Integer" default="0" />
+  <!-- 遷移ページ総数 -->
+  <aura:attribute name="gotoPageNo" type="Integer" default="1" />
+  <!-- ホットキー使用するかどうか -->
+  <aura:attribute name="accesskeyEnAble" type="Boolean" default="true" />
+  <!-- ホットキー使用するかどうか -->
+  <aura:attribute name="orderEnAble" type="Boolean" default="false" />
+  <!-- 改ページする場合、Callback -->
+  <aura:registerEvent name="pageChangeCallback" type="c:JntPagingEvent" />
+
+  <aura:handler name="init" value="{!this}" action="{!c.doRecordsChange}" />
+  <aura:handler name="change" value="{!v.records}" action="{!c.doRecordsChange}" />
+
+  <div>
+    <div class="slds-grid slds-gutters controlArea">
+      <div class="slds-col" style="text-align: left;padding-top: .3rem;">
+        {!v.pageNo}&nbsp;&nbsp;/&nbsp;&nbsp;{!v.pageNoTotal}&nbsp;&nbsp;page&nbsp;&nbsp;&nbsp;&nbsp;
+        <lightning:formattedNumber value="{!v.rowsTotal}" />&nbsp;&nbsp;results&nbsp;&nbsp;&nbsp;&nbsp;
+        <aura:if isTrue="{!v.orderEnAble}">
+          <lightning:button accesskey="{!v.accesskeyEnAble ? 'u' : ''}" label="⇧" variant="base" class="unDown"
+            onclick="{!c.doRecordUp}" />
+          <lightning:button accesskey="{!v.accesskeyEnAble ? 'd' : ''}" label="⇩" variant="base" class="unDown"
+            onclick="{!c.doRecordDown}" />
+        </aura:if>
+      </div>
+
+      <div class="slds-col">
+        <div class="slds-grid slds-grid_align-center">
+          <div class="slds-col" style="padding-right: .25rem;">
+            <lightning:input type="number" value="{!v.pageRows}" class="numberInp" label="" variant="label-hidden"
+              min="1" max="100" />
+          </div>
+          <div class="slds-col" style="padding-left: .25rem;">
+            <lightning:button label="OK" onclick="{!c.doPageRowsChange}" />
+          </div>
+        </div>
+      </div>
+      <div class="slds-col">
+        <div class="slds-grid slds-grid_align-end">
+          <div class="slds-col">
+            <lightning:button accesskey="{!v.accesskeyEnAble ? 'v' : ''}" label="&lt;&lt;" variant="base"
+              onclick="{!c.gotoFirstPage}" />
+            <lightning:button accesskey="{!v.accesskeyEnAble ? 'p' : ''}" label="&lt;" variant="base"
+              onclick="{!c.gotoPrePage}" />
+          </div>
+          <div class="slds-col" style="padding-right: .25rem;">
+            <lightning:input type="number" value="{!v.gotoPageNo}" class="numberInp" label="" variant="label-hidden"
+              min="1" />
+          </div>
+          <div class="slds-col" style="padding-left: .25rem;">
+            <lightning:button label="GO" onclick="{!c.gotoThePage}" />
+          </div>
+          <div class="slds-col">
+            <lightning:button accesskey="{!v.accesskeyEnAble ? 'n' : ''}" label="&gt;" variant="base"
+              onclick="{!c.gotoNextPage}" />
+            <lightning:button accesskey="{!v.accesskeyEnAble ? 'l' : ''}" label="&gt;&gt;" variant="base"
+              onclick="{!c.gotoLastPage}" />
+          </div>
+        </div>
+      </div>
+    </div>
+    {!v.body}
+
+    <div class="slds-grid slds-gutters controlArea">
+      <div class="slds-col" style="text-align: left;padding-top: .3rem;">
+        {!v.pageNo}&nbsp;&nbsp;/&nbsp;&nbsp;{!v.pageNoTotal}&nbsp;&nbsp;page&nbsp;&nbsp;&nbsp;&nbsp;
+        <lightning:formattedNumber value="{!v.rowsTotal}" />&nbsp;&nbsp;results&nbsp;&nbsp;&nbsp;&nbsp;
+        <aura:if isTrue="{!v.orderEnAble}">
+          <lightning:button label="⇧" variant="base" class="unDown" onclick="{!c.doRecordUp}" />
+          <lightning:button label="⇩" variant="base" class="unDown" onclick="{!c.doRecordDown}" />
+        </aura:if>
+      </div>
+      <div class="slds-col">
+        <div class="slds-grid slds-grid_align-center">
+          <div class="slds-col" style="padding-right: .25rem;">
+            <lightning:input type="number" value="{!v.pageRows}" class="numberInp" label="" variant="label-hidden"
+              min="1" max="100" />
+          </div>
+          <div class="slds-col" style="padding-left: .25rem;">
+            <lightning:button label="OK" onclick="{!c.doPageRowsChange}" />
+          </div>
+        </div>
+      </div>
+      <div class="slds-col">
+        <div class="slds-grid slds-grid_align-end">
+          <div class="slds-col">
+            <lightning:button label="&lt;&lt;" variant="base" onclick="{!c.gotoFirstPage}" />
+            <lightning:button label="&lt;" variant="base" onclick="{!c.gotoPrePage}" />
+          </div>
+          <div class="slds-col" style="padding-right: .25rem;">
+            <lightning:input type="number" value="{!v.gotoPageNo}" class="numberInp" label="" variant="label-hidden"
+              min="1" />
+          </div>
+          <div class="slds-col" style="padding-left: .25rem;">
+            <lightning:button label="GO" onclick="{!c.gotoThePage}" />
+          </div>
+          <div class="slds-col">
+            <lightning:button label="&gt;" variant="base" onclick="{!c.gotoNextPage}" />
+            <lightning:button label="&gt;&gt;" variant="base" onclick="{!c.gotoLastPage}" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</aura:component>

@@ -1,0 +1,92 @@
+.THIS .slds-modal__content {
+    position: relative;
+    height: 70vh !important;
+    background: #e9ecef;
+    padding: 0;
+}
+
+.THIS .mediaplan-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+.THIS .slds-modal__close modal__closeBtn{
+    display:none !important;
+}
+
+
+.THIS .btn {
+    width: 0.1rem; 
+    margin-left: -1rem;
+    padding-right: 0.5rem;
+}
+
+.THIS .display-grid {
+    display: grid;
+}
+
+.THIS tbody .slds-form-element label {
+    display: none;
+}
+
+.THIS .slds-modal__content .plan-for-order1 {
+    
+    border: 1px solid #fff;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 1rem;
+    box-shadow: 0 1px 0px rgba(0,0,0,0.16), 0 1px 4px rgba(0,0,0,0.23);
+}
+
+.THIS .slds-modal__content .plan-for-order1 table {
+   border: 1px solid #adb5bd;
+    margin-bottom: 0.5rem;
+}
+
+.THIS table thead tr th {
+    background: #e9ecef;
+    color: #0053b4;
+}
+
+.THIS .slds-fade-in-open{
+    margin-top: 45px;
+    margin-bottom: 45px;
+}
+
+.THIS .uploadBtn{
+    width: 200px;
+    font-size: 15px;
+}
+
+
+.THIS .slds-lookup__menu {
+    width: 14rem;
+}
+.THIS .slds-modal__container {
+    width: 100%;
+    height: 100%;
+}
+.THIS .slds-modal {
+    height: 780px;
+    display: contents;
+}
+
+.THIS .mediaplan-info .info-content{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.THIS .text-wrapper {
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin: 1rem;
+    margin-top: 0;
+}
+
+.THIS .text-wrapper span {
+    line-height: 160%;
+    font-size: 1.2rem;
+    color: #c92a2a;
+}

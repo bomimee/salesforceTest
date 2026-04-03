@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>Client_New</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Client__c</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>Q_A_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Q_A__c</pageOrSobjectType>
+    </actionOverrides>
+    <brand>
+        <headerColor>#1E4C74</headerColor>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
+    </brand>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>WPP Media Korea</label>
+    <navType>Standard</navType>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Planner_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Planner Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Planner_Manager_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Planner Manager Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Planner_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Buying Planner</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Buyer_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Buyer Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Finance_Manager_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Finance Manager Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Buyer_Manager_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Buyer Manager Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>Finance_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Finance Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Client_Finance</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Client__c</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Finance Manager Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Client_Finance</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Client__c</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Finance Profile</profile>
+    </profileActionOverrides>
+    <profileActionOverrides>
+        <actionName>View</actionName>
+        <content>Client_Finance</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Client__c</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Admin</profile>
+    </profileActionOverrides>
+    <tabs>standard-home</tabs>
+    <tabs>Q_A__c</tabs>
+    <tabs>Search</tabs>
+    <tabs>Campaign</tabs>
+    <tabs>MediaPlan__c</tabs>
+    <tabs>Estimate__c</tabs>
+    <tabs>Order__c</tabs>
+    <tabs>IO__c</tabs>
+    <tabs>Billing__c</tabs>
+    <tabs>Client__c</tabs>
+    <tabs>Media__c</tabs>
+    <tabs>Vendor__c</tabs>
+    <tabs>MediaVendorMapping__c</tabs>
+    <tabs>Product__c</tabs>
+    <tabs>Agency_Commission__c</tabs>
+    <tabs>Media_Commission__c</tabs>
+    <tabs>IO_Generate__c</tabs>
+    <tabs>Employee__c</tabs>
+    <tabs>EmployeeHistory__c</tabs>
+    <tabs>MediaPlanHistory__c</tabs>
+    <tabs>Agency__c</tabs>
+    <tabs>MediaType__c</tabs>
+    <tabs>MediaSubtype__c</tabs>
+    <tabs>BillingDetail__c</tabs>
+    <tabs>InboundEmailHistory__c</tabs>
+    <tabs>MediaRegistration__c</tabs>
+    <tabs>SmartBill_Billing__c</tabs>
+    <tabs>SmartBill_Info__c</tabs>
+    <tabs>SmartBill_Billing_Details__c</tabs>
+    <tabs>MediaPlanDetail__c</tabs>
+    <tabs>standard-Event</tabs>
+    <tabs>MDFHistoryDetail__c</tabs>
+    <tabs>Media_Plan_Log__c</tabs>
+    <tabs>SendEmailLog__c</tabs>
+    <tabs>Public_Download_URL__c</tabs>
+    <tabs>MediaCode__c</tabs>
+    <tabs>Revise_History__c</tabs>
+    <tabs>BillingCreationLog__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>GroupM_Korea_Desktop_UtilityBar</utilityBar>
+</CustomApplication>

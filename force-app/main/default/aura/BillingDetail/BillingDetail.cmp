@@ -1,0 +1,1979 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 09-11-2025
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,force:hasRecordId" access="global"
+  controller="BillingController">
+  <aura:handler name="compEvent" event="c:BillingEvent" action="{!c.handleCmpEvent}" />
+  <aura:attribute name="billingDetailList" type="BillingDetail__c[]" default="[]" />
+
+  <!-- 改ページコントロール -->
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="20" />
+
+  <aura:attribute name="error" type="String" default="error" />
+  <aura:attribute name="billingDetailIDS" type="String" default="" />
+  <aura:attribute name="sendBillingDetailList" type="List" />
+  <aura:attribute name="targetValue" type="String" default="" />
+  <aura:attribute name="samartBillingNumber" type="String" default="" />
+  <aura:attribute name="fileList" type="List" />
+  <aura:attribute name="record" type="Object" />
+  <aura:attribute name="billingDetail" type="BillingDetail__c" />
+
+  <aura:attribute name="options" type="List" />
+  <aura:attribute name="defaultOption" type="String" default="none" />
+
+  <aura:attribute name="targetObj" type="Billing__c" default="{sobjectType:'Billing__c'}" />
+  <aura:attribute name="editUnable" type="Boolean" default="false" />
+  <aura:attribute name="isPng" type="Boolean" default="false" />
+  <aura:attribute name="isHidden" type="Boolean" default="True" />
+  <aura:attribute name="isReHidden" type="Boolean" default="True" />
+  <aura:attribute name="isCancelHidden" type="Boolean" default="True" />
+
+  <aura:attribute name="sortAsc" type="Boolean" default="true" />
+  <aura:attribute name="sortField" type="String" default="Media_Name__c" />
+  <aura:attribute name="isBillingAccepted" type="Boolean" default="true" />
+  <aura:attribute name="isFinance" type="Boolean" default="false" />
+  <aura:attribute name="isPlanner" type="Boolean" default="false" />
+  <aura:attribute name="isBuyer" type="Boolean" default="false" />
+  <aura:attribute name="isAllCheck" type="Boolean" default="false" />
+  <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalMC" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalAC" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalBC" type="Integer" default="0" />
+
+  <aura:attribute name="planTotalActualCost" type="Integer" default="0" />
+  <aura:attribute name="planTotalAgencyCommission" type="Integer" default="0" />
+  <aura:attribute name="planTotalMediaCommission" type="Integer" default="0" />
+  <aura:attribute name="isDisabled" type="Boolean" default="true" />
+  <aura:attribute name="isOpenPopUp" type="Boolean" default="false" />
+  <!-- <aura:attribute name="isCancelOpen" type="Boolean" default="false" />
+  <aura:attribute name="popUpComments" type="String" default="" />
+  <aura:attribute name="doApprChk" type="Boolean" default="false" /> -->
+
+  <aura:attribute name="resizeMouseDown" type="Boolean" default="false" description="마우스를 누른 상태" />
+  <aura:attribute name="resizeThWidth" type="Integer" default="0" description="변경할 th의 width" />
+  <aura:attribute name="resizeX" type="Integer" default="0" description="마우스 드래그 전 가로 위치" />
+  <aura:attribute name="resizeTargetId" type="String" default="" description="이벤트 타겟 Id" />
+  <aura:attribute name="mouseStart" type="string" />
+  <aura:attribute name="oldWidth" type="string" />
+
+  <!-- Sort -->
+  <aura:attribute name="sortDetailNo" type="Boolean" default="false" />
+  <aura:attribute name="sortMediaPlan" type="Boolean" default="false" />
+  <aura:attribute name="sortStartDate" type="Boolean" default="false" />
+  <aura:attribute name="sortEndDate" type="Boolean" default="false" />
+  <aura:attribute name="sortActualCost" type="Boolean" default="false" />
+  <aura:attribute name="sortBillingCTC" type="Boolean" default="false" />
+  <aura:attribute name="sortInvoiceRemark" type="Boolean" default="false" />
+  <aura:attribute name="sortMediaPlanDetail" type="Boolean" default="false" />
+  <aura:attribute name="isOrderBy" type="String" default="" />
+	<aura:attribute name="sortList" type="List" />
+	<aura:attribute name="isOpen" type="Boolean" default="false" />
+	<aura:attribute name="strOrderBy" type="String" default="" />
+	<aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.handleOrderBy}" />
+  <force:recordData aura:id="recordEditor" layoutType="FULL"
+    fields="['Name','Status__c','Estimate__r.Name', 'BillingForSystem__c','LoginUserRole__c', 'Campaign__r.RecordType.Name']"
+    recordId="{!v.recordId}" targetRecord="{!v.record}" targetFields="{!v.targetObj}" targetError="{!v.error}"
+    recordUpdated="{!c.handleRecordUpdated}" mode="VIEW" />
+
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <aura:handler event="c:FileUploadConfirmEvt" action="{!c.handleConfirm}" />
+  <aura:method name="deleteAction" action="{!c.deleteTarget}">
+    <aura:attribute name="delParam" type="Object" default="{}" />
+    <aura:attribute name="globalId" type="String" default="" />
+  </aura:method>
+  <aura:method name="actionRefresh" action="{!c.doRefresh}" />
+  <aura:handler name="init" value="{! this }" action="{!c.init}" />
+  <aura:html tag="style">
+
+    div.cBillingDetail {width:fit-content;}
+    <!-- file upload -->
+    .file_upload-btn {text-align:center;}
+    .file_upload-btn .slds-form-element .slds-form-element__label {display:none;}
+    .BD .slds-dropdown-trigger_click.slds-is-open .slds-dropdown {width:19rem;}
+    .BD .slds-datepicker thead>tr>th {text-align:center; padding:0 !important;}
+    .BD .slds-datepicker tbody>tr>td {text-align:center; padding:0 !important;}
+    <!-- modal 나올시 scroll 사라지게 -->
+    .slds-template__container:has(.cPopUpPage.cBillingDetail) {
+      <!-- overflow: hidden; -->
+    }
+  </aura:html>
+
+  <div>
+    <lightning:card iconName="custom:custom83">
+      <aura:set attribute="title">
+        <div style="font-weight:bold; font-size: 14px;
+    color: rgb(255, 0, 0);">Billing Detail ({!v.billingDetailList.length}) <span>&nbsp;&nbsp;&nbsp;* 거래명세표 업로드 후 승인절차를 진행해주세요.</span>
+        </div>
+      </aura:set>
+      <aura:set attribute="actions">
+        <lightning:button accesskey="s" iconName="utility:sort" name="Custom Sort" label="Custom Sort"
+          onclick="{!c.doSorting}" />
+        <aura:if isTrue="{!and(v.targetObj.Status__c == 'Actualized', v.isPlanner)}">
+          <lightning:button label="Credit Note" onclick="{!c.addLine}" />
+        </aura:if>
+
+        <lightning:button label="Send Tax" onclick="{!c.onClickSendTax}" class="sendTaxBtn" />
+
+        <aura:if isTrue="{!and(v.targetObj.Status__c == 'Billing Accepted',v.isFinance)}">
+          <lightning:button label="Cancel Tax" onclick="{!c.onClickCancelTax}" />
+        </aura:if>
+        <!-- <lightning:button label="Report" onclick="{!c.gotoReport}" /> -->
+        <lightning:button label="Refresh" iconName="utility:refresh" onclick="{!c.doRefresh}" />
+        <lightning:button label="Delete" variant="destructive" onclick="{!c.doDelete}"
+          disabled="{! OR(OR(v.targetObj.Status__c != 'Actualized', v.editUnable), v.isBuyer)}" />
+        <aura:if isTrue="{!v.targetObj.Status__c != 'Finance Approval'}">
+          <lightning:button label="Save" variant="brand" onclick="{!c.doSave}"
+            disabled="{! OR(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval'),AND(v.isFinance,v.isBuyer))}" />
+        </aura:if>
+        <aura:if isTrue="{!v.targetObj.Status__c == 'Finance Approval'}">
+          <lightning:button label="Save" variant="brand" onclick="{!c.doSave}"
+            disabled="{! v.targetObj.Status__c != 'Finance Approval'}" />
+        </aura:if>
+        <!-- <aura:if isTrue="{!v.targetObj.Status__c == 'Billing Accepted'}">
+          <lightning:button label="Cancel Billing" variant="destructive" onclick="{!c.doCancelBilling}"/>
+        </aura:if> -->
+      </aura:set>
+      <!-- disabled="{! OR(and(v.targetObj.Status__c != 'Actualized', v.isFinance),OR(v.isBuyer,AND(v.targetObj.Status__c != 'Actualized', v.isPlanner)))}" -->
+      <div style="border-top:1px solid #c0c0c0;padding:0.3rem 0.3rem 0rem;">
+        <div class="info-text" style="display: inline-table;">
+              <span style="padding-right: 2rem;">Selected Billing Details : {!v.selectedTotalRows}</span>
+              <span style="padding-right: 2rem;">Total Billing Cost : <lightning:formattedNumber value="{!v.selectedTotalBC}"/></span>
+              <span style="padding-right: 2rem;">Total Billing AC : <lightning:formattedNumber value="{!v.selectedTotalAC}"/></span>
+              <span style="padding-right: 2rem;">Total Billing MC : <lightning:formattedNumber value="{!v.selectedTotalMC}"/></span>
+              <span style="padding-right: 2rem;">Total Billing CTC : <lightning:formattedNumber value="{!v.selectedTotalCost}"/></span>
+            </div>
+        <c:NewJntPaging records="{!v.billingDetailList}" start="{!v.start}" end="{!v.end}" >
+          <div style="margin-top:0.2rem;">
+            <table data-name="detailTable"
+              class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered billingDetailTable">
+              <thead>
+                <tr class="slds-text-title_caps">
+                  <th scope="col" rowspan="2" style="width: 3.5rem;" class="checkbox">
+                    <ui:inputCheckbox aura:id="allCheck" change="{!c.onAllCheck}" value="{!v.isAllCheck}" />
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 5rem;" >
+                    <div class="slds-truncate" title="Row Order" style="text-transform:none; text-align:center;">
+                      Row Order                      
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 10rem;">
+                    <div class="slds-truncate" title="File" style="text-transform:none; text-align:center;">
+                    File
+                    <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                      <span class="slds-resizable__divider"></span>
+                    </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 6rem;">
+                    <div class="slds-truncate" title="Credit Note Tax" style="text-transform:none; text-align:center;">
+                    Credit Note <br /> Tax
+                    <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                      <span class="slds-resizable__divider"></span>
+                    </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 6rem;">
+                    <div class="slds-truncate" title="Tax Billing Type" style="text-transform:none; text-align:center;">
+                    Tax Billing Type
+                    <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                      <span class="slds-resizable__divider"></span>
+                    </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 10rem;">
+                    <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleMediaPlanSort}">
+                      <div class="slds-truncate" title="Merged Media Plan" style="text-transform:none; text-align:center;">
+                      Merged <br /> Media Plan
+                      <aura:if isTrue="{!v.sortMediaPlan}">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                            title='chevronup'>
+                          </lightning:icon>
+                        </span>
+                        <aura:set attribute="else">
+                          <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                              title='chevrondown'></lightning:icon>
+                          </span>
+                        </aura:set>
+                      </aura:if>
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- <th scope="col" rowspan="2" style="width: 8rem;">
+                    <div class="slds-truncate" title="BillingDetail No." style="text-transform:none; text-align:center;">
+                      BillingDetail No.
+                    </div>
+                  </th> -->
+
+                  <th scope="col" rowspan="2" style="width: 10rem;" class="slds-is-resizable">
+                    <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handlebillingDetailSort}">
+                      <div class="slds-truncate slds-resizable" title="BillingDetail No." style="text-transform:none; text-align:center;">
+                      BillingDetail No.
+                      <aura:if isTrue="{!v.sortDetailNo}">
+                        <span class="chevrondownBtn">
+                          <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                            title='chevronup'>
+                          </lightning:icon>
+                        </span>
+                        <aura:set attribute="else">
+                          <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                              title='chevrondown'></lightning:icon>
+                          </span>
+                        </aura:set>
+                      </aura:if>
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                      </div>
+                    </div>
+                  </th>
+                  
+                  <th scope="col" rowspan="2" style="width:7rem;">
+                    <div class="slds-truncate" title="Product" style="text-transform:none; text-align:center;">
+                      Product
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width:7rem;">
+                    <div class="slds-truncate" title="PO Number" style="text-transform:none; text-align:center;">
+                      PO Number
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width:7rem;">
+                    <div class="slds-truncate" title="Line Number" style="text-transform:none; text-align:center;">
+                      Line Number
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 7rem;">
+                    <div class="slds-truncate" title="Media Type"
+                      style="text-transform:none; text-align:center;">
+                      Media Type
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 7rem;">
+                    <div class="slds-truncate" title="Media"
+                      style="text-transform:none; text-align:center;">
+                      Media
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width:7rem;">
+                    <div class="slds-truncate" title="Media Product" style="text-transform:none; text-align:center;">
+                      Media Product
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 13rem;">
+                    <div class="slds-truncate" title="Vendor"
+                      style="text-transform:none; text-align:center;">
+                      Vendor
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 7rem;">
+                    <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleStartDateSort}">
+                      <div class="slds-truncate" title="Start Date" style="text-transform:none; text-align:center;">
+                        Start Date
+                        <aura:if isTrue="{!v.sortStartDate}">
+                          <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                              title='chevronup'>
+                            </lightning:icon>
+                          </span>
+                          <aura:set attribute="else">
+                            <span class="chevrondownBtn">
+                              <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                title='chevrondown'></lightning:icon>
+                            </span>
+                          </aura:set>
+                        </aura:if>
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 7rem;">
+                    <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleEndDateSort}">
+                      <div class="slds-truncate" title="End Date" style="text-transform:none; text-align:center;">
+                        End Date
+                        <aura:if isTrue="{!v.sortEndDate}">
+                          <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                              title='chevronup'>
+                            </lightning:icon>
+                          </span>
+                          <aura:set attribute="else">
+                            <span class="chevrondownBtn">
+                              <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                title='chevrondown'></lightning:icon>
+                            </span>
+                          </aura:set>
+                        </aura:if>
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </div>
+                  </th>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 8rem;">
+                      <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleActualCostSort}">
+                        <div class="slds-truncate" title="Actual Cost"
+                          style="text-transform:none; text-align:center;">
+                          Actual Cost
+                          <aura:if isTrue="{!v.sortActualCost}">
+                            <span class="chevrondownBtn">
+                              <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                                title='chevronup'>
+                              </lightning:icon>
+                            </span>
+                            <aura:set attribute="else">
+                              <span class="chevrondownBtn">
+                                <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                  title='chevrondown'></lightning:icon>
+                              </span>
+                            </aura:set>
+                          </aura:if>
+                          <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                            <span class="slds-resizable__divider"></span>
+                          </span>
+                        </div>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                    <th scope="col" rowspan="2" style="width: 13rem;">
+                      <div class="slds-truncate" title="Actual Agency Commission"
+                        style="text-transform:none; text-align:center;">
+                        Actual Agency Commission
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 8rem;">
+                      <div class="slds-truncate" title="Billing Cost"
+                        style="text-transform:none; text-align:center;">
+                        Billing Cost
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                    <th scope="col" rowspan="2" style="width: 13rem;">
+                      <div class="slds-truncate" title="Billing Agency Commission"
+                        style="text-transform:none; text-align:center;">
+                        Billing Agency Commission
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 9rem;">
+                      <div class="slds-truncate" title="Actual AC Amount"
+                        style="text-transform:none; text-align:center;">
+                        Actual AC Amount
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 9rem;">
+                      <div class="slds-truncate" title="Billing AC Amount"
+                        style="text-transform:none; text-align:center;">
+                        Billing AC Amount
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 9rem;">
+                      <div class="slds-truncate" title="Actual MC Amount"
+                        style="text-transform:none; text-align:center;">
+                        Actual MC Amount
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 9rem;">
+                      <div class="slds-truncate" title="Billing MC Amount"
+                        style="text-transform:none; text-align:center;">
+                        Billing MC Amount
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <!-- <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 9rem;">
+                      <div class="slds-truncate" title="Media Comm Refundable"
+                        style="text-transform:none; text-align:center;">
+                        Media Comm Refundable
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if> -->
+                  <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                    <th scope="col" rowspan="2" style="width: 7rem;">
+                      <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleBillingCTCSort}">
+                        <div class="slds-truncate" title="Billing CTC" style="text-transform:none; text-align:center;">
+                          Billing CTC
+                          <aura:if isTrue="{!v.sortBillingCTC}">
+                            <span class="chevrondownBtn">
+                              <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                                title='chevronup'>
+                              </lightning:icon>
+                            </span>
+                            <aura:set attribute="else">
+                              <span class="chevrondownBtn">
+                                <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                  title='chevrondown'></lightning:icon>
+                              </span>
+                            </aura:set>
+                          </aura:if>
+                          <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                            <span class="slds-resizable__divider"></span>
+                          </span>
+                        </div>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <aura:if isTrue="{!v.isPng}" >
+                    <th scope="col" rowspan="2" style="width: 9rem;">
+                      <div class="slds-truncate" title="Remark" style="text-transform:none; text-align:center;">
+                        P&amp;G narration                        
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </th>
+                  </aura:if>
+                  <th scope="col" rowspan="2" style="width: 9rem;">
+                    <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleInvoiceRemarkSort}">
+                      <div class="slds-truncate" title="Remark" style="text-transform:none; text-align:center;">
+                        Invoice Remark
+                        <aura:if isTrue="{!v.sortInvoiceRemark}">
+                          <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                              title='chevronup'>
+                            </lightning:icon>
+                          </span>
+                          <aura:set attribute="else">
+                            <span class="chevrondownBtn">
+                              <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                title='chevrondown'></lightning:icon>
+                            </span>
+                          </aura:set>
+                        </aura:if>
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 9rem;">
+                    <div class="slds-truncate" title="Description" style="text-transform:none; text-align:center;">
+                      Description (Fee)
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 12rem;">
+                    <div class="slds-truncate" title="Media cost narration"
+                      style="text-transform:none; text-align:center;">
+                      Media cost narration
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 14rem;">
+                    <div class="slds-truncate" title="Agency commission narration"
+                      style="text-transform:none; text-align:center;">
+                      Agency commission narration
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 14rem;">
+                    <div class="slds-truncate" title="Bill Description 1"
+                      style="text-transform:none; text-align:center;">
+                      Bill Description 1
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 14rem;">
+                    <div class="slds-truncate" title="Bill Description 2"
+                      style="text-transform:none; text-align:center;">
+                      Bill Description 2
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 14rem;">
+                    <div class="slds-truncate" title="Bill Description 3"
+                      style="text-transform:none; text-align:center;">
+                      Bill Description 3
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <th scope="col" rowspan="2" style="width: 14rem;">
+                    <div class="slds-truncate" title="Bill Description 4"
+                      style="text-transform:none; text-align:center;">
+                      Bill Description 4
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                  <!--<aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                    <th scope="col" rowspan="2" style="width: 14rem;">
+                      <div class="slds-truncate" title="Description" style="text-transform:none; text-align:center;">
+                        Description
+                      </div>
+                    </th>
+                  </aura:if> -->
+                  <th scope="col" rowspan="2" style="width: 10rem;">
+                    <div class="slds-truncate color-blue" style="text-transform:none; cursor:pointer;" onclick="{!c.handleMediaPlanDetailSort}">
+                      <div class="slds-truncate" title="Media Plan Detail No." style="text-transform:none; text-align:center;">
+                        Media Plan Detail
+                        <aura:if isTrue="{!v.sortMediaPlanDetail}">
+                          <span class="chevrondownBtn">
+                            <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                              title='chevronup'>
+                            </lightning:icon>
+                          </span>
+                          <aura:set attribute="else">
+                            <span class="chevrondownBtn">
+                              <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                                title='chevrondown'></lightning:icon>
+                            </span>
+                          </aura:set>
+                        </aura:if>
+                        <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                          <span class="slds-resizable__divider"></span>
+                        </span>
+                      </div>
+                    </div>
+                  </th>
+                  <th colspan="3" style="width: 46rem;">
+                    <div class="slds-truncate" title="Tax" style="text-transform:none; text-align:center;">
+                      Tax (Approval Number)
+                      <span class="slds-resizable__handle" onmousedown="{!c.calculateWidth}" ondrag="{!c.setNewWidth}" ondragend="{!c.setColumnWidth}" draggable="true">
+                        <span class="slds-resizable__divider"></span>
+                      </span>
+                    </div>
+                  </th>
+                </tr>
+                <tr>
+                  <th scope="col" style="border-left: var(--lwc-borderWidthThin,1px) solid var(--slds-g-color-border-base-1, var(--lwc-colorBorder,rgb(229, 229, 229)));
+                                    padding: 0.25rem 0.5rem;">
+                    <div class="slds-truncate" title="Tax AC" style="text-transform:none; text-align:center;">
+                      AC
+                    </div>
+                  </th>
+                  <th scope="col">
+                    <div class="slds-truncate" title="Tax MC" style="text-transform:none; text-align:center;">
+                      MC
+                    </div>
+                  </th>
+                  <th scope="col">
+                    <div class="slds-truncate" title="Tax Gross / Net" style="text-transform:none; text-align:center;">
+                      Gross / Net
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <aura:iteration var="billingDetailObj" items="{!v.billingDetailList}" indexVar="billingDetailIdx"
+                  start="{!v.start}" end="{!v.end}">
+                  <aura:if isTrue="{!AND(billingDetailObj.MediaPlan__r.IsMerged__c, !billingDetailObj.IsMerged__c)}">
+                    <tr data-recordIdx="{!billingDetailIdx}" class="{!AND(!billingDetailObj.Credit_Note__c, billingDetailObj.MediaPlan__r.IsMerged__c, !billingDetailObj.IsMerged__c) ? 'merged' : 'creditNote'}">
+                      <!--class="{!billingDetailObj.BookingItem__r.AddForBilling__c ? 'itemForBilling' : ''}"-->
+                      <th class="checkbox">
+                        <ui:inputCheckbox name="{!billingDetailIdx}" value="{!billingDetailObj.IsChecked__c}"
+                          change="{!c.checkItem}" disabled="{! AND(!billingDetailObj.Credit_Note__c, AND(billingDetailObj.MediaPlan__r.IsMerged__c, !billingDetailObj.IsMerged__c))}"/>
+                        <!-- <lightning:buttonIcon name="{!billingDetailIdx}" iconName="utility:unlock" alternativeText="Not related" variant="bare" class="slds-button -->
+                        <!--destructive" onclick="{!c.doNotRelated}" disabled="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"/> -->
+                      </th>
+                      <td data-label="Row Order" style="text-align: center;">
+                        <aura:if isTrue="{!v.targetObj.Status__c == 'Actualized'}">
+                          <lightning:input type="number" value="{!billingDetailObj.Row_Order__c}" name="{!billingDetailIdx}" onchange="{!c.handleOrderChange}" />
+                          <aura:set attribute="else">
+                            <ui:outputNumber value="{!billingDetailObj.Row_Order__c}" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td>
+                        <aura:if isTrue="{!billingDetailObj.IO__c == null}">
+                          <aura:set attribute="else">
+                            <aura:iteration items="{!v.fileList}" var="files">
+                              <aura:if isTrue="{!billingDetailObj.MediaPlan__r.IsMerged__c}">
+                                <aura:if isTrue="{!AND(billingDetailObj.Id == files.detailId, billingDetailObj.IsMerged__c)}">
+                                  <aura:iteration items="{!files.fInfo}" var="file">
+                                    <aura:if isTrue="{!file.documentId == ''}">
+                                      <aura:set attribute="else">
+                                        <aura:if isTrue="{! billingDetailObj.IsMerged__c}">
+                                          <div class="slds-truncate">
+                                            <div class="button-wrap">
+                                              <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                                <lightning:button label="{!file.title}" variant="base" name="{!file.documentId}"
+                                                  onclick="{!c.openFileView}" class="slds-truncate btn_css" />
+                                            </div>
+                                          </div>
+                                        </aura:if>
+                                      </aura:set>
+                                    </aura:if>
+                                  </aura:iteration>
+                                  <lightning:fileUpload name="{!'target_'+billingDetailObj.IO__c}"
+                                        recordId="{!billingDetailObj.IO__c}" multiple="true"
+                                        onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" />
+                                </aura:if>
+                                <aura:set attribute="else">
+                                  <aura:if isTrue="{!billingDetailObj.Id == files.detailId}">
+                                  <aura:iteration items="{!files.fInfo}" var="file">
+                                    <aura:if isTrue="{!file.documentId == ''}">
+                                      <aura:set attribute="else">
+                                        <aura:if isTrue="{! !billingDetailObj.IsMerged__c}">
+                                          <div class="slds-truncate">
+                                            <div class="button-wrap">
+                                              <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                                <lightning:button label="{!file.title}" variant="base" name="{!file.documentId}"
+                                                  onclick="{!c.openFileView}" class="slds-truncate btn_css" />
+                                            </div>
+                                          </div>
+                                        </aura:if>
+                                      </aura:set>
+                                    </aura:if>
+                                  </aura:iteration>
+                                  <lightning:fileUpload name="{!'target_'+billingDetailObj.IO__c}"
+                                        recordId="{!billingDetailObj.IO__c}" multiple="true"
+                                        onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" />
+                                </aura:if>
+                                </aura:set>
+                              </aura:if>
+                            </aura:iteration>
+                          </aura:set>
+                          <!--<p></p> -->
+                        </aura:if>
+                      </td>
+                      <td data-label="Credit Note Tax" class="checkbox">
+                        <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                          <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized', v.targetObj.Status__c != 'Manager Approval')}">
+                            <ui:outputCheckbox value="{!billingDetailObj.Credit_Note_Tax__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputCheckbox name="{!billingDetailObj.Id}" disabled="{!OR(billingDetailObj.MediaType__c == 'Fee (unrelated to media type)', billingDetailObj.MediaType__c == 'Fee (unrelated to digital media type)' )}" value="{!billingDetailObj.Credit_Note_Tax__c}" change="{!c.handleCreditNoteTax}"  />
+                            </aura:set>
+                          </aura:if>
+                        </aura:if>
+                      </td>
+                      <td data-label="Tax Billing Type" style="text-align: center;">
+                        <ui:outputText value="{!IF(billingDetailObj.MediaPlanDetail__r.TaxBillingType__c == 'Consignment','위수탁',IF(billingDetailObj.MediaPlanDetail__r.TaxBillingType__c == 'Bilateral','양자',''))}" />
+                      </td>
+                      <td data-label="Merged Media Plan" class="checkbox">
+                        <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                          <aura:if isTrue="{! billingDetailObj.IsMerged__c}">
+                            <p>Merged - </p><ui:outputText value="{!billingDetailObj.MediaPlan__r.Name}" />
+                            <aura:set attribute="else">
+                              <ui:outputText value="{!billingDetailObj.MediaPlan__r.Name}" />
+                            </aura:set>
+                          </aura:if>
+                          <!-- <ui:outputText value="{!billingDetailObj.PO_Number__c}" /> -->
+                        </aura:if>
+                      </td>
+                      <td data-label="BillingDetailNo">
+                        <ui:outputURL value="{!'/' + billingDetailObj.Id}" label="{!billingDetailObj.Name}" target="_blank" />
+                      </td>
+                      
+                      <td data-label="Product" class="nowrap">
+                        <ui:outputURL value="{!'/' + billingDetailObj.FM_Brand__c}"
+                          label="{!billingDetailObj.Brand_Name__c}" target="_blank" />                        
+                      </td>
+                      <td data-label="PO Number">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.PO_Number__c}" />
+                          <aura:set attribute="else">
+                            <lightning:input label="PO Number" aura:id="searchCampaignName"
+                              value="{!billingDetailObj.PO_Number__c}" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+
+                      <td data-label="Line Number">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.Line_Number__c}" />
+                          <aura:set attribute="else">
+                            <lightning:input label="Line Number" aura:id="lineNumber"
+                              value="{!billingDetailObj.Line_Number__c}" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+
+                      <td data-label="MediaType">
+                        <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                          <ui:outputText value="{!billingDetailObj.MediaType__c}" />
+                          <aura:set attribute="else">
+                            <ui:outputText value="{!billingDetailObj.MediaType__c}" />
+                          </aura:set>
+
+                        </aura:if>
+
+                      </td>
+                      <!--    selectedRecord="{! mediaPlanObj.Media__r}"  -->
+                      <td data-label="Media" class="nowrap">
+                        <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}"
+                          label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                        <!-- <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                          <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                            <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}"
+                              label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                              <aura:set attribute="else">
+                                <c:Lookup objectType="Media__c" selectedRecordId="{! billingDetailObj.FM_Media__c}"
+                                          selectedRecordTitle="{! billingDetailObj.Media_Name__c}" readOnly="false"
+                                          showFiveRecent="true" objectIconPath="custom:custom15" lookupConditionField="MediaType__c"
+                                          lookupConditionVal="{! billingDetailObj.MediaType__c}" change="{!c.onMediaChange}"
+                                          index="{!billingDetailIdx}">
+                                </c:Lookup>
+                              </aura:set>
+                          </aura:if>
+
+                          <aura:set attribute="else">
+                            <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}"
+                              label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                          </aura:set>
+                        </aura:if> -->
+
+                      </td>
+                      <td data-label="Media Product" class="nowrap">
+                        <ui:outputText value="{!billingDetailObj.MediaProduct__c}"/>
+                      </td>
+                      <!-- <td data-label="MediaType">
+                                              <ui:outputText value="{!billingDetailObj.MediaType__c}"/>
+                                          </td>
+                                          <td data-label="Media">
+                                              <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}" label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                                          </td> -->
+
+                      <td data-label="Vendor" class="nowrap">
+                        <ui:outputURL value="{!'/' + billingDetailObj.FM_Vendor__c}"
+                          label="{!billingDetailObj.Vendor_Name__c}" target="_blank" />
+                      </td>
+                      <td data-label="Start Date" class="BD startDateTd">
+                        <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                          <aura:if isTrue="{!OR(OR(v.targetObj.Status__c != 'Actualized', v.targetObj.Status__c != 'Manager Approval'),v.editUnable)}">
+                            <ui:outputDate value="{!billingDetailObj.StartDate__c}" format="yyyy-MM-dd" />
+                            <aura:set attribute="else">
+                              <lightning:input type="date" value="{! billingDetailObj.StartDate__c}" class="label-hidden"
+                                variant="label-hidden" dateStyle="short" />
+                            </aura:set>
+                          </aura:if>
+
+                          <aura:set attribute="else">
+                            <ui:outputDate value="{!billingDetailObj.StartDate__c}" format="yyyy-MM-dd" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="End Date" class="BD endDateTd">
+                        <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                          <aura:if isTrue="{!OR(OR(v.targetObj.Status__c != 'Actualized', v.targetObj.Status__c != 'Manager Approval'),v.editUnable)}">
+                            <ui:outputDate value="{!billingDetailObj.EndDate__c}" format="yyyy-MM-dd" />
+                            <aura:set attribute="else">
+                              <lightning:input type="date" value="{! billingDetailObj.EndDate__c}" class="label-hidden"
+                                variant="label-hidden" dateStyle="short" />
+                            </aura:set>
+                          </aura:if>
+                          <aura:set attribute="else">
+                            <ui:outputDate value="{!billingDetailObj.EndDate__c}" format="yyyy-MM-dd" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+
+                      <!-- Campaign -> Actual Cost (Not Fee Media Type) -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                        <td data-label="Actual Cost" class="actualCostTd">
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                              <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}" />
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText name="{!billingDetailIdx}" value="{!billingDetailObj.ActualCost__c}" change="{!c.changeActualCost}" />
+                                </aura:set>
+                              </aura:if>
+
+                              <aura:set attribute="else">
+                                <!-- isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                  <c:CurrencyInputText value="{!billingDetailObj.ActualCost__c}"
+                                    change="{!c.changeActualCost}" name="{!billingDetailIdx}" />
+                                  <aura:set attribute="else">
+                                    <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}"  />
+                                  </aura:set>
+                                </aura:if>
+
+                              </aura:set>
+                            </aura:if>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <!-- Fee Campaign -> Actual Agency Commission -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                        <td data-label="Actual Agency Commission">
+                          <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <c:CurrencyInputText name="{!billingDetailIdx}" value="{!billingDetailObj.AgencyCommissionForActual__c}" change="{!c.changeActualAgencyCommission}" />
+
+                            <aura:set attribute="else">
+                              <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                    change="{!c.changeActualAgencyCommission}" name="{!billingDetailIdx}" />
+                              <!-- <c:CurrencyInputText name="" value="{!billingDetailObj.AgencyCommissionForActual__c}" /> -->
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <!-- Campaign -> Billing Cost (Not Fee Media Type) -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                        <td data-label="Billing Cost" class="billingCostTd">
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <!--<aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                            <aura:if isTrue="{!!v.isFinance}">
+                              <ui:outputCurrency value="{!billingDetailObj.BillingCost__c}" />
+
+                              <aura:set attribute="else">
+                                <c:CurrencyInputText aura:id="BillingCost" value="{! billingDetailObj.BillingCost__c}"
+                                  change="{! c.handleBillingCost}" name="{!billingDetailIdx}" />
+                              </aura:set>
+                            </aura:if>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <!-- Fee Campaign -> Billing Agency Commission -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                        <td data-label="Billing Agency Commission">
+                          <aura:if isTrue="{!!v.isFinance}">
+                            <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForBilling__c}" />
+                            <aura:set attribute="else">
+                              <c:CurrencyInputText aura:id="BillingCost"
+                                value="{! billingDetailObj.AgencyCommissionForBilling__c}"
+                                change="{! c.handleAgencyCommissionForBill}" name="{!billingDetailIdx}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+                      <!-- Campaign -> Actual Agency Commission -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                        <td data-label="Actual AC Amount" class="actualACTd">
+                          <!-- Not Fee Media Type -->
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <!-- Credit Note -->
+                            <aura:if isTrue="{! billingDetailObj.Credit_Note__c}">
+                              <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText name="{!billingDetailIdx}"
+                                    value="{! billingDetailObj.AgencyCommissionForActual__c}" change="{!c.changeActualAgencyCommission}" />
+                                </aura:set>
+                              </aura:if>
+
+                              <!-- Not Credit Note -->
+                              <aura:set attribute="else">
+
+                                <!-- <aura:if
+                                  isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                  <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                    change="{!c.changeActualAgencyCommission}" name="{!billingDetailIdx}" />
+                                  <aura:set attribute="else">
+                                    <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                  </aura:set>
+                                </aura:if>
+                                <!--<ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />-->
+                              </aura:set>
+                            </aura:if>
+
+                            <!-- Fee Media Type -->
+                            <aura:set attribute="else">
+                              <!-- Credit Note -->
+                              <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                                <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized', v.targetObj.Status__c != 'Manager Approval')}">
+                                  <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                  <aura:set attribute="else">
+                                    <c:CurrencyInputText name=""
+                                      value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                  </aura:set>
+                                </aura:if>
+
+                                <!-- Not Credit Note -->
+                                <aura:set attribute="else">
+                                  <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                </aura:set>
+                              </aura:if>
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <!-- Campaign -> Billing Agency Commission -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                        <td data-label="Billing AC Amount" class="billingACTd">
+                          <!-- Not Fee Media Type -->
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <!-- <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                            <aura:if isTrue="{!!v.isFinance}">
+                              <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForBilling__c}" />
+                              <aura:set attribute="else">
+                                <c:CurrencyInputText aura:id="BillingAC"
+                                  value="{! billingDetailObj.AgencyCommissionForBilling__c}" change="{! c.handleACAmount}"
+                                  name="{!billingDetailIdx}" />
+                              </aura:set>
+                            </aura:if>
+
+                            <!-- Fee Media Type -->
+                            <aura:set attribute="else">
+                              <!-- <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                              <aura:if isTrue="{!!v.isFinance}">
+                                <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForBilling__c}" />
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForBilling__c}"
+                                    change="{! c.handleACAmount}" name="{!billingDetailIdx}" />
+                                </aura:set>
+                              </aura:if>
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                        <td data-label="Actual MC Amount" class="actualMCTd">
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                              <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForActual__c}" />
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText change="{!c.changeActualMediaCommission}" name="{!billingDetailIdx}" value="{!billingDetailObj.MediaCommissionForActual__c}" />
+                                </aura:set>
+                              </aura:if>
+
+                              <aura:set attribute="else">
+                                <!-- <aura:if
+                                  isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                  <c:CurrencyInputText value="{!billingDetailObj.MediaCommissionForActual__c}"
+                                    change="{!c.changeActualMediaCommission}" name="{!billingDetailIdx}" />
+                                  <aura:set attribute="else">
+                                    <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForActual__c}" />
+                                  </aura:set>
+                                </aura:if>
+                                <!-- <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForActual__c}" /> -->
+                              </aura:set>
+                            </aura:if>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+                      <!-- <td data-label="Billing AC Amount">
+                                                <lightning:input aura:id="BillingAC" type="number" value="{! billingDetailObj.AgencyCommissionForBilling__c}"
+                                                onblur="{! c.handleACAmount}" class="label-hidden" variant="label-hidden" name="{!billingDetailIdx}"/>
+                                            </td> -->
+
+                      <!-- <td data-label="Billing MC Amount">
+                                                <lightning:input aura:id="BillingMC" type="number" value="{! billingDetailObj.MediaCommissionForBilling__c}"
+                                                onblur="{! c.handleMCAmount}" class="label-hidden" variant="label-hidden" name="{!billingDetailIdx}"/>
+                                            </td> -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                        <td data-label="Billing MC Amount" class="billingMCTd">
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <!-- <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                            <aura:if isTrue="{!!v.isFinance}">
+                              <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForBilling__c}" />
+                              <aura:set attribute="else">
+                                <c:CurrencyInputText aura:id="BillingMC"
+                                  value="{! billingDetailObj.MediaCommissionForBilling__c}" change="{! c.handleMCAmount}"
+                                  name="{!billingDetailIdx}" />
+                              </aura:set>
+                            </aura:if>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <!-- Campaign -> Media Comm Refundable -->
+                      <!-- <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                        <td data-label="Media Comm Refundable" class="actualCostTd">
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                            <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                                  <ui:outputCurrency value="{!billingDetailObj.MediaPlan__r.Media_Comm_Refundable__c}" />
+                            </aura:if>
+                          </aura:if>
+                        </td>
+                      </aura:if> -->
+
+                      <!-- Billing CTC -->
+                      <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                        <td data-label="Billing CTC" class="billingMCTd">
+                          <aura:if
+                            isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)')}">
+                            <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                              <ui:outputCurrency
+                                value="{! billingDetailObj.BillingCost__c + billingDetailObj.AgencyCommissionForBilling__c}" />
+                                <!-- billingDetailObj.Media_Comm_Refundable__c -->
+                              <aura:set attribute="else">
+                                <ui:outputCurrency
+                                value="{! billingDetailObj.BillingCost__c + billingDetailObj.AgencyCommissionForBilling__c}" />
+                              </aura:set>
+                            </aura:if>
+                            <aura:set attribute="else">
+                              <ui:outputCurrency
+                              value="{! billingDetailObj.AgencyCommissionForBilling__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+                      <aura:if isTrue="{!v.isPng}">
+                        <td data-label="PNG Remark">
+                          <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                            <ui:outputText value="{!billingDetailObj.PNG_Remark__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.PNG_Remark__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                      <td data-label="Remark">
+                        <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                          <ui:outputText value="{!billingDetailObj.InvoiceDescription__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.InvoiceDescription__c}" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Description">
+                        <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                          <ui:outputText value="{!billingDetailObj.Comment__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.Comment__c}" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Media cost narration">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.Media_cost_narration__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.Media_cost_narration__c}"
+                              placeholder="세금계산서 품목명 입력" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Agency commission narration">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.Agency_commission_narration__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.Agency_commission_narration__c}"
+                              placeholder="세금계산서 품목명 입력" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Bill Description 1">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.BillDescription1__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.BillDescription1__c}"
+                              placeholder="세금계산서 비고1 입력" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Bill Description 2">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.BillDescription2__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.BillDescription2__c}"
+                              placeholder="세금계산서 비고2 입력" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Bill Description 3">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.BillDescription3__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.BillDescription3__c}"
+                              placeholder="세금계산서 비고3 입력" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <td data-label="Bill Description 4">
+                        <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                          <ui:outputText value="{!billingDetailObj.BillDescription4__c}" />
+                          <aura:set attribute="else">
+                            <ui:inputText value="{!billingDetailObj.BillDescription4__c}"
+                              placeholder="세금계산서 비고4 입력" />
+                          </aura:set>
+                        </aura:if>
+                      </td>
+                      <!-- <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                        <td data-label="Description">
+                          <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                            <ui:outputText value="{!billingDetailObj.Comment__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.Comment__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if> -->
+
+                      <td data-label="Media Plan Detail No.">
+                        <ui:outputURL value="{!'/' + billingDetailObj.MediaPlanDetail__c}"
+                          label="{!billingDetailObj.MediaPlanDetail__r.Name}" target="_blank" />
+                      </td>
+
+                      <td data-label="Tax AC" style="text-align:center;">
+                        <div class="double-wrap">
+                          <div class="double-td">
+                            <aura:if isTrue="{!billingDetailObj.ACBillingType__c}">
+                              (
+                              <ui:outputText value="{!billingDetailObj.ACBillingType__c}" />)
+                              <a onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.ACBillingNumber__c}">
+                                <ui:outputText value="{!billingDetailObj.ACBillingNumber__c}" />
+                              </a>
+                            </aura:if>
+                          </div>
+                          <div class="double-td">
+                            <aura:if isTrue="{!billingDetailObj.ACBillingTypeFinal__c}">
+                              (
+                              <ui:outputText value="{!billingDetailObj.ACBillingTypeFinal__c}" />)
+                              <a onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.ACBillingNumberFinal__c}">
+                                <ui:outputText value="{!billingDetailObj.ACBillingNumberFinal__c}" />
+                              </a>
+                              <!-- <ui:outputText value="{!billingDetailObj.ACBillingNumberFinal__c}" /> -->
+                            </aura:if>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td data-label="Tax MC" style="text-align:center;">
+                        <div class="double-wrap">
+                          <div class="double-td">
+                            <aura:if isTrue="{!billingDetailObj.MCBillingType__c}">
+                              (
+                              <ui:outputText value="{!billingDetailObj.MCBillingType__c}" />)
+                              <a onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.MCBillingNumber__c}">
+                                <ui:outputText value="{!billingDetailObj.MCBillingNumber__c}" />
+                              </a>
+                              <!-- <ui:outputText value="{!billingDetailObj.MCBillingNumber__c}" /> -->
+                            </aura:if>
+                          </div>
+                          <div class="double-td">
+                            <aura:if isTrue="{!billingDetailObj.MCBillingTypeFinal__c}">
+                              (
+                              <ui:outputText value="{!billingDetailObj.MCBillingTypeFinal__c}" />)
+                              <aura:if isTrue="{!billingDetailObj.ACBillingNumberFinal__c}">
+                                  <aura:set attribute="else">
+                                    <a onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.GCBillingNumberFinal__c}">
+                                      <ui:outputText value="{!billingDetailObj.GCBillingNumberFinal__c}" />
+                                    </a>
+                                  </aura:set>
+                              </aura:if>
+                              <!-- <ui:outputText value="{!billingDetailObj.MCBillingNumberFinal__c}" /> -->
+                            </aura:if>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td data-label="Tax Gross / Net" style="text-align:center;">
+                        <div class="double-wrap">
+                          <div class="double-td">
+                            <aura:if isTrue="{!billingDetailObj.GCBillingType__c}">
+                              (
+                              <ui:outputText value="{!billingDetailObj.GCBillingType__c}" />)
+                              <a onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.GCBillingNumber__c}">
+                                <ui:outputText value="{!billingDetailObj.GCBillingNumber__c}" />
+                              </a>
+                              <!-- <ui:outputText value="{!billingDetailObj.GCBillingNumber__c}" /> -->
+                            </aura:if>
+                          </div>
+                          <div class="double-td">
+                            <aura:if isTrue="{!billingDetailObj.GCBillingTypeFinal__c}">
+                              (
+                              <ui:outputText value="{!billingDetailObj.GCBillingTypeFinal__c}" />)
+                              <a onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.GCBillingNumberFinal__c}">
+                                <ui:outputText value="{!billingDetailObj.GCBillingNumberFinal__c}" />
+                              </a>
+                              <!-- <ui:outputText value="{!billingDetailObj.GCBillingNumberFinal__c}" /> -->
+                            </aura:if>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <aura:set attribute="else">
+
+                      <tr data-recordIdx="{!billingDetailIdx}" class="{!billingDetailObj.Credit_Note__c ? 'creditNote' : ''}">
+                        <!--class="{!billingDetailObj.BookingItem__r.AddForBilling__c ? 'itemForBilling' : ''}"-->
+                        <th class="checkbox">
+                          <ui:inputCheckbox name="{!billingDetailIdx}" value="{!billingDetailObj.IsChecked__c}"
+                            change="{!c.checkItem}" disabled="{! AND(!billingDetailObj.Credit_Note__c, AND(billingDetailObj.MediaPlan__r.IsMerged__c, !billingDetailObj.IsMerged__c))}"/>
+                          <!-- <lightning:buttonIcon name="{!billingDetailIdx}" iconName="utility:unlock" alternativeText="Not related" variant="bare" class="slds-button -->
+                          <!--destructive" onclick="{!c.doNotRelated}" disabled="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"/> -->
+                        </th>
+                        <td data-label="Row Order" style="text-align: center;">
+                          <aura:if isTrue="{!v.targetObj.Status__c == 'Actualized'}">
+                            <lightning:input type="number" value="{!billingDetailObj.Row_Order__c}" name="{!billingDetailIdx}" onchange="{!c.handleOrderChange}" step="0.01" />
+                            <aura:set attribute="else">
+                              <ui:outputNumber value="{!billingDetailObj.Row_Order__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td>
+                          <aura:if isTrue="{!billingDetailObj.IO__c == null}">
+                            <aura:set attribute="else">
+                              <aura:iteration items="{!v.fileList}" var="files">
+                                <aura:if isTrue="{!billingDetailObj.MediaPlan__r.IsMerged__c}">
+                                  <aura:if isTrue="{!AND(billingDetailObj.Id == files.detailId, billingDetailObj.IsMerged__c)}">
+                                    <aura:iteration items="{!files.fInfo}" var="file">
+                                      <aura:if isTrue="{!file.documentId == ''}">
+                                        <aura:set attribute="else">
+                                          <aura:if isTrue="{! billingDetailObj.IsMerged__c}">
+                                            <div class="slds-truncate">
+                                              <div class="button-wrap">
+                                                <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                  value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                                  <lightning:button label="{!file.title}" variant="base" name="{!file.documentId}"
+                                                    onclick="{!c.openFileView}" class="slds-truncate btn_css" />
+                                              </div>
+                                            </div>
+                                          </aura:if>
+                                        </aura:set>
+                                      </aura:if>
+                                    </aura:iteration>
+                                    <lightning:fileUpload name="{!'target_'+billingDetailObj.IO__c}"
+                                          recordId="{!billingDetailObj.IO__c}" multiple="true"
+                                          onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" />
+                                  </aura:if>
+                                  <aura:set attribute="else">
+                                    <aura:if isTrue="{!billingDetailObj.Id == files.detailId}">
+                                    <aura:iteration items="{!files.fInfo}" var="file">
+                                      <aura:if isTrue="{!file.documentId == ''}">
+                                        <aura:set attribute="else">
+                                          <aura:if isTrue="{! !billingDetailObj.IsMerged__c}">
+                                            <div class="slds-truncate">
+                                              <div class="button-wrap">
+                                                <lightning:buttonIcon iconName="utility:delete" variant="bare"
+                                                  value="{!file.documentId}" onclick="{! c.handleDelete }" />
+                                                  <lightning:button label="{!file.title}" variant="base" name="{!file.documentId}"
+                                                    onclick="{!c.openFileView}" class="slds-truncate btn_css" />
+                                              </div>
+                                            </div>
+                                          </aura:if>
+                                        </aura:set>
+                                      </aura:if>
+                                    </aura:iteration>
+                                    <lightning:fileUpload name="{!'target_'+billingDetailObj.IO__c}"
+                                          recordId="{!billingDetailObj.IO__c}" multiple="true"
+                                          onuploadfinished="{!c.handleUploadFinished}" class="file_upload-btn" />
+                                  </aura:if>
+                                  </aura:set>
+                                </aura:if>
+                              </aura:iteration>
+                            </aura:set>
+                            <!--<p></p> -->
+                          </aura:if>
+                        </td>
+                        <td data-label="Credit Note Tax" class="checkbox">
+                          <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                              <ui:outputCheckbox value="{!billingDetailObj.Credit_Note_Tax__c}" />
+                              <aura:set attribute="else">
+                                <ui:inputCheckbox name="{!billingDetailObj.Id}" disabled="{!OR(billingDetailObj.MediaType__c == 'Fee (unrelated to media type)', billingDetailObj.MediaType__c == 'Fee (unrelated to digital media type)' )}" value="{!billingDetailObj.Credit_Note_Tax__c}" change="{!c.handleCreditNoteTax}" />
+                              </aura:set>
+                            </aura:if>
+                          </aura:if>
+                        </td>
+                        <td data-label="Tax Billing Type" style="text-align: center;">
+                          <ui:outputText value="{!IF(billingDetailObj.MediaPlanDetail__r.TaxBillingType__c == 'Consignment','위수탁',IF(billingDetailObj.MediaPlanDetail__r.TaxBillingType__c == 'Bilateral','양자',''))}" />
+                        </td>
+                        <td data-label="Merged Media Plan" class="checkbox">
+                          <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                            <aura:if isTrue="{! billingDetailObj.IsMerged__c}">
+                              <p>Merged - </p><ui:outputText value="{!billingDetailObj.MediaPlan__r.Name}" />
+                              <aura:set attribute="else">
+                                <ui:outputText value="{!billingDetailObj.MediaPlan__r.Name}" />
+                              </aura:set>
+                            </aura:if>
+                            <!-- <ui:outputText value="{!billingDetailObj.PO_Number__c}" /> -->
+                          </aura:if>
+                        </td>
+                        <td data-label="BillingDetailNo">
+                          <ui:outputURL value="{!'/' + billingDetailObj.Id}" label="{!billingDetailObj.Name}" target="_blank" />
+                        </td>
+                        
+                        <td data-label="Product" class="nowrap">
+                          <ui:outputURL value="{!'/' + billingDetailObj.FM_Brand__c}"
+                            label="{!billingDetailObj.Brand_Name__c}" target="_blank" />
+                          <!-- <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                              <ui:outputURL value="{!'/' + billingDetailObj.FM_Brand__c}"
+                                  label="{!billingDetailObj.Brand_Name__c}" target="_blank" />
+                              <aura:set attribute="else">
+                                <c:Lookup objectType="Product__c" selectedRecordId="{! billingDetailObj.FM_Brand__c}"
+                                          selectedRecordTitle="{! billingDetailObj.Brand_Name__c}" readOnly="false"
+                                          showFiveRecent="true" objectIconPath="custom:custom15" change="{!c.onMediaChange}"
+                                          index="{!billingDetailIdx}">
+                                </c:Lookup>
+                              </aura:set>
+                            </aura:if>
+
+                            <aura:set attribute="else">
+                              <ui:outputURL value="{!'/' + billingDetailObj.FM_Brand__c}"
+                                label="{!billingDetailObj.Brand_Name__c}" target="_blank" />
+                            </aura:set>
+                          </aura:if> -->
+
+                        </td>
+                        <td data-label="PO Number">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.PO_Number__c}" />
+                            <aura:set attribute="else">
+                              <lightning:input label="PO Number" aura:id="searchCampaignName"
+                                value="{!billingDetailObj.PO_Number__c}" />
+                            </aura:set>
+                          </aura:if>
+
+                        </td>
+                        <td data-label="Line Number">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.Line_Number__c}" />
+                            <aura:set attribute="else">
+                              <lightning:input label="Line Number" aura:id="lineNumber"
+                                value="{!billingDetailObj.Line_Number__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+
+                        <td data-label="MediaType">
+                          <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <ui:outputText value="{!billingDetailObj.MediaType__c}" />
+                            <aura:set attribute="else">
+                              <ui:outputText value="{!billingDetailObj.MediaType__c}" />
+                            </aura:set>
+
+                          </aura:if>
+
+                        </td>
+                        <!--    selectedRecord="{! mediaPlanObj.Media__r}"  -->
+                        <td data-label="Media" class="nowrap">
+                          <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}"
+                            label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                          <!-- <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                              <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}"
+                                label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                                <aura:set attribute="else">
+                                  <c:Lookup objectType="Media__c" selectedRecordId="{! billingDetailObj.FM_Media__c}"
+                                            selectedRecordTitle="{! billingDetailObj.Media_Name__c}" readOnly="false"
+                                            showFiveRecent="true" objectIconPath="custom:custom15" lookupConditionField="MediaType__c"
+                                            lookupConditionVal="{! billingDetailObj.MediaType__c}" change="{!c.onMediaChange}"
+                                            index="{!billingDetailIdx}">
+                                  </c:Lookup>
+                                </aura:set>
+                            </aura:if>
+
+                            <aura:set attribute="else">
+                              <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}"
+                                label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                            </aura:set>
+                          </aura:if> -->
+
+                        </td>
+                        <td data-label="Media Product" class="nowrap">
+                          <ui:outputText value="{!billingDetailObj.MediaProduct__c}"/>
+                        </td>
+                        <!-- <td data-label="MediaType">
+                                                <ui:outputText value="{!billingDetailObj.MediaType__c}"/>
+                                            </td>
+                                            <td data-label="Media">
+                                                <ui:outputURL value="{!'/' + billingDetailObj.FM_Media__c}" label="{!billingDetailObj.Media_Name__c}" target="_blank" />
+                                            </td> -->
+
+                        <td data-label="Vendor" class="nowrap">
+                          <ui:outputURL value="{!'/' + billingDetailObj.FM_Vendor__c}"
+                            label="{!billingDetailObj.Vendor_Name__c}" target="_blank" />
+                        </td>
+                        <td data-label="Start Date" class="BD startDateTd">
+                          <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                              <ui:outputDate value="{!billingDetailObj.StartDate__c}" format="yyyy-MM-dd" />
+                              <aura:set attribute="else">
+                                <lightning:input type="date" value="{! billingDetailObj.StartDate__c}" class="label-hidden"
+                                  variant="label-hidden" dateStyle="short" />
+                              </aura:set>
+                            </aura:if>
+
+                            <aura:set attribute="else">
+                              <ui:outputDate value="{!billingDetailObj.StartDate__c}" format="yyyy-MM-dd" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="End Date" class="BD endDateTd">
+                          <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                            <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                              <ui:outputDate value="{!billingDetailObj.EndDate__c}" format="yyyy-MM-dd" />
+                              <aura:set attribute="else">
+                                <lightning:input type="date" value="{! billingDetailObj.EndDate__c}" class="label-hidden"
+                                  variant="label-hidden" dateStyle="short" />
+                              </aura:set>
+                            </aura:if>
+                            <aura:set attribute="else">
+                              <ui:outputDate value="{!billingDetailObj.EndDate__c}" format="yyyy-MM-dd" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+
+                        <!-- Campaign -> Actual Cost (Not Fee Media Type) -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                          <td data-label="Actual Cost" class="actualCostTd">
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                              <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                                <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                  <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}" />
+                                  <aura:set attribute="else">
+                                    <c:CurrencyInputText name="{!billingDetailIdx}" value="{!billingDetailObj.ActualCost__c}" change="{!c.changeActualCost}" />
+                                  </aura:set>
+                                </aura:if>
+
+                                <aura:set attribute="else">
+                                  <!-- isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                  <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                    <c:CurrencyInputText value="{!billingDetailObj.ActualCost__c}"
+                                      change="{!c.changeActualCost}" name="{!billingDetailIdx}" />
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{!billingDetailObj.ActualCost__c}" />
+                                    </aura:set>
+                                  </aura:if>
+
+                                </aura:set>
+                              </aura:if>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <!-- Fee Campaign -> Actual Agency Commission -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                          <td data-label="Actual Agency Commission">
+                            <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                              <c:CurrencyInputText name="{!billingDetailIdx}" value="{!billingDetailObj.AgencyCommissionForActual__c}" change="{!c.changeActualAgencyCommission}" />
+
+                              <aura:set attribute="else">
+                                <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                      change="{!c.changeActualAgencyCommission}" name="{!billingDetailIdx}" />
+                                <!-- <c:CurrencyInputText name="" value="{!billingDetailObj.AgencyCommissionForActual__c}" /> -->
+                              </aura:set>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <!-- Campaign -> Billing Cost (Not Fee Media Type) -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                          <td data-label="Billing Cost" class="billingCostTd">
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                              <!--<aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                              <aura:if isTrue="{!!v.isFinance}">
+                                <ui:outputCurrency value="{!billingDetailObj.BillingCost__c}" />
+
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText aura:id="BillingCost" value="{! billingDetailObj.BillingCost__c}"
+                                    change="{! c.handleBillingCost}" name="{!billingDetailIdx}" />
+                                </aura:set>
+                              </aura:if>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <!-- Fee Campaign -> Billing Agency Commission -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                          <td data-label="Billing Agency Commission">
+                            <aura:if isTrue="{!!v.isFinance}">
+                              <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForBilling__c}" />
+                              <aura:set attribute="else">
+                                <c:CurrencyInputText aura:id="BillingCost"
+                                  value="{! billingDetailObj.AgencyCommissionForBilling__c}"
+                                  change="{! c.handleAgencyCommissionForBill}" name="{!billingDetailIdx}" />
+                              </aura:set>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <!-- Campaign -> Actual Agency Commission -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                          <td data-label="Actual AC Amount" class="actualACTd">
+                            <!-- Not Fee Media Type -->
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                              <!-- Credit Note -->
+                              <aura:if isTrue="{! billingDetailObj.Credit_Note__c}">
+                                <aura:if isTrue="{! AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                  <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                  <aura:set attribute="else">
+                                    <c:CurrencyInputText name="{!billingDetailIdx}"
+                                      value="{! billingDetailObj.AgencyCommissionForActual__c}" change="{!c.changeActualAgencyCommission}" />
+                                  </aura:set>
+                                </aura:if>
+
+                                <!-- Not Credit Note -->
+                                <aura:set attribute="else">
+
+                                  <!-- <aura:if
+                                    isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                  <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                    <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                      change="{!c.changeActualAgencyCommission}" name="{!billingDetailIdx}" />
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  <!--<ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />-->
+                                </aura:set>
+                              </aura:if>
+
+                              <!-- Fee Media Type -->
+                              <aura:set attribute="else">
+                                <!-- Credit Note -->
+                                <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                                  <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                    <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                    <aura:set attribute="else">
+                                      <c:CurrencyInputText name="{!billingDetailIdx}"
+                                        value="{!billingDetailObj.AgencyCommissionForActual__c}" change="{!c.changeActualAgencyCommission}" />
+                                    </aura:set>
+                                  </aura:if>
+
+                                  <!-- Not Credit Note -->
+                                  <aura:set attribute="else">
+
+                                    <!-- <aura:if
+                                      isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                    <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                      <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForActual__c}"
+                                        change="{!c.changeActualAgencyCommission}" name="{!billingDetailIdx}" />
+                                      <aura:set attribute="else">
+                                        <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />
+                                      </aura:set>
+                                    </aura:if>
+                                    <!--<ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForActual__c}" />-->
+                                  </aura:set>
+                                </aura:if>
+                              </aura:set>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <!-- Campaign -> Billing Agency Commission -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                          <td data-label="Billing AC Amount" class="billingACTd">
+                            <!-- Not Fee Media Type -->
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                              <!-- <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                              <aura:if isTrue="{!!v.isFinance}">
+                                <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForBilling__c}" />
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText aura:id="BillingAC"
+                                    value="{! billingDetailObj.AgencyCommissionForBilling__c}" change="{! c.handleACAmount}"
+                                    name="{!billingDetailIdx}" />
+                                </aura:set>
+                              </aura:if>
+
+                              <!-- Fee Media Type -->
+                              <aura:set attribute="else">
+                                <!-- <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                                <aura:if isTrue="{!!v.isFinance}">
+                                  <ui:outputCurrency value="{!billingDetailObj.AgencyCommissionForBilling__c}" />
+                                  <aura:set attribute="else">
+                                    <c:CurrencyInputText value="{!billingDetailObj.AgencyCommissionForBilling__c}"
+                                      change="{! c.handleACAmount}" name="{!billingDetailIdx}" />
+                                  </aura:set>
+                                </aura:if>
+                              </aura:set>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                          <td data-label="Actual MC Amount" class="actualMCTd">
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                              <aura:if isTrue="{!billingDetailObj.Credit_Note__c}">
+                                <aura:if isTrue="{!AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Manager Approval')}">
+                                  <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForActual__c}" />
+                                  <aura:set attribute="else">
+                                    <c:CurrencyInputText change="{!c.changeActualMediaCommission}" name="{!billingDetailIdx}" value="{!billingDetailObj.MediaCommissionForActual__c}" />
+                                  </aura:set>
+                                </aura:if>
+
+                                <aura:set attribute="else">
+                                  <!-- <aura:if
+                                    isTrue="{!and(v.targetObj.Status__c == 'Actualized',billingDetailObj.IsDigital__c)}"> -->
+                                  <aura:if isTrue="{!OR(v.targetObj.Status__c == 'Actualized',v.targetObj.Status__c == 'Manager Approval')}">
+                                    <c:CurrencyInputText value="{!billingDetailObj.MediaCommissionForActual__c}"
+                                      change="{!c.changeActualMediaCommission}" name="{!billingDetailIdx}" />
+                                    <aura:set attribute="else">
+                                      <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForActual__c}" />
+                                    </aura:set>
+                                  </aura:if>
+                                  <!-- <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForActual__c}" /> -->
+                                </aura:set>
+                              </aura:if>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+                        <!-- <td data-label="Billing AC Amount">
+                                                  <lightning:input aura:id="BillingAC" type="number" value="{! billingDetailObj.AgencyCommissionForBilling__c}"
+                                                  onblur="{! c.handleACAmount}" class="label-hidden" variant="label-hidden" name="{!billingDetailIdx}"/>
+                                              </td> -->
+
+                        <!-- <td data-label="Billing MC Amount">
+                                                  <lightning:input aura:id="BillingMC" type="number" value="{! billingDetailObj.MediaCommissionForBilling__c}"
+                                                  onblur="{! c.handleMCAmount}" class="label-hidden" variant="label-hidden" name="{!billingDetailIdx}"/>
+                                              </td> -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                          <td data-label="Billing MC Amount" class="billingMCTd">
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}">
+                              <!-- <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                              <aura:if isTrue="{!!v.isFinance}">
+                                <ui:outputCurrency value="{!billingDetailObj.MediaCommissionForBilling__c}" />
+                                <aura:set attribute="else">
+                                  <c:CurrencyInputText aura:id="BillingMC"
+                                    value="{! billingDetailObj.MediaCommissionForBilling__c}" change="{! c.handleMCAmount}"
+                                    name="{!billingDetailIdx}" />
+                                </aura:set>
+                              </aura:if>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+                        
+                        <!-- Campaign -> Media Comm Refundable (Not Fee Media Type) -->
+                        <!-- <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign' }">
+                          <td data-label="Media Comm Refundable" class="billingCostTd">
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)' )}"> -->
+                              <!--<aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}"> -->
+                              
+                                <!-- <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                                  <ui:outputCurrency value="{!billingDetailObj.MediaPlan__r.Media_Comm_Refundable__c}" />
+                                </aura:if>
+                            </aura:if>
+                          </td>
+                        </aura:if> -->
+
+                        <!-- Billing CTC -->
+                        <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Campaign'}">
+                          <td data-label="Billing CTC" class="billingMCTd">
+                            <aura:if
+                              isTrue="{! AND(billingDetailObj.MediaType__c != 'Fee (unrelated to media type)', billingDetailObj.MediaType__c != 'Fee (unrelated to digital media type)')}">
+                              <aura:if isTrue="{! !billingDetailObj.Credit_Note__c}">
+                                <ui:outputCurrency
+                                  value="{! billingDetailObj.BillingCost__c + billingDetailObj.AgencyCommissionForBilling__c}" />
+                                  <!-- billingDetailObj.Media_Comm_Refundable__c -->
+                                <aura:set attribute="else">
+                                  <ui:outputCurrency
+                                  value="{! billingDetailObj.BillingCost__c + billingDetailObj.AgencyCommissionForBilling__c}" />
+                                </aura:set>
+                              </aura:if>
+                              <aura:set attribute="else">
+                                <ui:outputCurrency
+                                value="{! billingDetailObj.AgencyCommissionForBilling__c}" />
+                              </aura:set>
+                            </aura:if>
+                          </td>
+                        </aura:if>
+
+                        <aura:if isTrue="{!v.isPng}">
+                        <td data-label="PNG Remark">
+                          <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                            <ui:outputText value="{!billingDetailObj.PNG_Remark__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.PNG_Remark__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                      </aura:if>
+
+                        <td data-label="Remark">
+                          <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                            <ui:outputText value="{!billingDetailObj.InvoiceDescription__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.InvoiceDescription__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Description">
+                          <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                            <ui:outputText value="{!billingDetailObj.Comment__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.Comment__c}" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Media cost narration">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.Media_cost_narration__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.Media_cost_narration__c}"
+                                placeholder="세금계산서 품목명 입력" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Agency commission narration">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.Agency_commission_narration__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.Agency_commission_narration__c}"
+                                placeholder="세금계산서 품목명 입력" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Bill Description 1">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.BillDescription1__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.BillDescription1__c}"
+                                placeholder="세금계산서 비고1 입력" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Bill Description 2">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.BillDescription2__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.BillDescription2__c}"
+                                placeholder="세금계산서 비고2 입력" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Bill Description 3">
+                          <aura:if isTrue="{! AND(AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval'),v.isBuyer)}">
+                            <ui:outputText value="{!billingDetailObj.BillDescription3__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.BillDescription3__c}"
+                                placeholder="세금계산서 비고3 입력" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <td data-label="Bill Description 4">
+                          <aura:if isTrue="{! AND(AND(v.targetObj.Status__c != 'Actualized',v.targetObj.Status__c != 'Finance Approval'),v.targetObj.Status__c != 'Manager Approval')}">
+                            <ui:outputText value="{!billingDetailObj.BillDescription4__c}" />
+                            <aura:set attribute="else">
+                              <ui:inputText value="{!billingDetailObj.BillDescription4__c}"
+                                placeholder="세금계산서 비고4 입력" />
+                            </aura:set>
+                          </aura:if>
+                        </td>
+                        <!-- <aura:if isTrue="{! v.targetObj.Campaign__r.RecordType.Name == 'Fee'}">
+                          <td data-label="Description">
+                            <aura:if isTrue="{!v.targetObj.Status__c != 'Actualized' || v.editUnable}">
+                              <ui:outputText value="{!billingDetailObj.Comment__c}" />
+                              <aura:set attribute="else">
+                                <ui:inputText value="{!billingDetailObj.Comment__c}" />
+                              </aura:set>
+                            </aura:if>
+                          </td>
+                        </aura:if> -->
+
+                        <td data-label="Media Plan Detail No.">
+                          <ui:outputURL value="{!'/' + billingDetailObj.MediaPlanDetail__c}"
+                            label="{!billingDetailObj.MediaPlanDetail__r.Name}" target="_blank" />
+                        </td>
+
+                        <td data-label="Tax AC" style="text-align:center;">
+                          <div class="double-wrap">
+                            <div class="double-td">
+                              <aura:if isTrue="{!billingDetailObj.ACBillingType__c}">
+                                (
+                                <ui:outputText value="{!billingDetailObj.ACBillingType__c}" />)
+                                <a name="originTax" onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.ACBillingNumber__c}">
+                                  <ui:outputText value="{!billingDetailObj.ACBillingNumber__c}" />
+                                </a>
+                              </aura:if>
+                            </div>
+                            <div class="double-td">
+                              <aura:if isTrue="{!billingDetailObj.ACBillingTypeFinal__c}">
+                                (
+                                <ui:outputText value="{!billingDetailObj.ACBillingTypeFinal__c}" />)
+                                <a name="finalTax" onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.ACBillingNumberFinal__c}">
+                                  <ui:outputText value="{!billingDetailObj.ACBillingNumberFinal__c}" />
+                                </a>
+                                <!-- <ui:outputText value="{!billingDetailObj.ACBillingNumberFinal__c}" /> -->
+                              </aura:if>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td data-label="Tax MC" style="text-align:center;">
+                          <div class="double-wrap">
+                            <div class="double-td">
+                              <aura:if isTrue="{!billingDetailObj.MCBillingType__c}">
+                                (
+                                <ui:outputText value="{!billingDetailObj.MCBillingType__c}" />)
+                                <a name="originTax" onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.MCBillingNumber__c}">
+                                  <ui:outputText value="{!billingDetailObj.MCBillingNumber__c}" />
+                                </a>
+                                <!-- <ui:outputText value="{!billingDetailObj.MCBillingNumber__c}" /> -->
+                              </aura:if>
+                            </div>
+                            <div class="double-td">
+                              <aura:if isTrue="{!billingDetailObj.MCBillingTypeFinal__c}">
+                                (
+                                <ui:outputText value="{!billingDetailObj.MCBillingTypeFinal__c}" />)
+                                <a name="finalTax" onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.MCBillingNumberFinal__c}">
+                                  <ui:outputText value="{!billingDetailObj.MCBillingNumberFinal__c}" />
+                                </a>
+                                <!-- <ui:outputText value="{!billingDetailObj.MCBillingNumberFinal__c}" /> -->
+                              </aura:if>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td data-label="Tax Gross / Net" style="text-align:center;">
+                          <div class="double-wrap">
+                            <div class="double-td">
+                              <aura:if isTrue="{!billingDetailObj.GCBillingType__c}">
+                                (
+                                <ui:outputText value="{!billingDetailObj.GCBillingType__c}" />)
+                                <a name="originTax" onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.GCBillingNumber__c}">
+                                  <ui:outputText value="{!billingDetailObj.GCBillingNumber__c}" />
+                                </a>
+                                <!-- <ui:outputText value="{!billingDetailObj.GCBillingNumber__c}" /> -->
+                              </aura:if>
+                            </div>
+                            <div class="double-td">
+                              <aura:if isTrue="{!billingDetailObj.GCBillingTypeFinal__c}">
+                                (
+                                <ui:outputText value="{!billingDetailObj.GCBillingTypeFinal__c}" />)
+                                <a name="finalTax" onclick="{!c.onClickReSendTax}" id="{!billingDetailObj.GCBillingNumberFinal__c}">
+                                  <ui:outputText value="{!billingDetailObj.GCBillingNumberFinal__c}" />
+                                </a>
+                                <!-- <ui:outputText value="{!billingDetailObj.GCBillingNumberFinal__c}" /> -->
+                              </aura:if>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </aura:set>
+                  </aura:if>
+
+                </aura:iteration>
+
+              </tbody>
+            </table>
+          </div>
+        </c:NewJntPaging>
+      </div>
+    </lightning:card>
+  </div>
+
+  <!-- 2025.09.11 랜더링 문제 해결 -->
+  <!-- 수정 후 -->
+  <aura:if isTrue="{!v.isHidden}">
+    <aura:set attribute="else">
+      <c:billingSendBtn isHidden="{!v.isHidden}" billingDetailIDS="{!v.billingDetailIDS}" sendBillingDetailList="{!v.sendBillingDetailList}"
+        billingStatus="{!v.targetObj.Status__c}" isFinance="{!v.isFinance}" isPng="{!v.isPng}" recordId="{!v.recordId}" />
+    </aura:set>
+  </aura:if>
+  <!-- 수정 전 -->
+  <!-- <c:billingSendBtn isHidden="{!v.isHidden}" billingDetailIDS="{!v.billingDetailIDS}" sendBillingDetailList="{!v.sendBillingDetailList}"
+    billingStatus="{!v.targetObj.Status__c}" isFinance="{!v.isFinance}" isPng="{!v.isPng}" recordId="{!v.recordId}" /> -->
+
+  <aura:if isTrue="{!not(v.isReHidden)}">
+    <c:BillingReSendModal isHidden="{!v.isReHidden}" samartBillingNumber="{!v.samartBillingNumber}" targetValue="{!v.targetValue}"/>
+  </aura:if>
+  <c:billingCancelBtn isHidden="{!v.isCancelHidden}" isActive="BillingDetail" billingDetailIDS="{!v.billingDetailIDS}" samartBillingNumber="{!v.samartBillingNumber}" />
+  <lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide" />
+
+  <c:PopUpPage isOpen="{!v.isOpenPopUp}" title="Billing Type" closeEvent="{!c.handleClose}">
+    <div aura:id="choiceRadio" class="slds-modal__content choiceRadio">
+      <lightning:radioGroup name="radioGroup" label="Select" options="{!v.options}"
+          value="{!v.defaultOption}" type="radio" onchange="{!c.handleChange}" required="true" />
+    </div>
+    <div class="modal-footer slds-modal__footer btn-group">
+        <lightning:button label="Cancel" variant="neutral" onclick="{!c.handleClose}" />
+        <lightning:button label="Next" variant="brand" onclick="{!c.doNext}" />
+    </div>
+    </c:PopUpPage>
+
+    <!-- <c:PopUpPage isOpen="{!v.isCancelOpen}" title="Billing Cancel" closeEvent="{!c.handleClose}">
+        <div>
+            <span>Billing Cancel</span><br/>
+            <span>The status changes to Finance Approved.</span>
+        </div>
+        <div class="commentDiv">
+            <lightning:textarea class="popUpComments" value="{!v.popUpComments}" label="Comments" maxlength="255" />
+        </div>          
+        <div class="approval-btn">
+            <lightning:button label="Send" variant="brand" onclick="{!c.doApproval}" disabled="{!v.doApprChk}"/>
+        </div>
+    </c:PopUpPage> -->
+
+
+</aura:component>

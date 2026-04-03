@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <label>Status</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Ordered to Buyer</fullName>
+                <default>true</default>
+                <label>Ordered to Buyer</label>
+            </value>
+            <value>
+                <fullName>IO Created</fullName>
+                <default>false</default>
+                <label>IO Created</label>
+            </value>
+            <value>
+                <fullName>Vendor Confirmed</fullName>
+                <default>false</default>
+                <label>Vendor Confirmed</label>
+            </value>
+            <value>
+                <fullName>Executing</fullName>
+                <default>false</default>
+                <label>Executing</label>
+            </value>
+            <value>
+                <fullName>Execution Completed</fullName>
+                <default>false</default>
+                <label>Execution Completed</label>
+            </value>
+            <value>
+                <fullName>Billing (In Progress)</fullName>
+                <default>false</default>
+                <label>Billing (In Progress)</label>
+            </value>
+            <value>
+                <fullName>Billing Completed</fullName>
+                <default>false</default>
+                <label>Billing Completed</label>
+            </value>
+            <value>
+                <fullName>Revising</fullName>
+                <default>false</default>
+                <label>Revising</label>
+            </value>
+            <value>
+                <fullName>Canceled</fullName>
+                <default>false</default>
+                <label>Canceled</label>
+            </value>
+            <value>
+                <fullName>1</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Not Ordered</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

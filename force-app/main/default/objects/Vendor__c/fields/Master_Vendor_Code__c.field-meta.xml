@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Master_Vendor_Code__c</fullName>
+    <description>Flex Media Type의 경우 세금계산서에 그룹엠코리아 정보로 보여져야 함</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Flex Media Type의 경우 GMKR</inlineHelpText>
+    <label>Master Vendor Code</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

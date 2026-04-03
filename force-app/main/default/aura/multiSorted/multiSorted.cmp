@@ -1,0 +1,85 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 05-09-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   04-09-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction"
+    access="global">
+
+    <aura:attribute name="pageName" type="String" default="" />
+    <aura:attribute name="columns" type="String" default="" />
+    <aura:attribute name="sorts" type="String" default="" />
+    <aura:attribute name="strOrderBy" type="String" default="" />
+    <aura:attribute name="sortList" type="List" />
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="showModalSpinner" type="boolean" />
+    
+    <aura:registerEvent name="orderBy" type="c:multiSortingEvent"/>
+    <!-- <aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.addOrderBy}"/> -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <lightning:overlayLibrary aura:id="overlayLib" />
+    <lightning:notificationsLibrary aura:id="notifLib" />
+    
+    <aura:html tag="style">
+        .slds-modal__container:has(.cMultiSorted) {
+            width: 100%;
+            max-width:none;
+        }
+        .slds-modal__content:has(.cMultiSorted) {
+            padding:0;
+        }
+        .cJntModalCmp .modal .modal__closeBtn {
+            display: none;
+        }
+    </aura:html>
+    <c:JntModalCmp isOpen="{! v.isOpen}" title="Custom Sort" size="large">
+        
+        <aura:if isTrue="{!v.isOpen}">
+            <aura:set attribute="body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th>Asc / Desc</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <aura:iteration items="{!v.sortList}" var="List" indexVar="index">
+                            <tr>
+                                <td>
+                                    <lightning:select aura:id="column" name="{!'index_'+index}">
+                                        <option value="None"></option>
+                                        <aura:iteration items="{!v.sortList}" var="sort">
+                                            <option value="{!sort.value}">{!sort.label}</option>
+                                        </aura:iteration>
+                                    </lightning:select>
+                                </td>
+                                <td>
+                                    <lightning:select aura:id="sort" name="{!'index__'+index}" >
+                                        <option value="None"></option>
+                                        <option value="asc">오름차순</option>
+                                        <option value="desc">내림차순</option>
+                                    </lightning:select>
+                                </td>
+                            </tr>
+                        </aura:iteration>
+                    </tbody>
+                </table>
+            </aura:set>
+        </aura:if>
+        <aura:set attribute="footer">
+            <div class="modal-footer-right">
+                
+                <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+                <lightning:button class="modal__button_create" label="Sort" onclick="{! c.onClickSort }" />
+            </div>
+        </aura:set>
+        <lightning:spinner aura:id="mySpinnerModal" variant="brand" class="slds-hide" />
+    </c:JntModalCmp>
+
+</aura:component>

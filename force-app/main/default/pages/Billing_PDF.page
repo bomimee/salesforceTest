@@ -1,0 +1,2069 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@sobetec.com
+  @group             :
+  @last modified on  : 01-22-2026
+  @last modified by  : JangJunHee
+-->
+<apex:page standardController="Billing__c" Extensions="BillingPDFController" showHeader="false" standardStylesheets="false"
+  sidebar="false" renderAs="pdf" applyHtmlTag="false" contentType="text/html;charset=UTF-8">
+
+  <!-- Static Resource -->
+  <apex:stylesheet value="{!URLFOR($Resource.PDFimage, 'PDFimage.zip')}" />
+
+  <head>
+    <meta charset="UTF-8" />
+    <link href="https://fonts.googleapis.com/css?family=Nanum+Gothic" rel="stylesheet" />
+    <style type="text / css">
+       /*SETTING*/
+      @page {margin:0; margin-bottom:32px; margin-top: 20px; {!IF(pagelayout,'size: A4 landscape; padding: 0; ','size: A4 portrait; padding: 0; ')}
+      @bottom-center { content: counter(page); font-family: Arial Unicode MS, Helvetica, sans-serif; font-size: 10px; }  }
+      @page:first{margin-top:0px}
+      .page-break { page-break-after:always; }
+      body {font-family:Arial Unicode MS; font-weight: 600; font-size: 12px; overflow-x: hidden!important;}
+      .desc { font-family: Arial, sans-serif;}
+      table { width: 100%; border: 1px solid #444444; border-collapse: collapse; border-spacing: 0;}
+      th, td { border: 1px solid #444444; border-collapse: collapse; padding: 0;}
+      html, body{ padding: 16px; margin: 0; font-size: 10px;}
+      /* Begin Custom Grid System */
+      .clearfix { clear: both; }
+      .row { display: block; }
+      .col{float: left}
+      .col-left { float: left; }
+      .col-right { float:right; }
+      .size-1-of-2 { width: 48%; }
+      .size-1-of-3 { width: 33.33%; }
+      .size-1-of-4 { width: 25%; }
+      .size-1-of-5 { width:20%; }
+      /* style css */
+      /* .info-table th {width: 50%;}
+      .info-table td {width: 50%;} */      
+      .table__header .title {text-align: center; margin-top: 25px;}
+      .table__header .title h1 {font-size: 30px;}
+      .table__header table th {padding: 5px; border-left: none; border-right: none;}
+      .table__header table td {padding: 5px; border-left: none; border-right:none;}
+      .table__body table { text-align: center; vertical-align:middle;}
+      .table__body .table_title { width: 100%; height: 40px; text-align: center;padding: 10px 0 0 0; }
+      .table__body .unit { width: 100%; text-align: end; }
+      .table__body table .sub-total {border-bottom: 5px solid #444444; }
+      .table__body td{padding:4px;}
+      .table__body thead th {font-family: sans-serif; font-weight: bold; }
+      .table__footer div {font-size: 90%;}
+      .pagebreak{page-break-inside:avoid; border-collapse: collapse; border-spacing:
+      0;}
+      .pagebreakNotVoid{border-collapse: collapse; border-spacing: 0;}
+      .pagenavigate{-fs-table-paginate: paginate; border-collapse:collapse; border-spacing: 0;}
+      .grandT{text-align: right;}
+      .borderFix{ border-collapse: collapse;}
+    </style >
+  </head>
+
+  <body>    
+    <div class="table__header">
+      <div class="row">
+        <div class='col size-1-of-3'>
+
+          <apex:outputPanel rendered="{!PDFLogo == null}">
+            <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'GROUPM.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!PDFLogo == 'GroupM'}">
+            <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'GROUPM.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!PDFLogo == 'ESSENCEMEDIACOM'}">
+            <img style="width: 50%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'ESSENCEMEDIA.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!PDFLogo == 'MINDSHARE'}">
+            <img style="width: 45%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'MINDSHARE.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!PDFLogo == 'WAVEMAKER'}">
+            <img style="width: 45%;  object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'WAVEMAKER.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!PDFLogo == 'LATELIER'}">
+            <img style="width: 40%; object-fit:contain;" src="{!URLFOR($Resource.PDFimage, 'LATERLIER.png')}" alt="Image" />
+          </apex:outputPanel>
+          <p style="color:#538CD5;">WPP Media Korea Inc</p>
+          <div>12F, KDB Life Tower</div>
+          <div>372 Hangang-daero, Yongsan-gu</div>
+          <div>Seoul, Korea</div>
+          <div>{!agencyInfoText}</div>
+        </div>
+
+        <div class="col size-1-of-3 title">
+          <h1>{!Title}</h1>
+        </div>
+        <div class="col size-1-of-3">
+        </div>
+        <div class='clearfix'></div>
+      </div>
+      <div style="display: block;">
+        <div style="width:45%; float: left; font-size: 14px;">
+          <apex:outputPanel rendered="{!!isLanguage}">
+            <h3>To. {!clientName}</h3>
+            <div style="font-size: 12px;">{!clientAddress}</div>
+              <apex:outputPanel rendered="{!debTypeText != ''}">
+                <div style="font-size: 10px;">{!debTypeText}</div>
+              </apex:outputPanel>
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!isLanguage}">
+            <h3>To. {!engClientName}</h3>
+            <div style="font-size: 12px;">{!engClientAddress}</div>
+              <apex:outputPanel rendered="{!debTypeText != ''}">
+                <div style="font-size: 10px;">{!debTypeText}</div>
+              </apex:outputPanel>
+          </apex:outputPanel>
+        </div>
+        <div style="width:45%; float: right;">
+          <apex:outputPanel rendered="{!!isCustomField}">
+          <table class="info-table">
+            <tr>
+              <th style="width: 45%; min-width: 130px;">Product</th>
+              <td> {!brandName} </td>
+            </tr>
+            <tr>
+              <th>Billing No.</th>
+              <td> {!invoiceName} </td>
+            </tr>
+            <tr>
+              <th>Date</th>
+              <td> {!invoiceDate} </td>
+            </tr>
+            <tr style="display:{!IF(paymentDueDate != null, 'flex', 'none')}">
+              <th>Payment Due Date</th>
+              <td> {!paymentDueDate} </td>
+            </tr>
+            <tr style="display:{!IF(displayInvoiceNo, 'flex', 'none')}">
+              <th>Invoice No.</th>
+              <td> {!invoiceNo} </td>
+            </tr>
+            <tr>
+              <th>PO Number</th>
+              <td>
+                <apex:outputText value="{!poNumber}" escape="false" /> </td>
+            </tr>
+            <tr>
+              <th>Account Contact</th>
+              <td>{!accountContact}</td>
+            </tr>
+            <tr>
+              <th>Client Contact</th>
+              <td>{!clientContact}</td>
+            </tr>
+            <tr>
+              <th>Client Finance Contact</th>
+              <td>{!clientFinanceContact}</td>
+            </tr>
+
+            <div style="display:{!IF(interCom, 'block', 'none')}">
+              <tr>
+                <td>BFC</td>
+                <td>{!BFC}</td>
+              </tr>
+            </div>
+          </table>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!isCustomField}">
+        <table>
+          <tr style="display: {!IF(fieldName1 != null, '','none')}">
+            <th style="width:40%;">{!fieldName1}</th>  
+            <td>{!fieldValue1}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName2 != null, '','none')}">
+            <th>{!fieldName2}</th>  
+            <td>{!fieldValue2}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName3 != null, '','none')}">
+            <th>{!fieldName3}</th>  
+            <td>{!fieldValue3}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName4 != null, '','none')}">
+            <th>{!fieldName4}</th>  
+            <td>{!fieldValue4}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName5 != null, '','none')}">
+            <th>{!fieldName5}</th>  
+            <td>{!fieldValue5}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName6 != null, '','none')}">
+            <th>{!fieldName6}</th>  
+            <td>{!fieldValue6}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName7 != null, '','none')}">
+            <th>{!fieldName7}</th>  
+            <td>{!fieldValue7}</td>
+          </tr>
+          <tr style="display: {!IF(fieldName8 != null, '','none')}">
+            <th>{!fieldName8}</th>  
+            <td>{!fieldValue8}</td>
+          </tr>
+        </table>
+      </apex:outputPanel>
+        </div>
+        <div class='clearfix'></div>
+      </div>
+    </div>
+    
+    <div class="table__body">
+      <div class="table_title">
+        <apex:outputText value="{!invoiceTitle}" style="font-size: 20px; font-weight: 700; padding: 10px 0;" />
+      </div>
+      <apex:outputPanel rendered="{!bdDetailSize > 0}">
+      <div class="unit" style="width:100%; text-align:end; font-size: 12px;">
+        <apex:outputPanel rendered="{!!forCurrency}">
+        <apex:outputText value="(Unit:KRW)" /> &nbsp;
+      </apex:outputPanel>
+        <apex:outputPanel rendered="{!forCurrency}">
+          <apex:outputText value="({!ForeignCurrency} - Exchange Rate:{!ForeignCurrencyRate}) " />
+        </apex:outputPanel>
+      </div>
+    </apex:outputPanel>
+      <apex:repeat value="{!itwWrapperList}" var="dataWrapper">
+        <apex:outputPanel rendered="{!PDFType == 'GC_AC_M'}">
+        <table>          
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;"
+                      />
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <!--<apex:outputText rendered="{!IF(OR(CONTAINS(f,'foreign_currency__c')),true,false)}" value="{0, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right; ">                      
+                        {!ForeignCurrencySymbol}<apex:param value="{!record[f]}" />
+                      </apex:outputText>-->
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+
+
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+
+                      <!-- <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC%')),true,false)}" value="{!record[f]}" escape="false" style="color:red;"/> -->
+                    </td>
+                    <!-- <td>{!record[f]}</td> -->
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                <td align="right"> {!data.agencyComm} </td>
+                <td align="right"> {!data.mediaCostByType} </td>
+                <td align="right"> {!data.subTotalByType}</td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'','none')}">
+              <td colspan="{!colspanNumber}">Total Cost</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr>
+            
+            
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost</td>                
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>                
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCostExceptCreditNote_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalAgencyCommExceptCreditNote_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'GC_O_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;"
+                      />
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>                      
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+
+                      <!-- <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC%')),true,false)}" value="{!record[f]}" escape="false" style="color:red;"/> -->
+                    </td>
+                    <!-- <td>{!record[f]}</td> -->
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                
+                <td align="right"> {!data.mediaCostByType} </td>
+                <!-- <td align="right"> {!data.subTotalByType}</td> -->
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Media Cost</td>
+              
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <!-- <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td> -->
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'AC_O_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;"
+                      />
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+
+                      <!-- <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC%')),true,false)}" value="{!record[f]}" escape="false" style="color:red;"/> -->
+                    </td>
+                    <!-- <td>{!record[f]}</td> -->
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                <td align="right"> {!data.agencyComm} </td>                
+                <!-- <td align="right"> {!data.subTotalByType}</td> -->
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Agency Commission</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>              
+              <!-- <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td> -->
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaAgencyCreditNote_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>            
+          </tfoot>
+        </table>
+        <br/>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFType == 'CN_O_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;" />
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Total_foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Total_foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />                      
+                    </td>
+                    
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                <td align="right"> {!data.agencyComm} </td>
+                <td align="right"> {!data.mediaCostByType} </td>
+                <td align="right"> {!data.subTotalByType}</td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Credit Note</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaAgencyCreditNote_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'GC_M_AC_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">                   
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;" />
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Total_foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Total_foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />                      
+                    </td>
+                    
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber + 1}">{!data.mediaType} Subtotal</td>
+                
+                <td align="right"> {!data.mediaCostByType} </td>
+                <td align="right"> {!data.subTotalByType}</td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+            </apex:repeat>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber + 1}">Total Media Cost / Billing CTC</td>
+              <!-- <td align="right"> {!dataWrapper.TotalAgencyComm} </td> -->
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+            </tr>
+            <!-- <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th colspan="{!colspanNumber}">Description</th>
+              <th>Amount</th>
+              <th style="display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+              <th colspan="2">Remarks</th>
+            </tr>
+            <tr>
+              <td colspan="{!colspanNumber}">{!ACCategory}</td>
+              <td align="right">{!dataWrapper.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              <td colspan="2" style="text-align: left;">{!ACRemarks}</td>
+            </tr> -->
+          </tbody>
+          <tfoot>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission</td>
+              
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'G_GC_AC_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;"
+                      />
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+
+                      <!-- <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC%')),true,false)}" value="{!record[f]}" escape="false" style="color:red;"/> -->
+                    </td>
+                    <!-- <td>{!record[f]}</td> -->
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                <td align="right"> {!data.agencyComm} </td>
+                <td align="right"> {!data.mediaCostByType} </td>
+                <td align="right"> {!data.subTotalByType}</td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'','none')}">
+                <td colspan="{!colspanNumber}">Total Cost</td>
+                <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+                <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+                <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaAgency_Foreign}</td>
+              </tr>
+            
+            
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+                <td colspan="{!colspanNumber_Total}">Total Media Cost</td>                
+                <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>                
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+              </tr>
+              <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+                <td colspan="{!colspanNumber_Total}">Total Agency Commission</td>
+                <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              </tr>
+            <!--<tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Agency Commission / Media Cost / Billing CTC</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr>-->
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'G_GC_M_AC_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">                   
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;" />
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Total_foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Total_foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />                      
+                    </td>
+                    
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber + 1}">{!data.mediaType} Subtotal</td>
+                
+                <td align="right"> {!data.mediaCostByType} </td>
+                <td align="right"> {!data.subTotalByType}</td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+            </apex:repeat>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber + 1}">Total Media Cost / Billing CTC</td>
+              <!-- <td align="right"> {!dataWrapper.TotalAgencyComm} </td> -->
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+            </tr>
+            <!-- <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th colspan="{!colspanNumber}">Description</th>
+              <th>Amount</th>
+              <th style="display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+              <th colspan="2">Remarks</th>
+            </tr>
+            <tr>
+              <td colspan="{!colspanNumber}">{!ACCategory}</td>
+              <td align="right">{!dataWrapper.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              <td colspan="2" style="text-align: left;">{!ACRemarks}</td>
+            </tr> -->
+          </tbody>
+          <tfoot>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission</td>
+              
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'G_GC_O_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;" />
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />                      
+                    </td>
+                    
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                
+                <td align="right"> {!data.mediaCostByType} </td>
+                
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Media Cost</td>
+              
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'G_AC_O_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;"
+                      />
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+
+                      <!-- <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC%')),true,false)}" value="{!record[f]}" escape="false" style="color:red;"/> -->
+                    </td>
+                    <!-- <td>{!record[f]}</td> -->
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                <td align="right"> {!data.agencyComm} </td>                
+                <!-- <td align="right"> {!data.subTotalByType}</td> -->
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Agency Commission</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>              
+              <!-- <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td> -->
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!PDFType == 'G_CN_O_M'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <apex:repeat value="{!selectedFieldLabels}" var="f">
+                <th style="width:10%; padding: 5px 0;">{!f}</th>
+              </apex:repeat>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.bdwList}" var="data">
+              <apex:repeat value="{!data.bdListByType}" var="record">
+
+                <tr>
+                  <apex:repeat value="{!selectedFields}" var="f">
+                    <apex:outputPanel rendered="{!f == 'ActualCost__c'}">
+
+                      <apex:outputText value="{0, Number, Currency}">
+                        <apex:param value="{!record['Test_currency__c']}" />
+                      </apex:outputText>
+
+                    </apex:outputPanel>
+
+                    <td>
+
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost')),true,false)}" value="{!record[f]}" escape="false" style="float: right;" />
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'Description'),true,false)}" value="{!record[f]}" escape="false" style="float: left !important; text-align:left;" />
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Total_foreign_currency__c')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'ACPer'),CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'Description'),CONTAINS(f,'AC_Comm__c'),CONTAINS(f,'MC_Comm__c'),CONTAINS(f,'foreign_currency__c'),CONTAINS(f,'Billing_CTC__c'),CONTAINS(f,'Media_Comm_Refundable__c')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+                    </td>
+                    
+                  </apex:repeat>
+                </tr>
+
+              </apex:repeat>
+              <tr class="media-cost" style="background-color: #ebebeb ;display: {!IF(isShowSubtotal,'','none')}">
+                <td colspan="{!colspanNumber}">{!data.mediaType} Subtotal</td>
+                <td align="right"> {!data.agencyComm} </td>
+                <td align="right"> {!data.mediaCostByType} </td>
+                <td align="right"> {!data.subTotalByType}</td>
+                <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!data.subTotalByType_Foreign}</td>                
+              </tr>
+              
+            </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber}">Total Credit Note</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaAgencyCreditNote_Foreign}</td>
+            </tr>
+            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission (except Credit Note)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>
+              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>
+              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>
+              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+    </apex:repeat>
+    
+    <apex:repeat value="{!itwWrapperList}" var="dataWrapper">
+      <apex:outputPanel rendered="{!PDFType == 'GC_O_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Description</th>
+              <th style="padding: 5px 0;">Media Cost</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+              <th style="padding: 5px 0;">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{!Category}</td>
+              <td align="right">{!dataWrapper.TotalMediaCost}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+              <td style="text-align: left;">{!Remarks}</td>
+            </tr>
+          </tbody>
+
+          <tfoot>            
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost (except Credit Note)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+              <td></td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>      
+      <apex:outputPanel rendered="{!PDFType == 'AC_O_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Description</th>
+              <th style="padding: 5px 0;">AC Amount</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+              <th style="padding: 5px 0;">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{!ACCategory}</td>
+              <td align="right">{!dataWrapper.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              <td style="text-align: left;">{!ACRemarks}</td>
+            </tr>
+          </tbody>
+
+          <tfoot>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission (except Credit Note)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgency} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgency_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+              <td></td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>        
+      <apex:outputPanel rendered="{!PDFType == 'CN_O_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Description</th>
+              <th style="padding: 5px 0;">Amount</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+              <th style="padding: 5px 0;">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{!CNCategory}</td>
+              <td align="right">{!dataWrapper.TotalMediaCost}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+              <td style="text-align: left;">{!CNRemarks}</td>
+            </tr>
+            <tr>
+              <td>{!CNACCategory}</td>
+              <td align="right">{!dataWrapper.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              <td style="text-align: left;">{!CNACRemarks}</td>
+            </tr>
+          </tbody>
+
+          <tfoot>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'GC_T_AC_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Description</th>
+              <th style="padding: 5px 0;">Amount</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+              <th style="padding: 5px 0;">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{!Category}</td>
+              <td align="right">{!dataWrapper.TotalMediaCost}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaCost_Foreign}</td>
+              <td style="text-align: left;">{!Remarks}</td>
+            </tr>
+            <tr>
+              <td>{!ACCategory}</td>
+              <td align="right">{!dataWrapper.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              <td style="text-align: left;">{!ACRemarks}</td>
+            </tr>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Cost</td>
+              <td align="right"> {!dataWrapper.totalMediaAgency} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaAgency_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost</td>                
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>                
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+              <td></td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">VAT</td>              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+              <td></td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>      
+      <apex:outputPanel rendered="{!PDFType == 'G_GC_O_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Line #</th>
+              <th style="padding: 5px 0; display: {!IF(isRemark, 'table-cell','none')}">Remarks</th>
+              <th style="padding: 5px 0;">Media Cost</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.nbdwList}" var="item">
+            <tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;display: {!IF(isRemark, 'table-cell','none')}">{!item.Remarks}</td>
+              <td align="right">{!item.TotalMediaCost}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!item.TotalMediaCost_Foreign}</td>
+            </tr>
+          </apex:repeat>
+          </tbody>
+
+          <tfoot>            
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Total Media Cost</td>
+              <td align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Total Credit Note</td>
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">VAT</td>
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Grand Total</td>
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>      
+      <apex:outputPanel rendered="{!PDFType == 'G_AC_O_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Line #</th>
+              <th style="padding: 5px 0;display: {!IF(isRemark, 'table-cell','none')}">Remarks</th>
+              <th style="padding: 5px 0;">AC Amount</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.nbdwList}" var="item">
+            <tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;display: {!IF(isRemark, 'table-cell','none')}">{!item.Remarks}</td>
+              <td align="right">{!item.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!item.TotalAgencyComm_Foreign}</td>
+            </tr>
+          </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Total Agency Commission</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Total Credit Note</td>
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">VAT</td>
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Grand Total</td>
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>        
+      <apex:outputPanel rendered="{!PDFType == 'G_CN_O_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;" >Line #</th>
+              <th style="padding: 5px 0;display: {!IF(isRemark, 'table-cell','none')}" >Remarks</th>
+              <th style="padding: 5px 0;">AC Amount</th>
+              <th style="padding: 5px 0;">Media Cost</th>
+              <th style="padding: 5px 0;">Total Cost</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.nbdwList}" var="item">
+            <tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;display: {!IF(isRemark, 'table-cell','none')}">{!ForeignCurrencySymbol}{!item.Remarks}</td>
+              <td align="right">{!item.TotalAgencyComm}</td>
+              <td align="right">{!item.TotalMediaCost}</td>
+              <td align="right">{!item.TotalCTC}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!item.TotalCTC_Foreign}</td>
+            </tr>
+            <!--<tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;">{!item.Remarks}</td>
+              <td align="right">{!item.TotalAgencyComm}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!dataWrapper.TotalAgencyComm_Foreign}</td>
+            </tr>-->
+          </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">Total Credit Note</td>
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+            </tr>
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>              
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+              <td></td>
+            </tr> -->
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">VAT</td>                            
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">Grand Total</td>                            
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>
+      <apex:outputPanel rendered="{!PDFType == 'G_GC_T_AC_T'}">
+        <table>
+          <thead>
+            <tr style="padding: 10px 0; background-color: #d9d9d9;">
+              <th style="padding: 5px 0;">Line #</th>
+              <th style="padding: 5px 0;display: {!IF(isRemark, 'table-cell','none')}">Remarks</th>
+              <th style="padding: 5px 0;">AC Amount</th>
+              <th style="padding: 5px 0;">Media Cost</th>
+              <th style="padding: 5px 0;">Total Cost</th>
+              <th style="padding: 5px 0; display: {!IF(forCurrency, 'table-cell', 'none')}">Exchanged Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <apex:repeat value="{!dataWrapper.nbdwList}" var="item">
+            <!--<tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;">{!item.Remarks}</td>
+              <td></td>
+              <td align="right">{!item.TotalMediaCost}</td>
+              <td></td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!item.TotalMediaCost_Foreign}</td>
+            </tr>-->
+            <!--<tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;">{!item.Remarks}</td>
+              <td align="right">{!item.TotalAgencyComm}</td>
+              <td></td>
+              <td></td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!item.TotalAgencyComm_Foreign}</td>
+            </tr>-->
+            <tr>
+              <td>{!item.Category}</td>
+              <td style="text-align: left;display: {!IF(isRemark, 'table-cell','none')}">{!item.Remarks}</td>
+              <td align="right">{!item.TotalAgencyComm}</td>
+              <td align="right">{!item.TotalMediaCost}</td>
+              <td align="right">{!item.TotalCTC}</td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!item.TotalCTC_Foreign}</td>
+            </tr>
+          </apex:repeat>
+          </tbody>
+
+          <tfoot>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'','none')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 1,colspanNumber_Total)}">Total Cost</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>
+              <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalMediaAgency_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">Total Media Cost</td>                
+              <td style="width:10%;" align="right"> {!dataWrapper.TotalMediaCost} </td>                
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.totalMediaCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(totalLayout,'none','')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">Total Agency Commission</td>
+              <td align="right"> {!dataWrapper.TotalAgencyComm} </td>
+              <td align="right" style="display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalAgencyComm_Foreign}</td>
+            </tr>
+            <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">Total Credit Note</td>              
+              <td align="right"> {!dataWrapper.TotalCreditNote} </td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.TotalCreditNote_Foreign}</td>
+              </tr>
+            <tr style="background-color:#d9d9d9;  font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">VAT</td>              
+              <td align="right"> {!dataWrapper.VATCost}</td>
+              <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!dataWrapper.VATCost_Foreign}</td>
+            </tr>
+            <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!IF(isRemark,colspanNumber_Total + 3,colspanNumber_Total + 2)}">Grand Total</td>              
+              <td align="right"> {!dataWrapper.GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!ForeignCurrencySymbol}{!dataWrapper.GrandTotal_Foreign}</td>
+            </tr>
+            <!--<tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+              <td colspan="{!colspanNumber_Total + 3}">Fee Grand Total</td>              
+              <td align="right"> {!dataWrapper.Fee_GrandTotal} </td>
+              <td align="right" class="borderFix grandT" style="display:{!IF(forCurrency, 'table-cell', 'none')}">{!dataWrapper.Fee_GrandTotal_Foreign}</td>
+            </tr>-->
+              <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}" >
+                <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note</td>              
+                <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNote} </td>
+                <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNote_Foreign}</td>
+                <td></td>
+              </tr> -->
+              <!-- <tr style="background-color:#d9d9d9; font-weight:bold;display: {!IF(isShowCreditNote,'','none')}">
+                <td colspan="{!colspanNumber_Total}">Total Media Cost + Agency Commission + Credit Note (Tax)</td>              
+                <td align="right"> {!dataWrapper.TotalMediaAgencyCreditNoteTax} </td>
+                <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!dataWrapper.TotalMediaAgencyCreditNoteTax_Foreign}</td>
+                <td></td>
+              </tr> -->
+          </tfoot>
+        </table>
+        <br/>
+      </apex:outputPanel>   
+      </apex:repeat>
+      <apex:outputPanel rendered="{!bdDetailSize > 0}">
+      <div class="table__footer pagebreak">
+        <div class="pagebreak">
+          <apex:outputPanel rendered="{!isGoogleFooter == ''}" >
+            {!defaultFooter}
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!isGoogleFooter != '' }" >
+            <apex:outputText value="{!isGoogleFooter}" escape="false"/>
+          </apex:outputPanel>
+        </div>
+
+        <div class="table__footer pagebreak" style="display:{!IF(AND(optInClient, isNexusMedia), 'block', 'none')}; ">
+          <div class="pagebreak" style="margin-top: 7px;">
+            <span style="font-size: 12px;">{!optInSubject}</span> {!optInFooter}
+          </div>
+        </div>
+      </div>
+    </apex:outputPanel>
+
+
+        <!-- Fee Table ------------------------------------------------------------------------------------>
+        <apex:outputPanel rendered="{!bdDetailSize > 0}">
+        
+        </apex:outputPanel>
+        
+        <apex:outputPanel rendered="{!AND(AND(PDFType != 'GC_O_M',PDFType != 'GC_O_T'),AND(PDFType != 'G_GC_O_M',PDFType != 'G_GC_O_T'))}">
+        <div style="display:{!IF(hasFee, 'block', 'none')};" class="table-body pagebreak">
+          <div class="table_title">
+            <apex:outputText value="Fee" style="font-size: 20px; font-weight: 700;" />
+          </div>
+        <div class="unit" style="width:100%; text-align:end; font-size: 12px;">
+          <apex:outputText value="(Unit:KRW)" /> &nbsp;
+          <apex:outputPanel rendered="{!forCurrency}">
+            <apex:outputText value="({!ForeignCurrency} - Exchange Rate:{!ForeignCurrencyRate}) " />
+          </apex:outputPanel>
+        </div>
+          <table>
+            <thead>
+              <tr style="padding: 10px 0; background-color: #d9d9d9;">
+                <th style="width:20%;padding: 5px 0;">Description</th>
+                <th style="width:20%; padding: 5px 0;">Month</th>
+                <th style="padding: 5px 0; width:{!IF(forCurrency, '20%', '40%')};">Amount (KRW)</th>
+                <th style="padding: 5px 0; display:{!IF(forCurrency, '', 'none')};">Exchanged Cost ({!ForeignCurrency})</th>
+                <th style="padding: 5px 0; width:20%;display:{!IF(isRemark, '', 'none')};">Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <apex:repeat value="{!feeBillDetails}" var="record">
+                <!-- Amount Start -->
+                <tr>
+                  <apex:repeat value="{!selectedFieldsFee}" var="f">
+                    <td>
+                      <!--<apex:outputText rendered="{!IF(CONTAINS(f,'Fee_Foreign_Currency'),true,false)}" value="{!ForeignCurrencySymbol}{!record[f]}" escape="false" style="float: right;"
+                      />-->
+                      <apex:outputText rendered="{!IF(OR(CONTAINS(f, 'Fee_Foreign_Currency')), true, false)}" 
+                                      value="{0}{1, number, ###,##0.00;-###,##0.00}" escape="false" style="float: right;">
+                          <apex:param value="{!ForeignCurrencySymbol}" />
+                          <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'InvoiceDescription'),true,false)}" value="{!record[f]}" escape="false" style="float: left;" />
+
+                      <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'AgencyCommissionForActual'),CONTAINS(f,'Fee_Foreign_Currency'),CONTAINS(f,'InvoiceDescription')),true,false)}"
+                        value="{!record[f]}" escape="false" />
+
+                      <apex:outputText rendered="{!IF(CONTAINS(f,'AgencyCommissionForActual__c'),true,false)}" value="{0, number, ###,##0;-###,##0}"
+                        escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}" />
+                      </apex:outputText>
+                    </td>
+                  </apex:repeat>
+                </tr>
+                <!-- Amount End -->
+              </apex:repeat>
+            </tbody>
+            <tfoot>
+              
+              <tr style="background-color:#D9D9D9; font-weight:bold;">
+                <td colspan="{!IF(forCurrency, 2, 2)}">Total Amount</td>
+                <td align="right"> {!feeTotal_PDF} </td>
+
+                <td align="right" class="grandT" style="display:{!IF(forCurrency, '', 'none')}">
+                  {!ForeignCurrencySymbol}{!feeTotal_PDF_Foreign}</td>
+                <td style="display:{!IF(isRemark, '', 'none')};"></td>
+              </tr>
+              
+              <tr style="background-color:#d9d9d9;  font-weight:bold;">
+                <td colspan="{!IF(forCurrency, 2, 2)}">VAT ({!feeVAT_Percentage}%)</td>
+                <td align="right"> {!feeVAT}</td>
+                <td align="right" style=" text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="borderFix">{!ForeignCurrencySymbol}{!feeVATCost_Foreign}</td>
+                <td style="display:{!IF(isRemark, '', 'none')};"></td>
+              </tr>
+              <tr style="background-color:#595959;  color:#fff; font-weight:bold;">
+                <td colspan="{!IF(forCurrency, 2, 2)}">Grand Total</td>
+                <td align="right"> {!feeGrandTotal} </td>
+                <td class="grandT" align="right" style="display:{!IF(forCurrency, '', 'none')}">{!ForeignCurrencySymbol}{!TotalFee_Foreign}</td>
+                <td style="display:{!IF(isRemark, '', 'none')};"></td>
+              </tr>              
+              <tr style="background-color:#595959;  color:#fff; font-weight:bold; display: {!IF(AND(IsShowInvoiceFee, isShowTotalRow),'','none')}">
+                <td colspan="{!IF(forCurrency, 2, 2)}">Invoice + Fee Total (Excl. VAT)</td>
+                <td align="right"> {!GrandTotal_FeeCost} </td>
+                <td class="grandT" align="right" style="display:{!IF(forCurrency, '', 'none')}">{!ForeignCurrencySymbol}{!GrandTotal_FeeCost_Foreign}</td>
+                <td style="display:{!IF(isRemark, '', 'none')};"></td>
+              </tr>
+            </tfoot>
+          </table>
+          <br/>
+        </div>
+      </apex:outputPanel>
+
+      <!-- 2025.06.30 bankInfo 수정 후 -->
+        <div style="display:{!IF(BankInfo == '', 'none', '')};width:50%; border:1px solid #444444" class="pagebreak">
+          <apex:outputText value="{!bankInfoHTML}" escape="false"/>
+        </div>
+
+      <!-- 2025.06.30 bankInfo 수정 전 
+         <div style="display:{!IF(BankInfo == 'HSBC', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> HSBC SEOUL
+          <br/> HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> GROUPM KOREA INC.
+          <br/> Bank Account : 002-777613-221 (KRW account)
+          <br/> Swift Code : HSBCKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'Shinhan', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> Shinhan Bank
+          <br/> DTSI INC.
+          <br/> Bank Account : 140-007-674719 (KRW account)
+          <br/> Swift Code : SHBKKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'HSBC USD', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> HSBC SEOUL
+          <br/> HSBC Building #25, (BONGRAE-DONG 1GA) 37 CHILPAE-RO JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> GROUPM KOREA INC.
+          <br/> Bank Account : 002-777613-298 (USD account)
+          <br/> Swift Code : HSBCKRSE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'SHB', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> SHB
+          <br/> 124, Sejong-daero, JUNG-GU, SEOUL, REPUBLIC OF KOREA
+          <br/> KOBACO
+          <br/> Account No : 180-002-389493 (KRW)
+          <br/> Swift Code : KKRSEE
+          <br/>
+        </div>
+        <div style="display:{!IF(BankInfo == 'KEB HANA BANK', '', 'none')}; width:50%; border:1px solid #444444" class="pagebreak">
+          * Bank Information
+          <br/> KEB HANA BANK
+          <br/> SBS BR, SBS Broadcasting Center Mok 1(il)-dong Yangcheon-gu Seoul, South Korea
+          <br/> SBS M&amp;C
+          <br/> Account No : 650-008906-465(KRW)
+          <br/> Swift Code : KOEXKRSE
+          <br/>
+        </div> 
+      -->
+
+    </div>
+
+    <table style="border: none; margin-top: 18px;" class="pagebreak">
+      <tr>
+        <th style="width:30%; text-align: center; ">서 명</th>
+        <th colspan="2" style="border-color: #fff; border-left: 1px solid #000;"></th>
+      </tr>
+      <tr>
+        <td>
+          <div style=" text-align: center;">
+            <apex:outputPanel rendered="{!empSignature != null}">
+              <apex:image width="200px" height="50px" url="{!empSignature}" />
+          </apex:outputPanel>
+          </div>
+        </td>
+        <td style="width:250px; border-color: #fff; border-left: 1px solid #000;"></td>
+        <td style="border-color: #fff;">
+          <apex:outputPanel rendered="{!NameplateStamp == 'DTSI Eng'}">
+            <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'DTSI_Eng.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!NameplateStamp == 'DTSI Kor'}">
+            <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'DTSI_Kor.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!NameplateStamp == 'GroupM Eng'}">
+            <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'GroupM_Eng.png')}" alt="Image" />
+          </apex:outputPanel>
+          <apex:outputPanel rendered="{!NameplateStamp == 'GroupM Kor'}">
+            <img style="object-fit:contain;" src="{!URLFOR($Resource.Nameplate_Stamp, 'GroupM_Kor.png')}" alt="Image" />
+          </apex:outputPanel>
+        </td>
+      </tr>
+    </table>
+
+
+  </body>
+
+
+</apex:page>

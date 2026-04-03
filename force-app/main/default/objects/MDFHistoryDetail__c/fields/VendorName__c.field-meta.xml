@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VendorName__c</fullName>
+    <externalId>false</externalId>
+    <formula>BillingDetail__r.MediaPlan__r.MediaVendorMapping__r.MediaVendor__r.Name</formula>
+    <label>Vendor Name</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

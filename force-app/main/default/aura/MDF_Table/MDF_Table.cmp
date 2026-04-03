@@ -1,0 +1,459 @@
+<!--
+  @description       : 
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 10-17-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes" access="global"
+  controller="MdfController">
+
+  <aura:attribute name="billingData" type="List" default="[]" description="" />
+  <aura:attribute name="checkBoxDisplay" type="Boolean" default="false" />
+  <aura:attribute name="searchCampaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="seaConMediaPlanObj" type="MediaPlan__c" default="{'sobjectType': 'MediaPlan__c'}" />
+  <aura:attribute name="seaDisplayType" type="String" default="All" />
+  <aura:attribute name="mediaTypeList" type="List" default="[]" />
+  <aura:attribute name="mediaType" type="String" default="All" />
+  <aura:attribute name="billingDetailStatus" type="String" default="All" />
+  <aura:attribute name="searchAgency" type="List" default="[]" description="" />
+  <aura:attribute name="seaConAgencyType" type="String" default="ESSENCEMEDIACOM" />
+  <aura:attribute name="seaConAgencyCode" type="String" default="MC" />
+  <aura:attribute name="seaConSearchType" type="String" default="All" />
+  <aura:attribute name="searchCampaign" type="String" default="" />
+  <aura:attribute name="seaItemNo" type="String" default="" />
+  <aura:attribute name="mdfStatusDisplay" type="Boolean" default="false" />
+  <aura:attribute name="cancelEditAble" type="Boolean" default="true" />
+  <aura:attribute name="billedType" type="String" default="All" />
+  <aura:attribute name="billingHold" type="String" default="All" />
+
+  <aura:attribute name="isOrderBy" type="String" default="" />
+  <aura:attribute name="sortList" type="List" />
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+  <aura:attribute name="pageRows" type="Integer" default="10" />
+  <aura:attribute name="pageRowsOK" type="Integer" default="10" />
+  <aura:attribute name="doOpenSearchBox" type="Boolean" default="false" />
+  <aura:attribute name="target" type="String" default="MDF" />
+
+  <aura:attribute name="strOrderBy" type="String" default="" />  
+  <aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.handleOrderBy}" />
+  <aura:handler name="init" value="{!this }" action="{!c.init}" />
+  <aura:handler name="change" value="{! v.pageRowsOK }" action="{!c.changeStart}" />
+
+  <aura:html tag="style">
+    .cJntPaging:has(.mdfTable) {overflow:auto;}
+    .slds-template_default:has(.cMDF_Table){
+    padding: 0 !important;
+    }
+    .slds-wrap:has(.jntPanelCmp-wrap) {
+      background-color: #f1f3f5;
+    }
+    .cMDF_Table .cJntPanelCmp  {
+      position: sticky;
+      top: 5.6rem;
+      z-index: 6;
+    }
+  </aura:html>
+
+  <lightning:navigation aura:id="navigationService" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+
+
+  <lightning:card>
+
+    <!-- Spinner -->
+    <lightning:spinner aura:id="mySpinner" variant="brand" size="medium" />
+
+
+    <!-- 컴포넌트 전체 div -->
+
+    <!-- 검색창, 테이블 div -->
+    <div>
+
+      <c:JntPanelCmp model="simple" columns="1">
+
+
+        <div class="jntPanelCmp-wrap">
+          <div style="display: flex; justify-content:space-between;">
+            <div class="title">
+              <lightning:icon iconName='custom:custom40' alternativeText='custom40' size='small' title='custom40'>
+              </lightning:icon>
+              <h1>MDF</h1>
+              <div onclick="{!c.handleClick}" style="cursor: pointer;">
+                <aura:if isTrue="{!v.doOpenSearchBox}">
+                  <span class="chevrondownBtn">
+                    <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown' size='xx-small'
+                      title='chevrondown'></lightning:icon>
+                  </span>
+
+                  <aura:set attribute="else">
+
+                    <span class="chevrondownBtn">
+                      <lightning:icon iconName='utility:chevronup' alternativeText='chevronup' size='xx-small'
+                        title='chevronup'>
+                      </lightning:icon>
+                    </span>
+
+                  </aura:set>
+                </aura:if>
+              </div>
+
+            </div>
+            <div class="btn-wrapper">
+              <lightning:button accesskey="s" iconName="utility:sort" name="Custom Sort" label="Custom Sort"
+                onclick="{!c.doSorting}" />
+              <lightning:button accesskey="s" iconName="standard:search" name="searchCampaign" label="Search"
+                onclick="{!c.doSearch}" />
+              <lightning:button variant="brand" iconName="action:download" name="CreateMdf" label="Generate MDF"
+                onclick="{!c.createMDF}" />
+            </div>
+          </div>
+          <div aura:id="toggle">
+            <div class="row-1">
+              <!-- Agency -->
+              <div class="slds-button-group width30" role="group">
+                <fieldset class="slds-form-element">
+                  <legend class="slds-form-element__legend slds-form-element__label">Agency</legend>
+                  <div class="slds-form-element__control">
+                    <div class="slds-radio_button-group">
+                      <span class="slds-button slds-radio_button">
+                        <aura:iteration items="{!v.searchAgency}" var="agencyName" indexVar="index">
+                          <aura:if isTrue="{!index == 0}">
+                            <input type="radio" name="radio" id="{!agencyName.value}" value="{!agencyName.value}"
+                              title="{!agencyName.label}" onclick="{!c.radioClick}" checked="true" />
+                            <label class="slds-radio_button__label" for="{!agencyName.value}">
+                              <span class="slds-radio_faux">{!agencyName.value}</span>
+                            </label>
+                            <aura:set attribute="else">
+                              <input type="radio" name="radio" id="{!agencyName.value}" value="{!agencyName.value}"
+                                title="{!agencyName.label}" onclick="{!c.radioClick}" checked="false" />
+                              <label class="slds-radio_button__label" for="{!agencyName.value}">
+                                <span class="slds-radio_faux">{!agencyName.value}</span>
+                              </label>
+                            </aura:set>
+                          </aura:if>
+                        </aura:iteration>
+                      </span>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+            </div>
+            <div class="row-2">
+              <!-- Billing Month -->
+              <div class="width-19">
+                <span>
+                  <label>Billing Date</label>
+                  <ui:inputDate aura:id="searchStartDate" class="field" displayDatePicker="true" format="yyyy-MM" />
+                </span>
+              </div>
+              <!-- Billing Type 선택 -->
+              <div class="width-19">
+                <lightning:select label="Billing Type" aura:id="seaConSearchType" value="{!v.seaConSearchType}">
+                  <option value="All">All</option>
+                  <option value="Accrual">Accrual</option>
+                  <option value="Billing">Billing</option>
+                  <option value="Prebill">Prebill</option>
+                </lightning:select>
+              </div>
+              <!-- Billing Detail Status -->
+              <div class="width-19">
+                <lightning:select label="Billing Detail Status" value="{! v.billingDetailStatus}">
+                  <option value="All">All</option>
+                  <option value="Actualized">Actualized</option>
+                  <option value="Under Approval">Under Approval</option>
+                  <option value="Manager Approval">Manager Approval</option>
+                  <option value="Client Approval">Client Approval</option>
+                  <option value="Finance Approval">Finance Approval</option>
+                  <option value="Billing Accepted">Billing Accepted</option>
+                  <option value="Cancelled">Cancelled</option>
+                </lightning:select>
+              </div>
+              <!-- Billed 선택 -->
+              <div class="width-19">
+                <lightning:select label="Tax Invoice" value="{!v.billedType}">
+                  <option value="All">All</option>
+                  <option value="Billed">Issued</option>
+                  <option value="Unbilled">Not Issued</option>
+                </lightning:select>
+              </div>
+              <!-- Media Plan Name 입력 2023-11-29 RQ-0354 -->
+              <!-- <div class="width-19">
+                <span>
+                  <lightning:input label="Media Plan Name" aura:id="seaItemNo" class="mdfItemNo" />
+                </span>
+              </div> -->
+              <!-- Campaign 입력 -->
+              <div class="width-19">
+                <span>
+                  <lightning:input label="Campaign" aura:id="searchCampaign" class="mdfCampaignName" />
+                </span>
+              </div>
+              <!-- Billing Hold 선택 -->
+              <div class="width-19">
+                <lightning:select label="Billing Hold" value="{!v.billingHold}">
+                  <option value="All">All</option>
+                  <option value="True">True</option>
+                  <option value="False">False</option>
+                </lightning:select>
+              </div>
+            </div>
+            <div class="row-3">
+              <!-- Client 선택 -->
+              <div class="width-19">
+                <span>
+                  <c:Lookup aura:id="ClientLookup" objectType="Client__c" label="Client"
+                    selectedRecordId="{!v.searchCampaignObj.Client__c}"
+                    selectedRecordTitle="{!v.searchCampaignObj.Client__r.Name}"
+                    selectedRecord="{!v.searchCampaignObj.Client__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                    lookupConditionField="Agency__c" lookupConditionVal="{!v.seaConAgencyType}"
+                    objectIconPath="custom:custom20" lookupDataClear="{!c.handleClientLookupClear}">
+                  </c:Lookup>
+                </span>
+              </div>
+              <!-- Product 선택 -->
+              <div class="width-19">
+                <span>
+                  <c:Lookup aura:id="ProductLookup" objectType="Product__c" label="Product"
+                    selectedRecordId="{!v.searchCampaignObj.Product__c}"
+                    selectedRecordTitle="{!v.searchCampaignObj.Product__r.Name}"
+                    selectedRecord="{!v.searchCampaignObj.Product__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                    lookupConditionField="Client__c" lookupConditionVal="{!v.searchCampaignObj.Client__c}"
+                    objectIconPath="custom:custom5">
+                  </c:Lookup>
+                </span>
+              </div>
+              <!-- Media type 선택 -->
+              <div class="width-19">
+                <lightning:select label="Media type" value="{!v.mediaType}" onchange="{!c.onChangeMediaType}">
+                  <option value="All">All</option>
+                  <aura:iteration items="{!v.mediaTypeList}" var="item">
+                    <option value="{!item.value}">{!item.label}</option>
+                  </aura:iteration>
+                </lightning:select>
+              </div>
+              <!-- MDF Status 선택 -->
+              <div class="width-19">
+                <lightning:select label="MDF Status" value="{!v.seaDisplayType}">
+                  <option value="All">All</option>
+                  <!-- Generate -> Draft & ReGenerate -> Generated 명칭만 변경 -->
+                  <option value="Sending">Draft</option>
+                  <option value="ReGenerate">Generated</option>
+                </lightning:select>
+              </div>
+              <!--  Billing Detail No. 선택 -->
+              <div class="width-19">
+                <p>
+                  <span>Billing Detail No.</span>
+                  <lightning:input variant="label-hidden" aura:id="searchBillingDetail" class="mdfBillingDetailNo" />
+                </p>
+              </div>
+              <!-- Billing No. 선택 -->
+              <div class="width-19">
+                <p>
+                  <span>Billing No.</span>
+                  <lightning:input variant="label-hidden" aura:id="searchBilling" class="mdfBillingNo" />
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </c:JntPanelCmp>
+      <c:NewJntPaging records="{!v.billingData}" start="{!v.start}" end="{!v.end}" pageRows="{! v.pageRows}"
+        pageRowsOK="{! v.pageRowsOK}" dataClear="{!c.handleDataClear}">
+        <table class="neutralTable mdfTable" style="padding:0 1rem">
+          <thead aura:id="mdfThead" class="change" style="width: 100%;">
+            <tr>
+              <th class="centerCol" style="width:2rem;">
+                <aura:if isTrue="{!v.cancelEditAble}">
+                  <ui:inputCheckbox aura:id="AllCheck" name="AllCheck" change="{!c.onAllCheck}" />
+                  <aura:set attribute="else">
+                    <ui:outputCheckbox />
+                  </aura:set>
+                </aura:if>
+              </th>
+              <th style="width:7.5rem">Billing No.</th>
+              <th style="width:7rem;">Status</th>
+              <th style="width:10rem;">Billing Detail No.</th>
+              <th style="width:10rem;">Client</th>
+              <th style="width:7rem;">Client Code</th>
+              <th style="width:10rem;">Product</th>
+              <th style="width:15rem">Campaign Name</th>
+              <th style="width:7rem;">Schedule Code</th>
+              <th style="width:7rem">Vendor Code</th>
+              <th style="width:15rem">Vendor Name</th>
+              <th style="width:10rem;">Media</th>
+              <th style="width:7.5rem;">Media Plan Name</th>
+              <th style="width:6rem;">Billing Type</th>
+              <th style="width:7rem;">Billing Month</th>
+              <th style="width:7rem;">Booking Month</th>
+              <th style="width:7rem;">Booking<br />Start Date</th>
+              <th style="width:7rem;">Booking<br />End Date</th>
+              <th style="width:10rem;">Actual Cost</th>
+              <!-- <th style="width:10rem;">Media Comm Refundable</th> -->
+              <th style="width:10rem;">Actual AC Amount</th>
+              <th style="width:10rem;">Actual MC Amount</th>
+              <th style="width:5rem;">Generate</th>
+              <th style="width:7rem;">Generated Date</th>
+              <th style="width:6rem;">Tax Invoice</th>
+              <th style="width:6rem;">Media Plan Cancel</th>
+              <th style="width:6rem;">Billing Hold</th>
+            </tr>
+          </thead>
+          <tbody onscroll="{!c.scrollBottom}">
+            <aura:iteration var="billingDetail" items="{!v.billingData}" start="{!v.start}" end="{!v.end}">
+              <tr>
+                <!-- Row CheckBox -->
+                <td style="text-align: center; width: 2rem;">
+                  <aura:if
+                    isTrue="{!(v.cancelEditAble &amp;&amp; billingDetail.ObjectName__c == 'BillingDetail') || (v.cancelEditAble &amp;&amp; v.seaDisplayType == 'ReGenerate' )}">
+                    <aura:if isTrue="{!billingDetail.linkCheckDisable}">
+                      <ui:outputCheckbox value="{!billingDetail.LineCheck__c}" />
+                      <aura:set attribute="else">
+                        <ui:inputCheckbox name="lineCheck" value="{!billingDetail.LineCheck__c}"
+                          change="{!c.onLineCheck}" />
+                      </aura:set>
+                    </aura:if>
+                    <aura:set attribute="else">
+                      <ui:outputCheckbox value="{!billingDetail.LineCheck__c}" />
+                    </aura:set>
+                  </aura:if>
+                </td>
+                <!-- Billing No -->
+                <td data-label="Billing No." style="width:7.5rem;">
+                  <aura:if isTrue="{!billingDetail.RecordTypeName__c != 'Accrual'}">
+                    <ui:outputURL value="{!'/' + billingDetail.Billing__c}" label="{!billingDetail.Billing__r.Name}"
+                      target="_blank" />
+                  </aura:if>
+                </td>
+                <!-- Billing Detail Status -->
+                <td data-label="Billing Detail Status" style="width:7rem;">
+                  <ui:outputText value="{!billingDetail.Status__c}" />
+                </td>
+                <!-- BillingDetail No -->
+                <td data-label="Billing Detail No." style="width:10rem;">
+                  <ui:outputURL value="{!'/' + billingDetail.Id}" label="{!billingDetail.Name}" target="_blank" />
+                </td>
+                <!-- Client -->
+                <td data-label="Client" style="width:10rem;">
+                  <ui:outputURL value="{!'/' + billingDetail.MediaPlan__r.Client__c}"
+                    label="{!billingDetail.MediaPlan__r.Client__r.Name}" target="_blank" />
+                </td>
+                <!-- Client Code -->
+                <td data-label="Client Code" style="width:7rem;">
+                  <ui:outputText value="{!billingDetail.MediaPlan__r.Client__r.Client_Code__c}" />
+                </td>
+                <!-- Product -->
+                <td data-label="Product" style="width:10rem;">
+                  <ui:outputText value="{!billingDetail.MediaPlan__r.Campaign__r.Product__r.Name}" />
+                </td>
+                <!-- Campaign Name -->
+                <td data-label="Campaign Name" style="width:15rem;">
+                  <a href="{!'/one/one.app#/n/Campaign?c__CampaignId='+billingDetail.MediaPlan__r.Campaign__c+'&amp;c__CampaignType='+billingDetail.MediaPlan__r.Campaign__r.RecordType.Name }"
+                    id="{! billingDetail.MediaPlan__r.Campaign__c}"
+                    target="_blank">{!billingDetail.MediaPlan__r.Campaign__r.Name}</a>
+                </td>
+                <!-- Schedule Code -->
+                <td data-label="Schedule Code" style="width:7rem;">
+                  <ui:outputText value="{!billingDetail.ScheduleCode}" />
+                </td>
+                <!-- Vendor Code -->
+                <td data-label="Vendor Code" style="width:7rem;">
+                  <ui:outputText value="{!billingDetail.MediaPlanDetail__r.Vendor__r.Vendor_Code__c}" />
+                </td>
+                <!-- Vendor Name -->
+                <td data-label="Vendor" style="width:15rem;">
+                  <ui:outputText value="{!billingDetail.MediaPlanDetail__r.Vendor__r.Name}" />
+                </td>
+                <!-- Media -->
+                <td data-label="Media" style="width:10rem;">
+                  <ui:outputURL value="{!'/' + billingDetail.MediaPlan__r.Media__c}"
+                    label="{!billingDetail.MediaPlan__r.Media__r.Name}" target="_blank" />
+                </td>
+                <!-- 2024-03-08 Media Plan -->
+                <!-- <td data-label="Media Plan" style="width:7.5rem;">
+                    <ui:outputText value="{!billingDetail.MediaPlan__r.Name}" />
+                  </td> -->
+                <!-- Media Plan -->
+                <td data-label="Media Plan" style="width:7.5rem;">
+                  <aura:if isTrue="{! billingDetail.IsMerged__c}">
+                    <span style="display: grid;">
+                      <p>(Merged)</p>
+                      <ui:outputText value="{!billingDetail.MediaPlan__r.Name}" />
+                    </span>
+                    <aura:set attribute="else">
+                      <ui:outputText value="{!billingDetail.MediaPlan__r.Name}" />
+                    </aura:set>
+                  </aura:if>
+                </td>
+
+                <!-- Billing Type -->
+                <td data-label="Billing Type" style="width:6rem;">
+                  <ui:outputText value="{!billingDetail.BillingType__c}" />
+                </td>
+                <!-- Billing Month -->
+                <td data-label="Billing Month" style="width:7rem; text-align: center;">
+                  <ui:outputText value="{!billingDetail.BillingMonth}" />
+                </td>
+                <!-- Booking Month -->
+                <td data-label="Booking Month" style="width:7rem; text-align: center;">
+                  <ui:outputText value="{!billingDetail.BookingMonth}" />
+                </td>
+                <!-- Start Date -->
+                <td data-label="Booking Start Date" style="width:7rem; text-align: center;">
+                  <ui:outputDate value="{!billingDetail.StartDate__c}" format="yyyy-MM-dd" />
+                </td>
+                <!-- End Date -->
+                <td data-label="Booking End Date" style="width:7rem; text-align: center;">
+                  <ui:outputDate value="{!billingDetail.EndDate__c}" format="yyyy-MM-dd" />
+                </td>
+                <!-- Actual Cost -->
+                <td data-label="Actual Cost" style="width:10rem; text-align: end;" class="alienCenter">
+                  <ui:outputCurrency value="{!billingDetail.ActualCost__c}" />
+                </td>
+                <!-- Media Comm Refundable -->
+                <!-- <td data-label="Media Comm Refundable" style="width:10rem; text-align: end;" class="alienCenter">
+                  <ui:outputCurrency value="{!billingDetail.MediaPlan__r.Media_Comm_Refundable__c}" />
+                </td> -->
+                <!-- AC Amount -->
+                <td data-label="AC Amount" style="text-align: end; width:10rem;">
+                  <ui:outputCurrency value="{!billingDetail.AgencyCommissionForActual__c}" />
+                </td>
+                <!-- MC Amount -->
+                <td data-label="MC Amount" style="text-align: end; width:10rem;">
+                  <ui:outputCurrency value="{!billingDetail.MediaCommissionForActual__c}" />
+                </td>
+                <!-- Generate CheckBox -->
+                <td data-label="Generate" style="text-align: center; width:5rem;">
+                  <ui:outputCheckbox value="{!billingDetail.Generated__c}" />
+                </td>
+                <!-- Generated Date -->
+                <td data-label="End Date" style="width:7rem; text-align: center;">
+                  <ui:outputDate value="{!billingDetail.MDFGeneratedDate__c}" format="yyyy-MM-dd" />
+                </td>
+                <!-- Billed CheckBox -->
+                <td data-label="Tax Invoice" style="text-align: center; width:6rem;">
+                  <ui:outputCheckbox value="{!billingDetail.FM_Billed__c}" />
+                </td>
+                <!-- Cancel CheckBox -->
+                <td data-label="(BillingDetail Status) Cancel" style="text-align: center; width:6rem;">
+                  <ui:outputCheckbox value="{!billingDetail.Cancel__c}" />
+                </td>
+                <!-- Billing Hold -->
+                <td data-label="Billing Hold" style="text-align: center; width:6rem;">
+                  <ui:outputCheckbox value="{!billingDetail.BillingHold__c}" />
+                </td>
+              </tr>
+            </aura:iteration>
+          </tbody>
+
+        </table>
+      </c:NewJntPaging>
+    </div>
+
+  </lightning:card>
+
+</aura:component>

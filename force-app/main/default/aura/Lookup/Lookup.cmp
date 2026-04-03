@@ -1,0 +1,174 @@
+<!--
+  @description       : 
+  @author            : JangJunHee
+  @group             : 
+  @last modified on  : 01-05-2026
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="force:appHostable,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" 
+                access="global" controller="LookupFieldController">
+    
+    <!--Global attributes--> 
+    <aura:attribute name="objectType" 
+                    type="String" 
+                    access="global" />
+    <aura:attribute name="showFiveRecent" 
+                    type="Boolean" default="true" 
+                    access="global"/>
+    <aura:attribute name="selectedRecordId" 
+                    type="String" 
+                    access="global"/>
+    <aura:attribute name="readOnly" 
+                    type="Boolean" default="false" 
+                    access="global"/>
+    <aura:attribute name="widthPX" 
+                    type="String" default="100%" 
+                    access="global"/>
+    <aura:attribute name="label" 
+                    type="String" default=""
+                    access="global" />
+    <aura:attribute name="lookupConditionField" 
+                    type="String" default=""
+                    access="global" />
+    <aura:attribute name="lookupConditionVal" 
+                    type="String" default=""
+                    access="global" />
+    <aura:attribute name="lookupConditionField2" 
+                    type="String" default=""
+                    access="global" />
+    <aura:attribute name="lookupConditionVal2" 
+                    type="String" default=""
+                    access="global" />
+    <aura:attribute name="lookupSQLFreeCondition" 
+                    type="String" default=""
+                    access="global" />
+    <!-- 2026.01.05 추가 -->
+    <aura:attribute name="additionalCondition" 
+                    type="String" default=""
+                    access="global" />
+                    
+    <!-- TODO : where is this used? -->
+    <aura:registerEvent name="change" type="c:LookupChangeEvent"/>
+    <aura:registerEvent name="lookupDataClear" type="c:lookupClearData"/>
+    <aura:attribute name="index" type="Integer" default="0"/>
+    
+    <!--Attributes--> 
+    <aura:attribute name="selectedRecord" 
+                    type="SObject" default="{}" 
+                    description="Use,for store SELECTED sObject Record"/>
+    
+    <aura:attribute name="selectedRecordTitle" type="String"/>
+    <aura:attribute name="prevSelectedRecordId" type="String"/>
+    <aura:attribute name="prevSelectedRecord" type="SObject" 
+                    description="Use,for store SELECTED sObject Record"/>
+    
+    <aura:attribute name="searchIsActive" type="Boolean" default="false"/>
+    <aura:attribute name="objectIconPath" type="String" />
+    <aura:attribute name="objectIconColor" type="String" />
+    <aura:attribute name="objectPluralLabel" type="String" />
+    
+    <aura:attribute name="listOfSearchRecords" type="SObject[]" description="Use,for store the list of search records which returns from apex class"/>
+    <aura:attribute name="listOfSearchRecordsRecent" type="SObject[]" description="Use,for store the list of search records which returns from apex class"/>
+    <aura:attribute name="searchKeyWord" type="string" default=""/>
+    <aura:attribute name="addEnable" type="Boolean" default="false"/>
+    <aura:attribute name="defaultFieldValuesForAdd" type="String" default=""/>
+    <!-- 검색 영역 닫기 -->
+    <aura:attribute name="unClose" type="Boolean" default="true"/>
+    <!-- 에러 -->
+    <aura:attribute name="errorMsg" type="String" default=""/>
+    <aura:attribute name="errorNum" type="Integer" default="0"/>
+    <aura:method name="clearData" action="{!c.clear}" />
+    <!--Event hendlers -->  
+    <!-- TODO : Where is this used? -->
+     
+    <aura:handler name="eSelectSObjectEvent" 
+                  event="c:SelectSObjectEvent" 
+                  action="{!c.handleComponentEvent}"/> 
+
+    
+                  
+    <aura:handler name="init" 
+                  value="{!this}" 
+                  action="{!c.doInit}"/>
+
+    <aura:handler name="change" value="{!v.selectedRecordId}" action="{!c.changeRecordId}"/>
+    {!body}
+    <div  style="{! v.widthPX == '' ? '' : 'width:' + v.widthPX }">
+        <div aura:id="searchRes" class="slds-form-element slds-lookup slds-is-close" data-select="single">
+            <aura:if isTrue="{!v.label != ''}">
+                <label class="slds-form-element__label" for="lookup-348">{!v.label}</label>    
+            </aura:if>
+            
+            <!-- Display search bar for lookup -->  
+            <aura:if isTrue="false">
+                <button class="slds-button inlineEditUndo slds-float_right slds-button--icon-container" type="button" title="Undo..." onclick="{! c.undoObject }" style="float:right;" >
+                    <span>
+                        <c:svg class="slds-input__icon slds-show small_icon"  xlinkHref="{!$Resource.SLDS_ICONS + '/utility-sprite/svg/symbols.svg#undo'}" />
+                    </span>
+                </button>
+            </aura:if>
+            <div class="slds-form-element__control">
+                <div class="slds-input-has-icon slds-input-has-icon--right">
+                    
+                    <!-- Record is selected -->
+                    <div aura:id="lookup-pill" class="slds-pill-container slds-hide">
+                        <aura:if isTrue="{!v.readOnly}">
+                            <span class="slds-pill slds-m-around_xx-small" style="width:100%; margin: 2px; background-color: #e0e5ee;border-color: #a8b7c7;cursor: not-allowed;">
+                                <aura:if isTrue="{! v.objectIconPath != ''}">
+                                    <lightning:icon iconName="{!v.objectIconPath}" size="small"/>
+                                </aura:if>
+                                <span class="slds-pill__label" style="color: rgb(22, 50, 92);">
+                                    {!v.selectedRecordTitle}
+                                </span>
+                                
+                                <button class="slds-button slds-button--icon slds-pill__remove slds-m-around_xxx-small" onclick="{!c.clear}" disabled="{!v.readOnly}">
+                                    <c:svg class="slds-button__icon" xlinkHref="{!$Resource.SLDS_ICONS + '/utility-sprite/svg/symbols.svg#close'}" />
+                                    <span class="slds-assistive-text">Remove</span>
+                                </button>
+                            </span>
+                            <aura:set attribute="else">
+                                <span class="slds-pill slds-m-around_xx-small" style="height: 37px; width:100%; margin: 2px;">
+                                    <aura:if isTrue="{! v.objectIconPath != ''}">
+                                        <lightning:icon iconName="{!v.objectIconPath}" size="small"/>
+                                    </aura:if>
+                                    <span class="slds-pill__label" style="color: rgb(22, 50, 92);">
+                                        {!v.selectedRecordTitle}
+                                    </span>
+                                    
+                                    <button class="slds-button slds-button--icon slds-pill__remove slds-m-around_xxx-small" onclick="{!c.clear}" disabled="{!v.readOnly}">
+                                        <lightning:icon iconName='utility:close' alternativeText='close' size='xx-small' title='close'></lightning:icon>
+                                        <span class="slds-assistive-text">Remove</span>
+                                    </button>
+                                </span>
+                            </aura:set>
+                        </aura:if> 
+                        
+                    </div>
+                    <!-- END -->
+                    
+                    <div aura:id="lookupField" class="slds-show">
+                        <ui:inputText updateOn="keyup"
+                                      disabled="{!v.readOnly}" 
+                                      blur="{!c.onblur}" 
+                                      focus="{!c.showRecentViewes}"
+                                      keyup="{!c.keyPressController}" 
+                                      class="slds-lookup__search-input slds-input " 
+                                      value="{!v.searchKeyWord}" 
+                                      placeholder="{! 'Search ' + v.objectPluralLabel }"
+                                      labelClass="1"/>
+                    </div>
+                    <!-- 에러 메시지 -->
+                    <span style="color: red;">{!v.errorMsg}</span>
+                </div>
+            </div>
+            
+            <div class="slds-lookup__menu slds">
+                <ul class="slds-lookup__list" role="listbox" aura:id="lookupResultsContainer" >
+                    
+                </ul>
+            </div>
+            
+        </div>
+    </div>
+    
+</aura:component>

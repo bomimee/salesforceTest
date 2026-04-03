@@ -1,0 +1,182 @@
+<!--
+  @description       : 
+  @author            : JangJunHee
+  @group             : 
+  @last modified on  : 02-26-2026
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="force:appHostable,flexipage:availableForRecordHome,flexipage:availableForAllPageTypes,force:hasSObjectName,lightning:isUrlAddressable,force:lightningQuickActionWithoutHeader"
+                controller="CopyPlanWithCampaignController"
+                access="global"
+                description="Campaign 을 검색해서 Plan을 복사해 가져오는 모달">
+
+    
+
+    <!-- Aura Attribute -->
+    <aura:attribute name="originCampaignId"     type="String"   default="" />
+
+    <aura:attribute name="isOpen"               type="Boolean"  default="false" />
+    <aura:attribute name="isLoading"            type="Boolean"  default="false" />
+    <aura:attribute name="recordId"             type="String" />
+    <aura:attribute name="campaignName"         type="String"   default="" />
+    <aura:attribute name="campaignId"           type="String"   default="" />
+    <aura:attribute name="columns"              type="List" />
+    <aura:attribute name="rows"                 type="List"     default="[]" />
+    <aura:attribute name="selectedRows"         type="List"     default="[]" />
+    <aura:attribute name="hasSearched"          type="Boolean"  default="false" />
+
+    <!-- 추가 next page -->
+    <aura:attribute name="isNextPage"                  type="Boolean"  default="false"/>
+    <aura:attribute name="mediaPlanColumns"            type="List"     default="[]" />
+    <aura:attribute name="mediaPlanRows"               type="List"     default="[]" />
+    <aura:attribute name="selectedMediaPlanRows"       type="List"     default="[]" />
+    <aura:attribute name="selectedMediaPlanRowsCount"  type="Integer"  default="0" />
+
+    <!-- Aura Handler -->
+    <aura:handler name="init" value="{!this}" action="{! c.doInit }" />
+
+    <aura:registerEvent name="copyMediaPlanWithCampaignEvent" type="c.CopyPlanWithCampaignEvent" />
+
+    <!-- Aura Style -->
+    <aura:html tag="style">
+        /* 이 컴포넌트 모달만 타겟팅: 본문에 .content-div 또는 .tableWrap이 있는 모달 컨테이너 */
+        .slds-modal__container:has(.content-div),
+        .slds-modal__container:has(.tableWrap) {
+            width: 95vw;           /* 화면 대비 넓게 */
+            max-width: 100rem;     /* 상한 (원하시면 90rem/100rem 등으로 증가) */
+            min-width: 60rem;      /* 하한: 너무 작아져 테이블이 깨지는 것 방지 */
+        }
+
+        /* header/content/footer가 컨테이너 너비를 그대로 따라가도록 */
+        .slds-modal__container:has(.content-div) .slds-modal__header,
+        .slds-modal__container:has(.content-div) .slds-modal__content,
+        .slds-modal__container:has(.content-div) .slds-modal__footer {
+            width: 100%;
+        }
+
+        /* 세로 스크롤 정책은 기존 유지 + 가로는 컨테이너 확장으로 해결 */
+        .slds-modal__content:has(.content-div),
+        .slds-modal__content:has(.tableWrap) {
+            height: auto !important;
+            max-height: none !important;
+            padding: 0;
+            overflow-y: auto;     /* clip보단 auto가 안전 (필요 시) */
+            overflow-x: hidden;   /* 가로 스크롤은 컨테이너 확장으로 최대한 방지 */
+        }
+
+        /* (선택) 화면이 작은 환경에서는 min-width를 낮춰서 모달이 화면 밖으로 안 나가게 */
+        @media (max-width: 1200px) {
+            .slds-modal__container:has(.content-div),
+            .slds-modal__container:has(.tableWrap) {
+                min-width: 0;
+                width: 98vw;
+                max-width: 98vw;
+            }
+        }
+    </aura:html>
+
+    <c:JntModalCmp isOpen="{! v.isOpen}" title="Import Plan from Campaign" size="large">
+        <aura:set attribute="body">
+            <!-- <aura:if isTrue="{! v.isOpen}"> -->
+                <aura:if isTrue="{!! v.isNextPage}">
+                    <span class="content-div">
+                        <!-- Loading -->
+                        <aura:if isTrue="{! v.isLoading }">
+                            <lightning:spinner size="large" variant="brand" alternativeText="Loading.."/>
+                        </aura:if>
+
+                        <!-- Search bar -->
+                        <div class="slds-p-horizontal_medium slds-p-vertical_small">
+                            <div class="slds-grid slds-wrap slds-gutters searchBar">
+                                <!-- Label -->
+                                
+
+                                <!-- Input -->
+                                <div class="slds-col slds-large-size_4-of-5 slds-size_1-of-1 searchInputWrap">
+                                    <div class="slds-form-element slds-m-bottom_none searchField">
+                                        <div class="slds-form-element__control">
+                                            <!-- <lightning:icon iconName="utility:search"
+                                                                class="slds-input__icon slds-input__icon_left searchIcon"
+                                                                size="small" />
+                                            <div class="slds-input-has-icon slds-input-has-icon_left slds-input-has-icon_right"> -->
+                                                
+
+                                                <lightning:input    aura:id="CampaignNameInput"
+                                                                    class="CampaignNameInput"
+                                                                    type="text"
+                                                                    variant="label-hidden"
+                                                                    name="CampaignNameInput"
+                                                                    placeholder="캠페인 이름을 입력해주세요."
+                                                                    value="{! v.campaignName }"
+                                                                    onkeyup="{! c.handleKeyupCampaignName }"/>
+                                                
+                                            <!-- </div> -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Button -->
+                                <div class="slds-col slds-large-size_1-of-6 slds-size_1-of-1 searchButtonWrap">
+                                    <lightning:button   variant="brand"
+                                                        label="Search"
+                                                        title="Search"
+                                                        class="searchButton"
+                                                        onclick="{! c.handleClickSearch }"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Result table -->
+                        <div class="tableWrap">
+                            <aura:if isTrue="{! and(v.hasSearched, empty(v.rows)) }">
+                                <!-- Empty state -->
+                                <div class="slds-illustration slds-illustration_small" aria-hidden="true">
+                                    <img src="/_slds/icons/illustrations/empty_state.svg" alt=""/>
+                                    <div class="slds-text-longform">
+                                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">결과가 없습니다</h3>
+                                        <p>캠페인을 다시 확인하거나 다른 캠페인으로 검색해 보세요.</p>
+                                    </div>
+                                </div>
+
+                                <aura:set attribute="else">
+                                    <lightning:datatable    keyField="Id"
+                                                            data="{! v.rows }"
+                                                            columns="{! v.columns }"
+                                                            maxRowSelection="1"
+                                                            onrowselection="{! c.handleRowSelection }"
+                                                            hideCheckboxColumn="false"/>
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                    </span>
+
+                    <aura:set attribute="else">
+                        <!-- Result table -->
+                        <div class="tableWrap">
+                            <lightning:datatable    keyField="Id"
+                                                    data="{! v.mediaPlanRows }"
+                                                    columns="{! v.mediaPlanColumns }"
+                                                    onrowselection="{! c.handleMediaPlanRowSelection }"
+                                                    hideCheckboxColumn="false"/>
+                        </div>
+                    </aura:set>
+                </aura:if>
+                
+                
+            <!-- </aura:if> -->
+        </aura:set>
+
+        <aura:set attribute="footer">
+            <aura:if isTrue="{!v.isNextPage}">
+                <p>No. of selected media plans: {!v.selectedMediaPlanRowsCount}</p> 
+            </aura:if>
+            <div class="modal-footer-right">
+                <lightning:button label="Close" onclick="{! c.handleClickClose }"/>
+                <lightning:button label="Next" aura:Id="nextBtn" variant="brand" onclick="{! c.handleClickNext }" disabled="{! empty(v.selectedRows) }"/>
+                <lightning:button label="Prev" aura:Id="prevBtn" variant="brand" onclick="{! c.handleClickPrev }" class="hideCls"/>
+                <lightning:button label="Save" aura:Id="saveBtn" class="hideCls" variant="brand" onclick="{! c.handleClickSave }"/>
+            </div>
+        </aura:set>
+    </c:JntModalCmp>
+
+</aura:component>

@@ -1,0 +1,69 @@
+/* ===== 결과 테이블 전체 래퍼 ===== */
+.THIS .tableWrap {
+    max-height: 420px;          /* 원하는 고정 높이 */
+    overflow-y: auto;           /* 세로 스크롤 */
+    overflow-x: auto;
+    border-top: 1px solid #e5e5e5;
+}
+
+/* lightning:datatable 내부 테이블이 부모 높이를 넘지 않도록 */
+.THIS .tableWrap .slds-table {
+    width: 100%;
+}
+
+/* 스크롤바가 헤더 밑에서 시작되도록 */
+.THIS .tableWrap .slds-scrollable_y {
+    max-height: 100%;
+}
+
+/* 모바일 대응 (선택) */
+@media (max-height: 800px) {
+    .THIS .tableWrap {
+        max-height: 300px;
+    }
+}
+
+.THIS .hideCls {
+    display: none !important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Search bar 기준 */
+.THIS .searchBar {
+    justify-content: center;
+    position: relative;
+}
+
+/* Input은 정확히 중앙 */
+.THIS .searchInputWrap {
+    flex: 0 1 40rem;
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+/* 버튼을 input 오른쪽 + 10px */
+.THIS .searchButtonWrap {
+    position: absolute;
+    left: calc(50% + 40rem / 2 + 10px); /* input 절반 + 10px 간격 */
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* input 실제 폭 */
+.THIS .searchInputWrap .slds-input {
+    width: 100%;
+}

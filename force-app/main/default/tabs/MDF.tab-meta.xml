@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <auraComponent>MDF_Table</auraComponent>
+    <description>Billing Detail List Table</description>
+    <label>MDF</label>
+    <motif>Custom57: Building Block</motif>
+</CustomTab>

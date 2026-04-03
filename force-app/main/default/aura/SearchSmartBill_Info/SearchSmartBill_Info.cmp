@@ -1,0 +1,500 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 07-05-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   03-08-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes" access="global"
+    controller="SearchSmartBill_InfoController">
+
+    <!-- Search Box Radio Group -->
+    <aura:attribute name="searchTypeOptions" type="List"
+        default="[{'label': '매출', 'value': 'AR'},{'label': '매입', 'value': 'AP'},{'label': '위수탁', 'value': 'BRK'}]" />
+    <aura:attribute name="searchType" type="String" default="AR" />
+
+    <aura:attribute name="isOpenPopUp" type="Boolean" default="false" />
+    <aura:attribute name="smartBill_InfoList" type="SObject" />
+    <aura:attribute name="billingType" type="String" default="All" />
+    <aura:attribute name="docStatus" type="String" default="All" />
+    <aura:attribute name="purposeCode" type="String" default="All" />
+    <aura:attribute name="getMessage" type="String" default="" />
+    <aura:attribute name="getUpdateDate" type="String" default="" />
+    <aura:attribute name="startDateForAPI" type="String" default="" />
+    <aura:attribute name="endDateForAPI" type="String" default="" />
+    <aura:attribute name="startDateForSearchBox" type="String" default="" />
+    <aura:attribute name="endDateForSearchBox" type="String" default="" />
+
+    <!-- Sort -->
+    <aura:attribute name="isOrderBy" type="String" default="" />
+    <aura:attribute name="sortList" type="List" />
+    <aura:attribute name="isOpen" type="Boolean" default="false" />
+    <aura:attribute name="strOrderBy" type="String" default="" />  
+
+    <!-- JntPaging Attr -->
+    <aura:attribute name="start" type="Integer" default="0" />
+    <aura:attribute name="end" type="Integer" default="10" />
+    <aura:attribute name="pageRows" type="Integer" default="10" />
+    <aura:attribute name="pageRowsOK" type="Integer" default="10" />
+    <aura:attribute name="target" type="String" default="search" />
+    <aura:attribute name="doOpenSearchBox" type="Boolean" default="false" />
+
+    <!-- handler And Event -->    
+    <aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.handleOrderBy}" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <lightning:overlayLibrary aura:id="overlayLib" />
+
+    <!-- html Style -->
+    <aura:html tag="style">
+        .slds-col:has(.jntPanelCmp-wrap) {
+            background:#fff;
+        }
+
+        <!-- 팝업모달이 떴을 때 뒷부분 스크롤  -->
+        .windowViewMode-normal:has(.cPopUpPage.cSearchSmartBill_Info) {
+            overflow:hidden;
+        }
+        .windowViewMode-normal:has(.slds-hide.cPopUpPage.cSearchSmartBill_Info) {
+            overflow:visible;
+        }
+    </aura:html>
+
+    <lightning:card>
+
+        <!-- Spinner -->
+        <!-- <lightning:spinner aura:id="mySpinner" variant="brand" size="medium" /> -->
+
+        <aura:set attribute="actions">
+
+        </aura:set>
+        <div>
+            <div>
+
+                <c:JntPanelCmp model="simple" columns="1">
+                    <div class="jntPanelCmp-wrap">
+                        <div class="row-1">
+                            <div>
+                                <lightning:icon iconName='custom:custom40' alternativeText='custom40' size='small'
+                                title='custom40'></lightning:icon>
+                            <h1>스마트빌 API</h1>
+                            <div onclick="{!c.handleClick}" style="cursor: pointer;">
+                                <aura:if isTrue="{!v.doOpenSearchBox}">
+                                    <span class="chevrondownBtn">
+                                        <lightning:icon iconName='utility:chevrondown' alternativeText='chevrondown'
+                                            size='xx-small' title='chevrondown'></lightning:icon>
+                                    </span>
+
+                                    <aura:set attribute="else">
+
+                                        <span class="chevrondownBtn">
+                                            <lightning:icon iconName='utility:chevronup' alternativeText='chevronup'
+                                                size='xx-small' title='chevronup'>
+                                            </lightning:icon>
+                                        </span>
+
+                                    </aura:set>
+                                </aura:if>
+                            </div>
+                            <span class="message">{!v.getMessage}</span>                            
+                            </div>
+                            
+                            <div>
+                                <span class="message">API 최종 업데이트 시간&nbsp;:&nbsp;{!v.getUpdateDate}</span>
+                                <lightning:button accesskey="s" iconName="utility:sort" name="multiSort" label="Custom Sort"
+                                    onclick="{!c.doSorting}" />
+                                <lightning:button accesskey="s" iconName="standard:search" name="searchSmartBill"
+                                    label="Search" onclick="{!c.doSearch}" />
+                                <lightning:button variant="brand" iconName="utility:sync" name="searchAPI"
+                                    label="API Update" onclick="{!c.doOpenPopUp}" />
+                            </div>
+                        </div>
+                        <div aura:id="toggle">
+                            <div class="row-2">
+                                <div class="width-19 smartbillRadio">
+                                    <span>
+                                        <lightning:radioGroup name="arAndap" label="매출/매입/위수탁"
+                                            options="{! v.searchTypeOptions }" value="{! v.searchType }"
+                                            type="button" />
+                                    </span>
+                                </div>
+                                <div class="width-19">
+                                    <span>
+                                        <label>작성일자 시작일</label>
+                                        <ui:inputDate aura:id="startDate" displayDatePicker="true" value="{!v.startDateForSearchBox}"
+                                            format="yyyy-MM-dd" />
+                                    </span>
+                                </div>
+                                <div class="width-19">
+                                    <span>
+                                        <label>작성일자 종료일</label>
+                                        <ui:inputDate aura:id="endDate" displayDatePicker="true" value="{!v.endDateForSearchBox}"
+                                            format="yyyy-MM-dd" />
+                                    </span>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>Billing No.</span>
+                                        <lightning:input variant="label-hidden" aura:id="searchBilling" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>Billing Detail No.</span>
+                                        <lightning:input variant="label-hidden" aura:id="searchBillingDetail" />
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="row-3">
+                                <div class="width-19">
+                                    <p>
+                                        <span>공급자 사업자번호</span>
+                                        <lightning:input variant="label-hidden" aura:id="supComRegNo" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>공급자 회사명</span>
+                                        <lightning:input variant="label-hidden" aura:id="supComName" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>공급받는자 사업자번호</span>
+                                        <lightning:input variant="label-hidden" aura:id="byrComRegNo" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>공급받는자 회사명</span>
+                                        <lightning:input variant="label-hidden" aura:id="byrComName" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>수탁자 회사명</span>
+                                        <lightning:input variant="label-hidden" aura:id="trusteeName" />
+                                    </p>
+                                </div>
+                                <!-- <div class="width-19">
+                                <lightning:select label="Billing Type" value="{!v.billingType}">
+                                    <option value="All">All</option>
+                                    <option value="Bilateral">양자</option>
+                                    <option value="Consignment">위수탁</option>
+                                </lightning:select>
+                            </div>  -->
+                            </div>
+                            <div class="row-3">
+                                <div class="width-19">                                    
+                                    <lightning:select label="문서 상태" value="{!v.docStatus}">
+                                        <option value="All">All(Canceled excluded)</option>
+                                        <option value="수신승인">수신승인</option>
+                                        <option value="수신미승인">수신미승인</option>
+                                        <option value="수신거부">수신거부</option>
+                                        <option value="저장">저장</option>
+                                        <option value="취소완료">취소완료</option>
+                                    </lightning:select>                                    
+                                </div>
+                                <div class="width-19">                                    
+                                    <lightning:select label="영수/청구" value="{!v.purposeCode}">
+                                        <option value="All">All</option>
+                                        <option value="영수">영수</option>
+                                        <option value="청구">청구</option>                                        
+                                    </lightning:select>                                    
+                                </div>
+                                <!-- <div class="width-19">
+                                    <p>
+                                        <span>공급받는자 사업자번호</span>
+                                        <lightning:input variant="label-hidden" aura:id="byrComRegNo" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>공급받는자 회사명</span>
+                                        <lightning:input variant="label-hidden" aura:id="byrComName" />
+                                    </p>
+                                </div>
+                                <div class="width-19">
+                                    <p>
+                                        <span>수탁자 회사명</span>
+                                        <lightning:input variant="label-hidden" aura:id="trusteeName" />
+                                    </p>
+                                </div> -->
+                                
+                            </div>
+
+                        </div>
+
+
+                    </div>
+                </c:JntPanelCmp>
+                <c:NewJntPaging records="{!v.smartBill_InfoList}" start="{!v.start}" end="{!v.end}"
+                    pageRows="{! v.pageRows}" pageRowsOK="{! v.pageRowsOK}">
+                    <table class="neutralTable mdfTable" style="padding:0 1rem">
+                        <thead style="width: 100%;" aura:id="searchThead" class="change">
+                            <tr>                                
+                                <th style="width:5rem">Code</th>
+                                <th style="width:5rem">구분</th>
+                                <th style="width:7rem;">세금계산서 작성일자</th>
+                                <th style="width:7rem;">세금계산서 발행일자</th>
+                                <th style="width:7rem;">세금계산서 승인일자</th>
+                                <th style="width:10rem">Billing No.</th>
+                                <th style="width:10rem;">Billing Deatil No.</th>
+                                <th style="width:7rem;">공급자 사업자번호</th>
+                                <th style="width:20rem;">공급자 회사명</th>
+                                <th style="width:12.5rem;">공급자 종사업자 식별코드</th>
+                                <th style="width:10rem;">공급자 담당자</th>
+                                <th style="width:7rem;">공급받는자 사업자번호</th>
+                                <th style="width:15rem;">공급받는자 회사명</th>
+                                <th style="width:12.5rem;">공급받는자 종사업자 식별코드</th>
+                                <th style="width:10rem;">공급받는자 담당자</th>
+                                <th style="width:10rem;">공급받는자 담당자2</th>
+                                <th style="width:7rem;">수탁자 사업자번호</th>
+                                <th style="width:15rem;">수탁자 회사명</th>
+                                <th style="width:12.5rem;">수탁자 종사업자 식별코드</th>
+                                <th style="width:10rem;">수탁자 담당자</th>
+                                <th style="width:7rem;">세액종류</th>
+                                <th style="width:12.5rem;">공급가액</th>
+                                <th style="width:12.5rem;">총 금액</th>
+                                <th style="width:9rem;">세액 합계</th>
+                                <th style="width:6rem;">영수/청구</th>
+                                <th style="width:6rem;">문서상태</th>
+                                <th style="width:15rem;">비고1</th>
+                                <th style="width:15rem;">비고2</th>
+                                <th style="width:15rem;">비고3</th>
+                                <!-- <th style="width:6rem">권</th>
+                                <th style="width:6rem">호</th> -->
+                                <th style="width:6rem">일련번호</th>
+                                <!-- <th style="width:6rem">거래명세서 참조여부</th> -->
+                                <th style="width:6rem;">세금계산서 정/역 구분</th>
+                                <!-- <th style="width:6rem;">세금계산서 인쇄여부</th> -->
+                                <!-- <th style="width:6rem;">세금계산서 첨부파일</th> -->
+                                <!-- <th style="width:6rem;">세금계산서 회원종류</th> -->
+                                <th style="width:20rem">세금계산서 참조번호</th>
+                                <th style="width:15rem">세금계산서 승인번호</th>
+                                <th style="width:8rem;">수정사유</th>
+                                <th style="width:5rem;">세금계산서 국세청 전송상태</th>
+                                <th style="width:5rem;">세금계산서 국세청 처리결과</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <aura:iteration items="{!v.smartBill_InfoList}" var="sbInfoObj" indexVar="index"
+                                start="{!v.start}" end="{!v.end}">
+                                <tr>
+                                    <!-- CODE -->
+                                    <td style="text-align: center;">
+                                        <aura:if isTrue="{!sbInfoObj.REPORT_TYPE_CODE__c == 'AR'}">
+                                            <ui:outputText value="매출" />
+                                            <aura:set attribute="else">
+                                                <aura:if isTrue="{!sbInfoObj.REPORT_TYPE_CODE__c == 'AP'}">
+                                                    <ui:outputText value="매입" />
+                                                    <aura:set attribute="else">
+                                                        <ui:outputText value="위수탁" />
+                                                    </aura:set>
+                                                </aura:if>
+                                            </aura:set>
+                                        </aura:if>
+                                    </td>
+                                    <!-- 구분 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.IS_ARAP__c}" />
+                                    </td>
+                                    <!-- 작성일자 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.DTI_WDAY__c}" />
+                                    </td>
+                                    <!-- 발행일자 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.PUBLISH_WDAY__c}" />
+                                    </td>
+                                    <!-- 승인일자 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.APPROVAL_WDAY__c}" />
+                                    </td>
+                                    <!-- Billing No -->
+                                    <td>
+                                        <ui:outputURL value="{!'/' + sbInfoObj.Billing_Detail__r.Billing__c}"
+                                            label="{!sbInfoObj.Billing_Detail__r.Billing__r.Name}" target="_blank" />
+                                        <!-- <ui:outputText value="{!sbInfoObj.Billing_Detail__r.Billing__r.Name}" /> -->
+                                    </td>
+                                    <!-- BillingDetail No -->
+                                    <td>
+                                        <!-- <aura:if isTrue="{! billingDetail}" -->
+                                        <ui:outputURL value="{!'/' + sbInfoObj.Billing_Detail__c}"
+                                            label="{!sbInfoObj.Billing_Detail__r.Name}" target="_blank" />
+                                        <!-- <ui:outputText value="{!sbInfoObj.Billing_Detail__r.Name}" /> -->
+                                    </td>
+                                    <!-- 공급자 사업자번호 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.SUP_COM_REGNO__c}" />
+                                    </td>
+                                    <!-- 공급자 회사명 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.SUP_COM_NAME__c}" />
+                                    </td>
+                                    <!-- 공급자 종사업장 식별코드 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.SUP_BIZ_PLACE_CODE__c}" />
+                                    </td>
+                                    <!-- 공급자 담당자 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.SUP_REP_NAME__c}" />
+                                    </td>
+                                    <!-- 공급받는자 사업자번호 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BYR_COM_REGNO__c}" />
+                                    </td>
+                                    <!-- 공급받는자 회사명 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BYR_COM_NAME__c}" />
+                                    </td>
+                                    <!-- 공급받는자 종사업장 식별코드 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BYR_BIZ_PLACE_CODE__c}" />
+                                    </td>
+                                    <!-- 공급받는자 담당자 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BYR_REP_NAME__c}" />
+                                    </td>
+                                    <!-- 공급받는자 담당자2 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BYR_REP_NAME2__c}" />
+                                    </td>
+                                    <!-- 수탁자 사업자번호 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BRK_COM_REGNO__c}" />
+                                    </td>
+                                    <!-- 수탁자 회사명 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BRK_COM_NAME__c}" />
+                                    </td>
+                                    <!-- 수탁자 종사업장 식별코드 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BRK_BIZ_PLACE_CODE__c}" />
+                                    </td>
+                                    <!-- 수탁자 담당자 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.BRK_REP_NAME__c}" />
+                                    </td>
+                                    <!-- 세액종류 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.TAX_TYPE__c}" />
+                                    </td>
+                                    <!-- 공급가액 -->
+                                    <td style="text-align: end;">
+                                        <ui:outputText value="{!sbInfoObj.SUP_AMT__c}" />
+                                    </td>
+                                    <!-- 총 금액 -->
+                                    <td style="text-align: end;">
+                                        <ui:outputText value="{!sbInfoObj.TOT_AMT__c}" />
+                                    </td>
+                                    <!-- 세액 합계 -->
+                                    <td style="text-align: end;">
+                                        <ui:outputText value="{!sbInfoObj.TAX_AMT__c}" />
+                                    </td>
+                                    <!-- 영수/청구 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.PURPOSE_CODE__c}" />
+                                    </td>
+                                    <!-- 문서상태 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.DOC_STATUS__c}" />
+                                    </td>
+                                    <!-- 비고1 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.DESCRIPTION1__c}" />
+                                    </td>
+                                    <!-- 비고2 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.DESCRIPTION2__c}" />
+                                    </td>
+                                    <!-- 비고3 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.DESCRIPTION3__c}" />
+                                    </td>
+                                    <!-- 권 -->
+                                    <!-- <td >
+                                        <ui:outputText value="{!sbInfoObj.VOL_NO__c}" />
+                                    </td> -->
+                                    <!-- 호 -->
+                                    <!-- <td >
+                                        <ui:outputText value="{!sbInfoObj.PAGE_NO__c}" />
+                                    </td> -->
+                                    <!-- 일련번호 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.SERIAL_NO__c}" />
+                                    </td>
+                                    <!-- 거래명세서 참조여부 -->
+                                    <!-- <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.ATTACHED_TRADE_DOC__c}" />
+                                    </td> -->
+                                    <!-- 세금계산서 정/역 구분 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.DIRECTION__c}" />
+                                    </td>
+                                    <!-- 세금계산서 인쇄여부 -->
+                                    <!-- <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.PRINT_STATUS__c}" />
+                                    </td> -->
+                                    <!-- 세금계산서 첨부파일 -->
+                                    <!-- <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.ATTACHED_FILE__c}" />
+                                    </td> -->
+                                    <!-- 세금계산서 회원종류 -->
+                                    <!-- <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.MEMBER_TYPE__c}" />
+                                    </td> -->
+                                    <!-- 세금계산서 참조번호 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.ETC_PCS_NO__c}" />
+                                    </td>
+                                    <!-- 세금계산서 승인번호 -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.ISSUE_ID__c}" />
+                                    </td>
+                                    <!-- 수정사유  -->
+                                    <td>
+                                        <ui:outputText value="{!sbInfoObj.AMEND_REASON__c}" />
+                                    </td>
+                                    <!-- 세금계산서 국세청 전송상태 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.NTS_SEND_STATUS__c}" />
+                                    </td>
+                                    <!-- 세금계산서 국세청 처리결과 -->
+                                    <td style="text-align: center;">
+                                        <ui:outputText value="{!sbInfoObj.NTS_PROCESS_STATUS__c}" />
+                                    </td>
+                                </tr>
+                            </aura:iteration>
+                        </tbody>
+                    </table>
+                </c:NewJntPaging>
+            </div>
+        </div>
+    </lightning:card>
+    <c:PopUpPage id="searchAPI" isOpen="{!v.isOpenPopUp}" title="Search Smart Bill" closeEvent="{!c.handleClose}">
+        <div style="margin: 1.5rem; margin-top:0; padding-top:1rem;" class="searchSmartBillModal">
+            <div style="margin-bottom: 0.5rem;">
+                <span>작성일자 (시작일)</span>
+                <ui:inputDate aura:id="startDateForAPI" value="{!v.startDateForAPI}" displayDatePicker="true"
+                    format="yyyy-MM-dd" />
+            </div>
+
+            <div>
+                <span>작성일자 (종료일)</span>
+                <ui:inputDate aura:id="endDateForAPI" value="{!v.endDateForAPI}" displayDatePicker="true"
+                    format="yyyy-MM-dd" />
+            </div>
+        </div>
+
+        <lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide" />
+        <div class="btn-group">
+            <lightning:button label="Send" variant="brand" onclick="{!c.doAPISearch}" />
+            <lightning:button label="Cancel" variant="neutral" onclick="{!c.handleClose}" />
+        </div>
+    </c:PopUpPage>
+
+</aura:component>

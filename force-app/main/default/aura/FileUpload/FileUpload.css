@@ -1,0 +1,143 @@
+@media all and (max-width:1340px){
+    .THIS .slds-file-selector__body{
+        flex-direction: column;
+    }
+    
+}
+@media all and (max-width:768px){
+    .THIS .slds-card__header{
+        padding: 0;
+        background-color: #ffffff;
+    }
+    
+    .THIS .slds-media.slds-media_center.slds-has-flexi-truncate{
+        background-color: #ffffff !important;
+    }
+}
+
+
+
+.THIS .file-card{
+    border: 1px solid #dddbda !important;
+    border-radius: 4px;
+    border-bottom: none !important;
+    background: transparent;
+}
+
+.THIS .slds-card .slds-card__header{
+    display: flex !important;
+}
+
+.THIS .slds-media.slds-media_center.slds-has-flexi-truncate{
+    padding: 8px 12px;
+    background-color: #f3f2f2;
+}
+
+.THIS .slds-card__header.slds-grid {
+    margin: 0 !important;
+    padding: 0;
+}
+
+.THIS .a-tag-event-none {
+    /* pointer-events: none !important; */
+}
+
+.THIS .slds-card__body {
+    margin: 0 !important;
+    overflow: hidden;    
+}
+
+.THIS .file-table .slds-has-button-menu .slds-th__action{
+    padding: 0 0.5rem;
+}
+
+.THIS .file-card_body {
+    position: relative;
+    /* max-height: 300px; */
+    overflow: visible !important;
+}
+
+.THIS .file-table {
+    max-height : 200px;
+}
+
+.THIS .file-table-toggleBox {
+    position: relative;
+}
+
+.THIS .file_upload-btn .slds-assistive-text , .THIS .file_upload-btn .slds-form-element__label {
+    display: none !important;
+}
+
+.THIS .header-border-right {
+    border-right: 1px solid #dddbda;
+}
+
+.THIS .button-width {
+    width: 3.25rem;
+}
+
+.THIS .table_css {
+    width:100%;
+    min-width: 200px;
+    /* table-layout: fixed; */
+    overflow-wrap: break-word;
+    overflow: auto;
+}
+
+.THIS .table_css thead th {
+    position: sticky;
+    top: 0px;
+    z-index: 9;
+}
+
+.THIS .btn_css {
+    display: inline-block;
+}
+
+.THIS .slds-popover {
+    max-width: 314px;
+    min-width: 214px;
+    white-space: normal;
+}
+.THIS .slds-popover__body{
+    font-size: 15px;
+    
+    /* color: black;
+    border: 1px solid black;
+    background-color : #F6F6F6; */
+}
+/* .THIS .slds-popover::before,
+.THIS .slds-popover::after{
+    
+    background-color: #F6F6F6;
+} */
+
+.THIS .slds-file-selector  {
+    width: 100%;
+    height: 100px;
+}
+
+.THIS .slds-file-selector_files {
+    width: 100%;
+    height: auto;
+}
+
+.THIS .slds-file-selector__dropzone {
+    width: 100%;
+    padding: .25rem 0;
+    /* text-align: center; */
+    border: none;
+}
+
+.THIS .slds-file-selector__body {
+    /* margin-top: 30px; */
+    
+}
+
+.THIS tbody tr td {
+    border-right:1px solid rgb(229, 229, 229);
+}
+.THIS tbody tr td:last-child {
+    border-right: none;
+}

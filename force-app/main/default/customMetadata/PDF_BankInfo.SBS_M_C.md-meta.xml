@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>SBS M&amp;C</label>
+    <protected>false</protected>
+    <values>
+        <field>Info_HTML__c</field>
+        <value xsi:type="xsd:string">*Bank Information
+&lt;br/&gt; Bank: KEB HANA BANK (SBS BR)
+&lt;br/&gt; Account No.: #285-890013-51938
+&lt;br/&gt; Bank Swift Code: KOEXKRSE
+&lt;br/&gt; Depositor: SBS M&amp;C Co., Ltd.
+&lt;br/&gt;</value>
+    </values>
+</CustomMetadata>

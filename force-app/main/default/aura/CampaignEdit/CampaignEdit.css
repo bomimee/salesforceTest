@@ -1,0 +1,8 @@
+.THIS .requiredClass {
+    color:#ea5550;
+    margin-right:0.1rem;
+}
+
+.THIS .label-hidden > label {
+    display: none;
+}

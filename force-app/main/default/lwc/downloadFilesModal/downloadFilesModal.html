@@ -1,0 +1,55 @@
+<template>
+    <div class="slds-p-around_medium" style="min-height: 250px;">
+        <div class="slds-text-heading_medium slds-m-bottom_medium slds-text-align_center">
+            <b>Billing Detail 첨부파일 목록</b>
+        </div>
+
+        <!-- 로딩 스피너 -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+        </template>
+
+        <!-- 데이터 표시 부분 -->
+        <template if:false={isLoading}>
+            <template if:true={hasRecords}>
+                <div class="slds-scrollable_y" style="max-height: 400px;">
+                    <template for:each={billingDetails} for:item="detail">
+                        <lightning-card key={detail.billingDetailId} title={detail.billingDetailName}
+                            icon-name="custom:custom18" class="slds-m-bottom_small">
+                            <!-- 파일이 있을 때 -->
+                            <template if:true={detail.hasFiles}>
+                                <ul class="slds-m-horizontal_medium slds-list_dotted slds-p-top_x-small">
+                                    <template for:each={detail.files} for:item="file">
+                                        <li key={file.documentId} class="slds-p-vertical_xx-small">
+                                            {file.title}.{file.extension}
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+
+                            <!-- 파일이 없을 때 -->
+                            <template if:false={detail.hasFiles}>
+                                <div class="slds-m-horizontal_medium slds-text-color_weak slds-p-top_x-small">
+                                    업로드된 파일이 없습니다.
+                                </div>
+                            </template>
+                        </lightning-card>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={hasRecords}>
+                <div class="slds-text-align_center slds-text-color_weak slds-p-vertical_large">
+                    조회된 Billing Detail 또는 파일이 없습니다.
+                </div>
+            </template>
+        </template>
+    </div>
+
+    <!-- 하단 버튼 (취소 / 전체 다운로드) -->
+    <div class="slds-modal__footer">
+        <lightning-button label="취소" onclick={closeModal} class="slds-m-right_small"></lightning-button>
+        <lightning-button variant="brand" label="전체 파일 다운로드" onclick={downloadAllFiles}
+            disabled={isDownloadDisabled}></lightning-button>
+    </div>
+</template>

@@ -1,0 +1,538 @@
+<!--
+  @description       : 
+  @author            : geonsang.park@sobetec.com
+  @group             : 
+  @last modified on  : 03-27-2024
+  @last modified by  : geonsang.park@sobetec.com
+  Modifications Log
+  Ver   Date         Author                      Modification
+  1.0   03-22-2024   geonsang.park@sobetec.com   Initial Version
+-->
+<aura:component implements="flexipage:availableForAllPageTypes,force:hasRecordId,force:hasSObjectName" access="global"
+  controller="OrderController">
+  <aura:attribute name="mediaPlanDetailList" type="MediaPlanDetail__c[]" default="[]" />
+  <aura:attribute name="mediaType" type="String" />
+  <aura:attribute name="digitalMediaTypeCheck" type="boolean" default="false" />
+  <aura:attribute name="fieldListDisplay" type="List" default="[]" />
+  <aura:attribute name="targetObj" type="Order__c" default="{sobjectType:'Order__c'}" />
+
+  <aura:handler name="init" value="{! this }" action="{!c.init}" />
+  <aura:handler event="force:refreshView" action="{!c.init}" />
+
+
+    <div>
+
+      <div class="wrap">
+
+        <!-- Media Plan -->
+        <div class="container MediaPlan">
+
+          <div class="header">
+            <div class="header-title">
+              <div class="iconWrap">
+                <lightning:icon iconName='custom:custom100' alternativeText='custom100' size='small' title='custom100'></lightning:icon>
+              </div>
+              <h1>Media Plan</h1>
+            </div>
+            <div class="buttonWrap">
+              <!-- <button>
+                <lightning:icon iconName='utility:down' alternativeText='down' size='xx-small' title='down'></lightning:icon>
+              </button> -->
+            </div>
+          </div>
+
+          <div class="body">
+            <!-- Campaign -->
+            <div class="field">
+              <p class="title">Campaign</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputURL value="{!'/one/one.app#/n/Campaign?c__CampaignId='+mediaPlanDetail.MediaPlan__r.Campaign__c+'&amp;c__CampaignType='+mediaPlanDetail.MediaPlan__r.Campaign__r.RecordType.Name}"
+                    label="{!mediaPlanDetail.MediaPlan__r.Campaign__r.Name}" target="_blank" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Media Plan Name -->
+            <c:AuraIfContains items="{!v.fieldListDisplay}" element="Name">
+              <div class="field">
+                <p class="title">Media Plan Name</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputURL value="{!'/' + mediaPlanDetail.MediaPlan__r.Id}"
+                      label="{!mediaPlanDetail.MediaPlan__r.Name}" target="_blank" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Media Type -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaType__c">
+              <div class="field">
+                <p class="title">Media Type</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.MediaType__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Media SubType -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaSubtype__c">
+              <div class="field">
+                <p class="title">Media Subtype</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.MediaSubtype__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Media -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Media__c">
+              <div class="field">
+                <p class="title">Media</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Media__r.Name}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Vendor -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Vendor__c">
+              <div class="field">
+                <p class="title">Vendor</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Vendor__r.Name}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Start Date -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="StartDate__c">
+              <div class="field">
+                <p class="title">Start Date</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.StartDate__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+             <!-- Status -->
+             <c:AuraIfContains items="{! v.fieldListDisplay}" element="Status__c">
+              <div class="field">
+                <p class="title">Status</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Status__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- End Date -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="EndDate__c">
+              <div class="field">
+                <p class="title">End Date</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.EndDate__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Estimate -->
+            <c:AuraIfContains items="{!v.fieldListDisplay}" element="Estimate__c">
+              <div class="field">
+                <p class="title">Estimate No.</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputURL value="{!'/' + mediaPlanDetail.MediaPlan__r.Estimate__c}"
+                      label="{!mediaPlanDetail.MediaPlan__r.Estimate__r.Name}" target="_blank" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Gross Cost -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="GrossCost__c">
+              <div class="field">
+                <p class="title">Gross Cost</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputCurrency value="{! mediaPlanDetail.MediaPlan__r.GrossCost__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- MC -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="MC__c">
+              <div class="field">
+                <p class="title">MC %</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.MC__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Media Net -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaNet__c">
+              <div class="field">
+                <p class="title">Media Net</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputCurrency value="{! mediaPlanDetail.MediaPlan__r.MediaNet__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- AC Type -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="ACType__c">
+              <div class="field">
+                <p class="title">AC Type</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.ACType__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- AC -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="AC__c">
+              <div class="field">
+                <p class="title">AC %</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.AC__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Agency Commission -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="AgencyCommission__c">
+              <div class="field">
+                <p class="title">AC Amount</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputCurrency value="{! mediaPlanDetail.MediaPlan__r.AgencyCommission__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- CTC (Client Cost) -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="CTC__c">
+              <div class="field">
+                <p class="title">Client Cost</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputCurrency value="{! mediaPlanDetail.MediaPlan__r.CTC__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+             <!-- Partner Type -->
+             <c:AuraIfContains items="{! v.fieldListDisplay}" element="PartnerType__c">
+              <div class="field">
+                <p class="title">Partner Type</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.PartnerType__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Partner -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Partner__c">
+              <div class="field">
+                <p class="title">Partner %</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Partner__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Partner Amount -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="PartnerAmount__c">
+              <div class="field">
+                <p class="title">Partner Amount</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputCurrency value="{! mediaPlanDetail.MediaPlan__r.PartnerAmount__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Description -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Description__c">
+              <div class="field">
+                <p class="title">Media Plan Remark</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <td>
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Description__c}" />
+                  </td>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Digital Media Name -->
+            <aura:if isTrue="{!v.digitalMediaTypeCheck}">
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="DigitalMediaName__c">
+                <div class="field">
+                  <p class="title">Digital Media Name</p>
+                  <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                    <span class="data">
+                      <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.DigitalMediaName__c}" />
+                    </span>
+                  </aura:iteration>
+                </div>
+              </c:AuraIfContains>
+            </aura:if>
+
+            <!-- Media Product -->
+              <c:AuraIfContains items="{! v.fieldListDisplay}" element="MediaProduct__c">
+                <div class="field">
+                  <p class="title">Media Product</p>
+                  <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                    <span class="data">
+                      <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.MediaProduct__c}" />
+                    </span>
+                  </aura:iteration>
+                </div>
+              </c:AuraIfContains>
+            
+            <!-- Quantity -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Quantity__c">
+              <div class="field">
+                <p class="title">Quantity</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Quantity__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Digital Channel -->
+            <aura:if isTrue="{!v.digitalMediaTypeCheck}">
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="DigitalChannel__c">
+              <div class="field">
+                <p class="title">Digital Channel</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.DigitalChannel__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+          </aura:if>
+            <!-- Position -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Position__c">
+              <div class="field">
+                <p class="title">Position</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Position__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- MaterialForm -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="MaterialForm__c">
+              <div class="field">
+                <p class="title">Material Form</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.MaterialForm__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+            <!-- Category -->
+            <c:AuraIfContains items="{! v.fieldListDisplay}" element="Category__c">
+              <div class="field">
+                <p class="title">Category</p>
+                <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                  <span class="data">
+                    <ui:outputText value="{! mediaPlanDetail.MediaPlan__r.Category__c}" />
+                  </span>
+                </aura:iteration>
+              </div>
+            </c:AuraIfContains>
+
+
+
+
+          </div>
+        </div>
+
+        <div class="break"></div>
+
+        <!-- Media Plan Detail -->
+        <div class="container MediaPlanDetail">
+          <div class="header">
+            <div class="header-title">
+              <div class="iconWrap">
+                <lightning:icon iconName='custom:custom18' alternativeText='custom18' size='small' title='custom18'></lightning:icon>
+              </div>
+              <h1>Media Plan Detail</h1>
+            </div>
+            <div class="buttonWrap">
+              <!-- <button>
+                <lightning:icon iconName='utility:down' alternativeText='down' size='xx-small' title='down'></lightning:icon>
+              </button> -->
+            </div>
+          </div>
+
+          <div class="body">
+            <!-- Media Plan Detail Name -->
+            <div class="field">
+              <p class="title">Plan Detail Name</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputURL value="{!'/' + mediaPlanDetail.Id}" label="{!mediaPlanDetail.Name}" target="_blank" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Status -->
+            <div class="field">
+              <p class="title">Status</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.Status__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Booking Year -->
+            <div class="field">
+              <p class="title">Booking Year</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.BookingYear__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Booking Month -->
+            <div class="field">
+              <p class="title">Booking Month</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.BookingMonth__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Billing Year -->
+            <div class="field">
+              <p class="title">Billing Year</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.BillingYear__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Billing Month -->
+            <div class="field">
+              <p class="title">Billing Month</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.BillingMonth__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Plan Cost -->
+            <div class="field">
+              <p class="title">Plan Cost</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputCurrency value="{! mediaPlanDetail.PlanCost__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Acutal Cost -->
+            <div class="field">
+              <p class="title">Actual Cost</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputCurrency value="{! mediaPlanDetail.ActualCost__c}" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Order -->
+            <div class="field">
+              <p class="title">Order</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputURL value="{!'/' + mediaPlanDetail.Order__c}" label="{!mediaPlanDetail.Order__r.Name}"
+                    target="_blank" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- IO -->
+            <div class="field">
+              <p class="title">IO</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputURL value="{!'/' + mediaPlanDetail.IO__c}" label="{!mediaPlanDetail.IO__r.Name}"
+                    target="_blank" />
+                </span>
+              </aura:iteration>
+            </div>
+
+            <!-- Description -->
+            <!-- <div class="field">
+              <p class="title">Description</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.Description__c}" />
+                </span>
+              </aura:iteration>
+            </div> -->
+
+            <!-- Revise Confirm -->
+            <!-- <div class="field">
+              <p class="title">Revise Confirm</p>
+              <aura:iteration items="{!v.mediaPlanDetailList}" var="mediaPlanDetail">
+                <span class="data">
+                  <ui:outputText value="{! mediaPlanDetail.PleaseConfirm__c ? 'Y' : null}" />
+                </span>
+              </aura:iteration>
+            </div> -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+</aura:component>

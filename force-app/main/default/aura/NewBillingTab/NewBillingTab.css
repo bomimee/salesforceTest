@@ -1,0 +1,618 @@
+/* Styles */
+
+.THIS{
+  /* font-size: 10px !important; */
+  padding: 0;
+  margin: 0;
+  list-style-type: none;
+}
+
+.THIS .wrapper {
+  position: relative;
+
+  display: flex;
+  font-size: 0.813rem;
+  line-height: 160%;
+
+  border: 1px solid #d7dae0;
+  border-radius: 0.5rem;
+  margin: 0.5rem;
+  overflow: hidden;
+  height: 68vh;
+
+  background-color: #fff;
+}
+
+
+/* 1 - Campaign */
+.THIS .container1 {
+  /* min-width: 16rem; */
+  width: 19rem;
+  height: 100%;
+  /* position: fixed; */
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 98;
+  background-color: #F8F9FA;
+  border-right: 1px solid #E9ECEF;
+
+  /* Scrollbar Custom */
+  overflow-x: hidden;
+  overflow-y: overlay;
+}
+.THIS .container1::-webkit-scrollbar {
+  height: 14px;
+  width: 14px;
+}
+.THIS .container1::-webkit-scrollbar-thumb {
+  outline: none;
+  border-radius: 0.75rem;
+  border: 4px solid transparent;
+  box-shadow: inset 6px 6px 0 rgba(34, 34, 34, 0.15);
+}
+.THIS .container1::-webkit-scrollbar-thumb:hover {
+  border: 4px solid transparent;
+  box-shadow: inset 6px 6px 0 rgba(34, 34, 34, 0.3);
+}
+.THIS .container1::-webkit-scrollbar-track {
+  box-shadow: none;
+  background-color: transparent;
+}
+
+.THIS .container1 .campaign {
+  padding: 1.5rem;
+  height: auto;
+  width: 100%;
+  border-bottom: 1px solid #d7dae0;
+}
+.THIS .container1 .campaign .campaign-header {
+  width: 14rem;
+}
+.THIS .container1 .campaign .campaign-header p:nth-of-type(1) {
+  font-size: 0.938rem;
+  color: #0080FF;
+  line-height: 160%;
+  font-weight: 700;
+}
+.THIS .container1 .campaign .campaign-header p:nth-of-type(2) {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #868E96;
+  margin-top: 0.25rem;
+}
+.THIS .container1 .campaign .campaign-body {
+  display: flex;
+  gap: 1.125rem;
+  margin-top: 16px;
+}
+.THIS .container1 .campaign .campaign-body ul {
+  display: flex;
+  flex-direction: column;
+}
+.THIS .container1 .campaign .campaign-body ul li {
+  height: 4.2rem;
+  margin-bottom: 6px;
+}
+.THIS .container1 .campaign .campaign-body ul li > span {
+  color: #ADB5BD;
+  font-weight: 600;
+}
+.THIS .container1 .campaign .campaign-body ul li p {
+  margin-top: 4px;
+  color: #495057;
+  font-weight: 500;
+}
+.THIS .container1 .campaign.open {
+  background-color: #ffffff;
+}
+.THIS .container1 .campaign.close {
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.THIS .container1 .campaign.close:hover{
+  background: #f3f5f7;
+}
+.THIS .container1 .campaign.close .campaign-header p:nth-of-type(1) {
+  font-size: 0.813rem;
+  color: #495057;
+}
+.THIS .container1 .campaign.close .campaign-header p:nth-of-type(2) {
+  font-weight: 500;
+  margin-top: 4px;
+}
+.THIS .container1 .campaign.close .campaign-body {
+  display: none;
+}
+
+/* 2 - Item */
+.THIS .container2 {
+  width: fit-content;
+  padding-right: 32px;
+  margin-left: 18.1rem;
+  width: 100%;
+  height: 100%;
+  /* overflow: overlay; */
+}
+.THIS .noLeft {
+  margin-left: 0rem;
+}
+/* Container2 - Custom Scrollbar */
+/* .THIS .container2::-webkit-scrollbar {
+  height: 14px;
+  width: 14px;
+}
+.THIS .container2::-webkit-scrollbar-thumb {
+  outline: none;
+  border-radius: 1.2rem;
+  border: 4px solid transparent;
+  box-shadow: inset 6px 6px 0 rgba(34, 34, 34, 0.15);
+}
+.THIS .container2::-webkit-scrollbar-thumb:hover {
+  border: 4px solid transparent;
+  box-shadow: inset 6px 6px 0 rgba(34, 34, 34, 0.3);
+}
+.THIS .container2::-webkit-scrollbar-track {
+  box-shadow: none;
+  background-color: transparent;
+} */
+
+.THIS .container2 .itemContainer {
+  margin-left: 0.93rem;
+  display: flex;
+  flex-direction: column;
+  /* width: 100vw; */
+  width: fit-content;
+}
+.THIS .container2 .itemContainer .item-header {
+  position: sticky;
+  top: 0;
+  background-color: #fff;
+  z-index: 1;
+}
+.THIS .container2 .itemContainer li .item {
+  display: flex;
+  align-items: center;
+  /* border-bottom: 1px solid #d7dae0; */
+  /* padding: 12px 0; */
+  /* Billing */
+}
+.THIS .container2 .itemContainer .item-body .item>span {
+  height: 4rem;
+  padding: 1.25rem 0.5rem;
+  border-right: 1px solid  #dee2e6;
+  border-bottom: 1px solid  #dee2e6;
+  border-top: 1px solid  #dee2e6;
+
+  display: flex;
+  align-items: center;
+}
+.THIS .container2 .itemContainer .item-body .item {
+  /* margin-bottom: 1rem; */
+}
+.THIS .container2 .itemContainer .item-body .item .opened .open-btn {
+  padding: 0 1rem;
+  border: 1px solid #CED4DA;
+  border-radius: 0.75rem;
+}
+.THIS .container2 .itemContainer .item-body .item .opened .open-btn:hover {
+  background-color: #e9ecef;
+}
+
+.THIS .container2 .itemContainer li .item span {
+  display: inline-block;
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: #495057;
+  /* margin-right: 1.25rem; */
+}
+/* Item - Open Button */
+.THIS .container2 .itemContainer li .item > span:nth-of-type(1) {
+  /* width: 7.5rem; */
+  margin: 0;
+  padding: 0 1rem 2 0rem;
+  border-radius: 0;
+  transition: 0.15s;
+  cursor: pointer;
+  border-right: 0;
+}
+.THIS .container2 .itemContainer li .item > span:nth-of-type(1) .slds-icon-text-default{
+  /* Aura Icon Color */
+  fill: #ADB5BD;
+}
+/* .THIS .container2 .itemContainer li .item > span:nth-of-type(1):hover{
+  background-color: #F1F3F5;
+} */
+.THIS .container2 .itemContainer li .slds-icon_container span{
+  margin-right: 0px;
+}
+.THIS .container2 .itemContainer li .item.header span:nth-of-type(1) {
+  width: 3.5rem;
+  margin: 0;
+  padding: 0 1rem;
+  border-radius: 0;
+  border-right: 0;
+}
+
+.THIS .container2 .itemContainer li .item.header {
+  align-items: end;
+}
+.THIS .container2 .itemContainer li .item.header span {
+  display: flex;
+  align-items: center;
+  height: 3.25rem;
+  padding: 0.25rem 0.5rem;
+  color: #0053B4;
+  font-weight: 700;
+  background-color: #e9ecef;
+  border-top: 1px solid #d7dae0;
+  border-bottom:1px solid #d7dae0;
+  border-right:1px solid #d7dae0;
+}
+.THIS .container2 .itemContainer li .item.header span:nth-child(1):after {
+  display: none;
+}
+.THIS .container2 .itemContainer li .billingContainer {
+  width: 100%;
+  margin: 0 28px 8px 40px;
+}
+.THIS .container2 .itemContainer li .billingContainer ul {
+  position: relative;
+  margin-left: 1.1rem;
+}
+
+.THIS .container2 .itemContainer li .billingContainer ul .billing {
+  position: relative;
+  display: flex;
+  width: fit-content;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing:nth-of-type(1):before {
+  position: absolute;
+  top: -11px;
+  left: -18px;
+  content: "";
+  width: 18px;
+  height: 0.75px;
+  background-color: #d7dae0;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing:first-child {
+  border: none;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing:first-child:before {
+  display: none;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing>span {
+  padding: 0.5rem;
+  font-weight: 600;
+  color: #495057;
+  /* margin-right: 24px; */
+  /* margin-right: 1.25rem; */
+  font-size: 0.813rem;
+}
+.cNewBillingTab .container2 .itemContainer li .billingContainer ul .billing.body>span {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  border-right: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+}
+.cNewBillingTab .container2 .itemContainer li .billingContainer ul .billing.body>span:first-child {
+  border-left: 1px solid #dae2e6;
+}
+
+/* Billing - Cancel Button */
+.THIS .container2 .itemContainer li .billingContainer ul .billing span .slds-icon_xx-small {
+  /* Icon svg size */
+  width: 1rem !important;
+  height: 0.75rem !important;
+}
+/* Active */
+.THIS .container2 .itemContainer li .billingContainer ul .billing span.active {
+  position: relative;
+  transition: 0.1s;
+  background-color: #6b6462;
+  height: 1rem;
+  width: 1rem;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 0.1rem;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing span.activeCancel {
+  position: relative;
+  transition: 0.1s;
+  background-color: #ff2600;
+  height: 1rem;
+  width: 1rem;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 0.1rem;
+}
+
+.THIS .container2 .itemContainer li .billingContainer ul .billing span.activeBill {
+  position: relative;
+  transition: 0.1s;
+  background-color: #0044ff;
+  height: 1rem;
+  width: 1rem;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 0.1rem;
+}
+
+/* Inactive */
+.THIS .container2 .itemContainer li .billingContainer ul .billing span.inactive {
+  position: relative;
+  transition: 0.1s;
+
+  background-color: #CED4DA;
+  height: 1rem;
+  border-radius: 50%;
+  margin-left: 1rem;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 0.1rem;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing span:nth-of-type(1):hover .activeBill,
+.THIS .container2 .itemContainer li .billingContainer ul .billing span:nth-of-type(1):hover .active {
+  cursor: pointer;
+  filter: brightness(0.95);
+}
+
+
+.THIS .container2 .itemContainer li .billingContainer ul .billing span.checkbox-wrap{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Billing Header */
+.THIS .container2 .itemContainer li .billingContainer ul .billing.header {
+  position: relative;
+  align-items: end;
+  /* padding-bottom: 10px !important; */
+  /* padding-top: 1rem; */
+}
+.cNewBillingTab .container2 .itemContainer li .billingContainer ul .billing.header::after {
+  /* content: '';
+    position: absolute;
+    width: 17px;
+    height: 29px;
+    top: -16px;
+    left: -17px;
+    border: 1px solid #d7dae0;
+    border-top: none;
+    border-right: none; */
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing.header span {
+  padding: 0 0.5rem;
+  background-color: #e9ecef;
+  border: 1px solid #d7dae0;
+  color: #0053B4;
+  font-weight: 700;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing.header span:nth-child(1){
+  width: 33px;
+  height: 23px;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billing.header span:nth-child(10):hover:before {
+  display: none;
+  opacity: 0;
+}
+
+/* 3.Billing - Billing Add Button */
+.THIS .container2 .itemContainer li .billingContainer ul .billingAdd {
+  position: relative;
+  width: 100%;
+  height: 2rem;
+  /* background-color: #E9ECEF; */
+  border-radius: 0.4rem;
+  margin-top: 0.6rem;
+  transition: 0.15s;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billingAdd .slds-icon_container{
+  position: absolute;
+  left: 40%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billingAdd:hover {
+  background-color: #d7dae0;
+  cursor: pointer;
+}
+.THIS .container2 .itemContainer li .billingContainer ul .billingAdd:hover:after {
+  color: #868E96;
+}
+
+.THIS .selectedRows{
+  position: relative;
+  transition: 0.1s;
+  height: 1rem;
+  border-radius: 50%;
+  /* margin-left: 1rem; */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 0.1rem;
+}
+.THIS .slds-form-element .slds-checkbox [type=checkbox]+.slds-checkbox__label .slds-checkbox_faux {
+  margin-right:0
+}
+.THIS .slds-checkbox .slds-checkbox__label .slds-form-element__label {
+  display: none;
+}
+
+.THIS .billing .slds-input{
+  width: 100% !important;
+}
+
+
+/* 2023-10-18 File Text Overflow */
+.THIS .container2 .body span:nth-of-type(15) .slds-truncate{
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+
+}
+.THIS .container2 .body span:nth-of-type(15) .slds-truncate .button-wrap{
+  width: 9rem;
+
+}
+
+.THIS .container2 .body span:nth-of-type(15) .slds-truncate .button-wrap .slds-button{
+  display: block !important;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+  overflow: hidden;
+  width: 9rem;
+  text-align: start;
+}
+
+
+/* 2023-11-01 */
+/* .THIS .body .fileTd .file_upload-btn .slds-file-selector__dropzone .slds-file-selector__body .slds-file-selector__button{
+	width: 9rem;
+} */
+
+.THIS .container2 .billing span:nth-of-type(15) .slds-truncate .button-wrap .slds-button{
+  white-space: nowrap;
+}
+
+
+/* 2023-11-01 */
+.THIS .itemContainer li .billingContainer ul .billing .remarkTd{
+  width: 13rem !important;
+}
+
+.THIS .itemContainer li .billingContainer ul .billing .fileTd{
+  width: 12rem !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.THIS .itemContainer li .billingContainer ul .billing .fileTd .slds-truncate{
+  display: flex !important;
+  justify-content: space-between;
+  gap: 0.25rem;
+
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.THIS.itemContainer li .billingContainer ul .billing .fileTd .slds-truncate .button-wrap{
+  width: 9rem;
+}
+
+.THIS .itemContainer li .billingContainer ul .billing .fileTd .slds-truncate .button-wrap .slds-button{
+  white-space: nowrap;
+  display: block !important;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 9rem;
+  text-align: start;
+}
+
+.THIS .billingContainer .billing .remarkTh{
+  width: 13rem !important;
+}
+.THIS .billingContainer .billing .fileTh{
+  width: 12rem !important;
+}
+
+
+/* 3. Billing Detail - Column Width */
+
+.THIS .align-center{
+  justify-content: center;
+  text-align: center !important;
+}
+.THIS .align-end{
+  justify-content: end;
+  text-align: end !important;
+}
+
+.THIS .wrap{
+  text-wrap: wrap;
+  word-break: break-all;
+}
+
+.THIS .width4{
+  width: 4rem;
+  min-width: 4rem;
+  max-width: 4rem;
+}
+.THIS .width5{
+  width: 5rem;
+  min-width: 5rem;
+  max-width: 5rem;
+}
+.THIS .width6{
+  width: 6rem;
+  min-width: 6rem;
+  max-width: 6rem;
+}
+.THIS .width7{
+  width: 7rem;
+  min-width: 7rem;
+  max-width: 7rem;
+}
+.THIS .width8{
+  width: 8rem;
+  min-width: 8rem;
+  max-width: 8rem;
+}
+.THIS .width9{
+  width: 9rem;
+  min-width: 9rem;
+  max-width: 9rem;
+}
+.THIS .width10{
+  width: 10rem;
+  min-width: 10rem;
+  max-width: 10rem;
+}
+.THIS .width11{
+  width: 11rem;
+  min-width: 11rem;
+  max-width: 11rem;
+}
+.THIS .width12{
+  width: 12rem;
+  min-width: 12rem;
+  max-width: 12rem;
+}
+.THIS .width13{
+  width: 13rem;
+  min-width: 13rem;
+  max-width: 13rem;
+}
+.THIS .width14{
+  width: 14rem;
+  min-width: 14rem;
+  max-width: 14rem;
+}
+.THIS .width15{
+  width: 15rem;
+  min-width: 15rem;
+  max-width: 15rem;
+}
+.THIS .width16{
+  width: 16rem;
+  min-width: rem;
+  max-width: rem;
+}

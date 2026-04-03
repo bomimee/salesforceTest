@@ -1,0 +1,355 @@
+.THIS div.noPadding .runtime_sales_pathassistantPathAssistantCardDesktop {
+    padding: 0rem;
+}
+
+.THIS div.noPadding .runtime_sales_pathassistantPathAssistantCardDesktop .pa-drawer .cd-header {
+    padding: 0rem;
+}
+
+.THIS div.noPadding .runtime_sales_pathassistantPathAssistantCardDesktop .pa-drawer .cd-header {
+    padding: 0rem;
+}
+
+.THIS .approvalComments {
+    height: 5rem;
+}
+.THIS .totalcosts {
+    display: flex;
+    flex-direction: column;
+}
+
+.THIS .toggleBtn {
+    /* position: fixed; */
+    position: absolute;
+    top: 40%;
+    /* right: 0; */
+    right: 100%;
+    width: 2rem;
+    height: 4rem;
+    padding: .5rem;
+    background-color: #F8F9FA;
+    box-shadow: rgba(0, 0, 0, 0.15) -1px 1px 4px ;
+    border-style: solid;
+    border-color: #ADB5BD;
+    border-width: 1px 0 1px 1px;
+    border-radius: 0.25rem 0 0 0.25rem;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    cursor: pointer;
+    transition: 0.25s;
+}
+.THIS .toggleBtn:hover{
+    background-color: #F2F9FF;
+    box-shadow: rgba(0, 0, 0, 0.15) 0px 3px 4px ;
+}
+.THIS .toggleBtn:hover .slds-icon-text-default{
+    fill: #0080FF;
+}
+.THIS .toggleTable {
+    position: fixed;
+    /* position: relative; */
+    /* left: 0; */
+    top: 0;
+    /* right: -1110px; */
+    right: -1000px;
+    display: flex;
+    transition: all 1s ease;
+    z-index: 15;
+}
+.THIS .toggleTable.open {
+    position: fixed;
+    top: 0;
+    right: 0;
+    display: flex;
+    transition: all 1s ease;
+    z-index: 15;
+}
+.THIS .toggleTable .closeBtn {
+    position: relative;
+    top: 8rem;
+    height: 2rem;
+    margin-right: 1rem;
+}
+.THIS .toggleBox {
+    width: 1000px;
+    height: 100%;
+    background-color: #f2f2f2;
+    z-index: 10;
+    border-left: 1px solid #ADB5BD;
+    /* box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px; */
+}
+
+.THIS .toggleBox .intoggleBox {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100vh - 8rem);
+    overflow: hidden;
+    padding: 0.75rem;
+    margin: 8rem 0;
+}
+
+.THIS .cJntPanelCmp:has(.detail-div),
+.THIS .cJntPanelCmp:has(.totalCostField){
+    width: calc(100vw - 3.2rem);
+}
+
+/* Estimate Information */
+.THIS .cJntPanelCmp:has(.PDF_Field) .slds-wrap{
+    flex-direction: column;
+    margin: 1.25rem 2rem;
+    margin-bottom: 2rem;
+
+}
+.THIS .cJntPanelCmp:has(.PDF_Field) .slds-wrap .slds-col:first-child{
+   width: 100%;
+}
+.THIS .cJntPanelCmp:has(.PDF_Field) .slds-wrap .slds-col:last-child{
+    width: 25%;
+ }
+ .THIS .cJntPanelCmp:has(.PDF_Field) .slds-wrap .slds-col:has(.account-input){
+    width: 50%;
+ }
+ @media screen and (max-width:1024px) {
+    .THIS .cJntPanelCmp:has(.PDF_Field) .slds-wrap .slds-col:last-child{
+        width: 50%;
+     }
+ }
+.THIS .cJntPanelCmp:has(.PDF_Field){
+    width: calc(100vw - 3.2rem);
+}
+
+.THIS .cJntPanelCmp .panelStyle051{
+    overflow: auto !important;
+}
+
+.THIS .cJntPanelCmp .panelHeader{
+    position: sticky;
+    top: 0;
+    left: 0;
+    background-color: #fff;
+    z-index: 1;
+    border-bottom: 1px solid #b6c4d1;
+}
+.THIS .cJntPanelCmp .panelBody{
+    padding: 0 !important;
+}
+.THIS .cJntPanelCmp .panelBody table thead tr:nth-of-type(1){
+    position: sticky;
+    top: 3.42rem;
+    background-color: #fff;
+    z-index: 1;
+    box-shadow: 1px 1px 0.1px #b6c4d1;
+}
+.THIS .cJntPanelCmp .panelBody .slds-table_bordered:not(.slds-no-row-hover) tbody tr:hover>td:not(.slds-has-focus){
+    box-shadow: none !important;
+    background-color: #eff2f6;
+}
+
+
+
+.THIS .titleBox{
+    background-color: #f5deb3;
+    padding: 0.1rem 0rem 0rem 0.8rem;
+    border-radius: 5px;
+    height: 1.8rem;
+    font-size: 1.2rem;
+    width: calc(100vw - 3.6rem);
+}
+
+/* 2023-09-13 */
+.THIS .slds-wrap .slds-tabs_default{
+    width: 96vw;
+    /* overflow: hidden; */
+}
+
+/* Request RQ-0119 2023-10-10 @Hyerin Ro */
+
+/* Start Date, End Date */
+
+.THIS .first-table tbody tr td:nth-of-type(8){
+    text-align: center !important;
+}
+.THIS .first-table tbody tr td:nth-of-type(12),
+.THIS .first-table tbody tr td:nth-of-type(15),
+.THIS .first-table tbody tr td:nth-of-type(16){
+    text-align: end !important;
+}
+
+/* 2023-10-16 어긋나는 것 */
+.THIS .cJntPanelCmp .confirmedDate .uiInput--datetime .form-element .plannerComment,
+.THIS .cJntPanelCmp .preparedDate .uiInput--datetime .form-element{
+    margin-top: 5px;
+}
+.THIS .cJntPanelCmp:has(.detail-div) .slds-wrap {
+    /* gap: 1rem; */
+    margin: 1.25rem;
+}
+.THIS .cJntPanelCmp:has(.totalCostField) .slds-wrap{
+    margin: 1.25rem;
+    margin-bottom: 2rem;
+}
+.THIS .cJntPanelCmp .slds-wrap .slds-size--1-of-4{
+    width: 24% !important;
+}
+
+/* Total Cost */
+.THIS .totalCostField{
+    display: flex;
+    flex-direction: column;
+}
+.THIS .totalCostField .title{
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.THIS .totalCostField .slds-form-element__label{
+    font-weight: 600;
+}
+
+/* Header 상단 고정 */
+
+.THIS .titleHeader{
+    position: sticky;
+    left: 0;
+    top: 2.5rem;
+    z-index: 10;
+    background-color: #fff;
+    border-bottom: 1px solid #d7dae0;
+    width: calc(100vw - 1.5rem);
+}
+
+.THIS .titleHeader .slds-card{
+    background: none !important;
+}
+
+.THIS .contentWrap .slds-tabs_default__nav{
+    /* position: static !important; */
+    z-index: 0 !important;
+}
+
+/* 2023-10-19 Estimate Header 잘림 현상 */
+.THIS .titleHeader .slds-card__header{
+    display: block;
+}
+.THIS .titleHeader .slds-card__header .slds-media{
+    width: calc(100vw - 4rem);
+    display: flex;
+    justify-content: space-between;
+}
+.THIS .titleHeader .slds-media__body{
+    flex: auto;
+}
+
+
+.THIS .detailWrap .slds-col .slds-form-element__label,
+.THIS .detailWrap .slds-col .uiInput--default .form-element__label,
+.THIS .detailWrap .slds-col p{
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+
+/* 2023-11-07 */
+.THIS .approverDiv{
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    margin: 0 1rem;
+    padding-top: 1rem;
+}
+
+.THIS .approverDiv span:first-child{
+    font-weight: 500;
+    font-size: 13px;
+}
+
+
+.THIS .commentDiv .slds-form-element{
+    margin: 0.75rem;
+}
+.THIS .commentDiv .slds-form-element__label{
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 0.5rem;
+}
+
+
+.THIS .approval-btn {
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
+    padding-top: 0.5rem;
+    border-top: 1px solid #9a9a9a;
+}
+
+.THIS .approval-btn .slds-button {
+    margin-bottom: 0.5rem;
+    margin-right: 1rem;
+}
+
+.THIS .popUpComments {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+/* 두번쨰 tr의 td padding이 사라지는 문제 */
+.THIS .detailWrap .slds-table.first-table>tbody>tr:nth-child(even)>td {
+    padding: 1rem .5rem .75rem;
+  }
+
+  .THIS .cCampaignEditSubTabForEstimateHistory .slds-table.first-table>tbody>tr:nth-child(even)>td {
+    padding: 1rem .5rem .75rem;
+  }
+
+  /* thead 고정 */
+.cCampaignEditSubTabForEstimate .cCampaignEditSubTabForMediaPlan .mediaThead {
+    top: 94px;
+}
+
+/* field-wrap */
+
+.THIS .field-wrap {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    column-gap: 0.5rem;
+    row-gap: 1rem;
+}
+
+@media screen and (max-width:1024px){
+    .THIS .field-wrap {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.THIS .account-input {
+    display: flex;
+    align-items: stretch;
+    gap: 1rem;
+}
+
+.THIS .account-input>div {
+    width: 50%;
+}
+
+.THIS .account-input span{
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+}
+
+/* 확인 필요 */
+.THIS .form-label {
+  min-height: 24px;          /* helptext 포함한 높이 */
+  display: flex;
+  /* align-items: center;     */
+  margin-bottom: 0.25rem;    /* input과 간격 */
+}
+
+.THIS .sectionTopGap{
+  margin-bottom: 0.75rem;          /* 원하는 만큼 조절 */
+  padding-bottom: 0.75rem;          /* 원하는 만큼 조절 */
+}

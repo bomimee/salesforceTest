@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MINDSHARE</fullName>
+    <columns>NAME</columns>
+    <columns>Client_Code__c</columns>
+    <columns>English_Name__c</columns>
+    <columns>English_Address__c</columns>
+    <columns>Agency__c</columns>
+    <columns>Tax__c</columns>
+    <columns>Opt_In__c</columns>
+    <columns>TradingType__c</columns>
+    <columns>Invalid__c</columns>
+    <columns>CREATED_DATE</columns>
+    <columns>AgencyLogo__c</columns>
+    <columns>MSALanguage__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Agency__c</field>
+        <operation>equals</operation>
+        <value>MINDSHARE</value>
+    </filters>
+    <label>MINDSHARE</label>
+</ListView>

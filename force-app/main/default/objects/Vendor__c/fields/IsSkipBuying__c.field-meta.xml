@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsSkipBuying__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Buying Process Skip 여부</description>
+    <label>Is Skip Buying</label>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

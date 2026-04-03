@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Accrual</fullName>
+    <active>true</active>
+    <label>Accrual</label>
+    <picklistValues>
+        <picklist>ApprovalStatus__c</picklist>
+        <values>
+            <fullName>Approval application</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Approved by Finance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Approved by Mgr</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejectioned by Finance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rejectioned by Mgr</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Approval_From__c</picklist>
+        <values>
+            <fullName>From Client</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>From Internal User</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>PDF_Logo__c</picklist>
+        <values>
+            <fullName>ESSENCEMEDIACOM</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>MINDSHARE</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>WAVEMAKER</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>SelectedBankOption__c</picklist>
+        <values>
+            <fullName>Client</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vendor</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status__c</picklist>
+        <values>
+            <fullName>Actualized</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Billing Accepted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Client Approval</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Finance Approval</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manager Approval</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

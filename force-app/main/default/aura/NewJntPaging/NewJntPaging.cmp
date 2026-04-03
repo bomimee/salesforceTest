@@ -1,0 +1,90 @@
+<aura:component implements="flexipage:availableForAllPageTypes" access="global">
+  <aura:attribute name="records" type="List" default="[]" />
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+  <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+
+  <!-- 페이지별 행 수 -->
+  <aura:attribute name="pageRows" type="Integer" default="20" />
+  <aura:attribute name="pageRowsOK" type="Integer" default="20" />
+  <!-- 총 행 수 -->
+  <aura:attribute name="rowsTotal" type="Integer" default="0" />
+  <!-- 지금 페이지 수 -->
+  <aura:attribute name="pageNo" type="Integer" default="0" />
+  <!-- 총 페이지 수 -->
+  <aura:attribute name="pageNoTotal" type="Integer" default="0" />
+  <!-- 총 페이지 수 List -->
+  <aura:attribute name="pageNoTotalList" type="List" default="[]" />
+  <!-- 전이 페이지 총수 -->
+  <aura:attribute name="gotoPageNo" type="Integer" default="1" />
+  <!-- 단축키 사용 여부 -->
+  <aura:attribute name="accesskeyEnAble" type="Boolean" default="true" />
+  <!-- 선택된 페이지 -->
+  <aura:attribute name="activePage" type="Integer" default="1" />
+
+  <aura:registerEvent name="dataClear" type="c:MDFChangeEvent"/>
+
+  <!-- Rows Per Page -->
+  <aura:attribute name="options" type="List" default="[
+    {'label': '10', 'value': '10'}, {'label': '20', 'value': '20'},
+    {'label': '30', 'value': '30'}, {'label': '50', 'value': '50'},
+    {'label': '75', 'value': '75'}, {'label': '100', 'value': '100'}]" />
+
+  <!-- 다시 페이지 할 경우 Callback -->
+  <aura:registerEvent name="NewPageChangeCallback" type="c:JntPagingEvent" />
+
+  <aura:handler name="init" value="{! this}" action="{!c.doRecordsChange}" />
+  <aura:handler name="change" value="{! v.records}" action="{!c.doRecordsChange}" />
+
+  <div>
+    <!-- Rows Per Page -->
+    <div class="rowsPerPageWrap">
+      <div class="result">
+        <lightning:formattedNumber value="{!v.rowsTotal}" /><span>results</span>
+      </div>
+      <div class="rowsPerPage">
+        <span>Rows per Page</span>
+        <div class="input-div">
+          <lightning:combobox name="progress" variant="label-hidden" value="{! v.pageRows}" placeholder="{! v.pageRows}" options="{! v.options }" onchange="{! c.doPageRowsChange }" />
+        </div>
+      </div>
+    </div>
+    {!v.body}
+    <!-- Pagination -->
+    <div class="PagingWrap">
+      <div class="pagination">
+        <div class="preBtn">
+          <div class="icon-wrap">
+            <lightning:icon iconName='utility:jump_to_left' alternativeText='First' size='xx-small' title='First'  onclick="{!c.gotoFirstPage}"></lightning:icon>
+          </div>
+          <div class="icon-wrap">
+            <lightning:icon iconName='utility:chevronleft' alternativeText='Previous' size='xx-small' title='Previous' onclick="{!c.gotoPrePage}"></lightning:icon>
+          </div>
+        </div>
+
+        <div class="pageNumbers">
+          <aura:iteration items="{! v.pageNoTotalList}" var="item">
+            <div class="{! v.activePage == item? 'numberBox on' : 'numberBox'}">
+              <lightning:button variant="base" label="{! item}" title="{! item}" onclick="{! c.handleClick }" />
+            </div>
+          </aura:iteration>
+        </div>
+
+        <div class="nextBtn">
+          <div class="icon-wrap">
+            <lightning:icon iconName='utility:chevronright' alternativeText='Next' size='xx-small' title='Next' onclick="{!c.gotoNextPage}"></lightning:icon>
+          </div>
+          <div class="icon-wrap">
+            <lightning:icon iconName='utility:jump_to_right' alternativeText='Last' size='xx-small' title='Last' onclick="{!c.gotoLastPage}"></lightning:icon>
+          </div>
+        </div>
+      </div>
+      <div class="totalNow">
+        {!v.pageNo}&nbsp;&nbsp;/&nbsp;&nbsp;{!v.pageNoTotal}&nbsp;&nbsp;page&nbsp;&nbsp;&nbsp;&nbsp;
+        <lightning:formattedNumber value="{!v.rowsTotal}" />&nbsp;&nbsp;results&nbsp;&nbsp;&nbsp;&nbsp;
+      </div>
+    </div>
+
+  </div>
+</aura:component>

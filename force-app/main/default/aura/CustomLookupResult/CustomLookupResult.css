@@ -1,0 +1,16 @@
+.THIS.lookup_result_item:hover {
+    background-color: #f4f6f9;
+    cursor: pointer;
+}
+.THIS .slds-popover {
+    max-width: 314px;
+    min-width: 180px;
+    white-space: normal;
+}
+.THIS .slds-popover__body{
+    font-size: 15px;
+    
+    /* color: black;
+    border: 1px solid black;
+    background-color : #F6F6F6; */
+}

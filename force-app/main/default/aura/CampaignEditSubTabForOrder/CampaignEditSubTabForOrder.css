@@ -1,0 +1,117 @@
+.THIS .slds-modal__content {
+    height: 70vh !important;
+    background: #e9ecef;
+}
+
+.THIS .mediaplan-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+.THIS .mediaplan-info .info-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.THIS .btn {
+    width: 0.1rem; 
+    margin-left: -1rem;
+    padding-right: 0.5rem;
+}
+
+.THIS .display-grid {
+    display: grid;
+}
+
+.THIS tbody .slds-form-element label {
+    display: none;
+}
+
+.THIS .slds-modal__content .plan-for-order {
+    border: 1px solid #fff;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.THIS .slds-modal__content .plan-for-order table {
+   border: 1px solid #adb5bd;
+    margin-bottom: 0.5rem;
+}
+
+.THIS table thead tr th {
+    background: #e9ecef;
+    color: #0053b4;
+}
+
+
+/* 2023-10-16 너비 조정  */
+/* .THIS .slds-table tbody tr td:nth-of-type(1){
+    padding: 0.25rem 0.5rem !important;
+} */
+/* .THIS #theadscroll .slds-text-title_caps th:nth-of-type(1){
+    width: 14%;
+}
+.THIS #theadscroll .slds-text-title_caps th:nth-of-type(2){
+    width: 14%;
+}
+.THIS #theadscroll .slds-text-title_caps th:nth-of-type(3){
+    width: 11%;
+}
+.THIS #theadscroll .slds-text-title_caps th:nth-of-type(4){
+    width: 12%;
+} */
+/* .THIS #theadscroll .slds-text-title_caps th:nth-of-type(18){
+    width: 11rem;
+} */
+/* 2023-10-27 Campaign > Order > Start Date th */
+/* .THIS #theadscroll .slds-text-title_caps th:nth-of-type(7){
+    width: 20%;
+} */
+.THIS .slds-table .descriptionTd{
+    padding: 0.25rem 0.5rem !important;
+}
+.THIS .slds-table .descriptionTd .slds-form-element{
+    width: 100% !important;
+}
+
+
+/* 2023-10-17 버튼 상단 고정 */
+.THIS .BtnHeader{
+    height: 3rem;
+    position: sticky;
+    top: 2.5rem;
+    left: 0;
+    z-index: 5;
+    background-color: #fff;
+    padding: 0.5rem 0;
+
+    /* width: 213rem; */
+}
+
+.THIS .BtnHeader >div{
+    width: calc(100vw - 4rem);
+    display: flex;
+    justify-content: end;
+    position: sticky;
+    left: 1rem;
+}
+
+.THIS .input-custom .slds-float_left{
+    width: 100%;
+}
+
+.THIS .input-custom .info-text p{
+    color: #fa5252;
+    font-size: 11px;
+    margin-top: 0.25rem;
+    padding: 0 0.25rem;
+    line-height: 150%;
+}
+
+.THIS .cCampaignEditSubTabForMediaPlan .mediaThead {
+    position: sticky;
+    top: 5.4rem;
+    z-index: 3;
+}

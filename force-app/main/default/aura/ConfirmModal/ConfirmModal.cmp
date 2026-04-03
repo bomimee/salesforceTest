@@ -1,0 +1,59 @@
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" Controller="ApprovalController" extends="c:Helper">
+<aura:attribute name="approvalType" type="String" default="" /> <!-- Manager / Buyer-->    
+<aura:attribute name="approvalList" type="List" default="[]" /> <!--승인자명-->    
+<aura:attribute name="recordId" type="String" /> <!--승인자명-->    
+<aura:attribute name="comments" type="String" default="" /> <!-- 내용 -->
+<aura:attribute name="title" type="String" default="" /> <!-- Manager Approval / Buyer Approval-->    
+<aura:attribute name="style" type="String" default=""/>
+<aura:handler name="init" value="{! this }" action="{!c.init}" />
+<aura:registerEvent name="modalEvent" type="c:PopUpPageEvent"/>
+   <!-- approvalName은 Init에서 approvalType에 따라 조회해 매핑-->
+    <!-- <aura:html tag="style">
+        
+    </aura:html> -->
+    
+    <div class="slds-hide" aura:id="three">
+        <aura:if isTrue="{! v.isLoading }">
+            <div class="spinnerOverlay">
+                <lightning:spinner size="large" variant="brand" alternativeText="Loading" />
+            </div>
+        </aura:if>
+        <div class="theme-popover slds-hide" aura:id="theme-popover" style="{!v.style}">
+            <!-- <div class="theme-poptit"> -->
+            <!-- <lightning:buttonIcon class="close" iconName="utility:close" alternativeText="Close" variant="bare" onclick="{!c.doClose}"/> -->
+            <!-- <div style="font-weight:900;font-size:16px;margin-top:-7px;">
+                            {!v.title}
+                        </div> -->
+            <!-- </div> -->
+            <div class="modal-header slds-modal__header">
+                <h2 class="title slds-text-heading--medium">{!v.title}</h2>
+        
+                <button class="slds-button slds-modal__close closeIcon slds-button--icon-bare slds-button--icon-inverse"
+                    onclick="{!c.doClose}">
+                    <lightning:icon iconName='utility:close' alternativeText='close' variant='inverse' size='Small'
+                        title='close'></lightning:icon>
+                </button>
+            </div>
+            <div style="background:#fff; border-radius: 0 0 0.25rem 0.25rem;">
+                <div class="approverDiv">
+                    <aura:iteration items="{!v.approvalList}" var="approver" indexVar="idx">
+                        <span>Approver</span>
+                        <span>{!approver.Name}</span>
+                    </aura:iteration>
+                    
+                    <aura:if isTrue="{!v.approvalType ==Buyer}">
+                        <span>바이어의 승인의 경우 바이어가 여려명인 경우 바이어 한명에 승인/반려에 따라 결정됩니다.</span>
+                    </aura:if>
+                    
+                </div>
+                <div class="commentDiv">
+                    <lightning:textarea class="popUpComments" value="{!v.comments}" label="Comments" maxlength="255" />
+                </div>
+                <div class="approval-btn">
+                    <lightning:button label="Send" variant="brand" onclick="{!c.doApproval}" />
+                </div>
+            </div>
+        </div>
+        <div class="theme-popover-mask slds-hide" aura:id="theme-popover-mask"></div>
+    </div>
+</aura:component>

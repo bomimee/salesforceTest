@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>FieldList</label>
+    <protected>false</protected>
+    <values>
+        <field>BillingTabSortingList__c</field>
+        <value xsi:type="xsd:string">Name,StartDate__c,EndDate__c,PO_Number__c,Brand_Name__c,Media_Name__c,MediaType__c,Vendor_Name__c,AgencyCommissionForActual__c,ActualCost__c,Billing_CTC__c</value>
+    </values>
+    <values>
+        <field>CampaignBillingSortingList__c</field>
+        <value xsi:type="xsd:string">Name,FM_MediaName__c,MediaType__c,MediaSubtype__c,StartDate__c,EndDate__c,FM_VendorName__c</value>
+    </values>
+    <values>
+        <field>MDFSortingList__c</field>
+        <value xsi:type="xsd:string">Name,Status__c,FM_CampaignName__c,Vendor_Name__c,Media_Name__c</value>
+    </values>
+    <values>
+        <field>MPSortingList__c</field>
+        <value xsi:type="xsd:string">Name,Status__c,MediaType__c,MediaSubtype__c,StartDate__c,EndDate__c</value>
+    </values>
+    <values>
+        <field>SearchForBuyerSortingList__c</field>
+        <value xsi:type="xsd:string">Name,Status__c,MediaType__c,MediaSubtype__c,StartDate__c,EndDate__c</value>
+    </values>
+    <values>
+        <field>smartBillSortingList__c</field>
+        <value xsi:type="xsd:string">BRK_COM_NAME__c,BRK_COM_REGNO__c,BYR_COM_NAME__c,BYR_COM_REGNO__c,DOC_STATUS__c,DTI_WDAY__c,ETC_PCS_NO__c,ISSUE_ID__c</value>
+    </values>
+</CustomMetadata>

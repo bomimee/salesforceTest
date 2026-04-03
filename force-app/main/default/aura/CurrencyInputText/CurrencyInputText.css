@@ -1,0 +1,8 @@
+.THIS {
+  /* width: 100px; */
+}
+
+.THIS .slds-input{
+  /* min-width: 100px; */
+  width: fit-content;
+}

@@ -1,0 +1,435 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 01-21-2026
+  @last modified by  : JangJunHee
+-->
+<aura:component implements="flexipage:availableForAllPageTypes" access="global" controller="CampaignDetailController">
+  <ltng:require scripts="{!$Resource.sheetmin}" />
+  <aura:attribute name="isEditUnable" type="Boolean" default="false" />
+  <aura:attribute name="campaignId" type="String" default="" />
+  <aura:attribute name="orderRequestWhen" type="Integer" default="" />
+  <aura:attribute name="campaignObj" type="Campaign__c" default="{sobjectType:'Campaign__c'}" />
+  <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="mediaPlanListForOrder" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="isOrderBy" type="String" default="" />
+
+  <aura:attribute name="orderMediaPlan" type="MediaPlan__c" default="" />
+  <aura:attribute name="billingMonthList" type="List"
+    default="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']" />
+  <aura:attribute name="bookingMonthList" type="List" default="[]" />
+  <aura:attribute name="yearList" type="List" default="[]" />
+  <aura:attribute name="isOpenPopUp" type="Boolean" default="false" />
+  <aura:attribute name="isNext" type="Boolean" default="false" />
+
+  <aura:attribute name="buyerId" type="String" default="" />
+  <aura:attribute name="buyerName" type="String" default="" />
+  <aura:attribute name="selectedBuyer" type="sObject" default="{}" />
+  <aura:attribute name="selectedBuyers" type="List" default="[]" />
+  <aura:attribute name="comments" type="String" default="" />
+  <aura:attribute name="buttonDisabled" type="Boolean" default="false" />
+  <aura:attribute name="allPlanTaxType" type="String" default="Consignment" />
+
+  <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalGrossCost" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalAgencyCommission" type="Integer" default="0" />
+	<aura:attribute name="selectedTotalMediaCommission" type="Integer" default="0" />
+
+  <aura:attribute name="start"                        type="Integer"                      default="0" />
+  <aura:attribute name="end"                          type="Integer"                      default="10" />
+  <aura:attribute name="pageRows"                     type="Integer"                      default="10" />
+  <aura:attribute name="pageRowsOK"                   type="Integer"                      default="10" />
+  <aura:attribute name="target"                       type="String"                       default="Order" />
+  <!-- 2025.12.29 Campaign Edit [Admin] 기능 추가 -->
+  <aura:attribute name="isEditAbleUser" type="Boolean" default="false" />
+  <aura:attribute name="isAdminEditMode" type="Boolean" default="false" />
+
+  <lightning:notificationsLibrary aura:id="notifLib" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+
+  <!-- handler -->
+  <aura:handler name="init" value="{! this }" action="{!c.init}" />
+  <!-- <aura:handler name="change" value="{!v.campaignObj }" action="{! c.init }"/> -->
+  <aura:handler name="buttonClickEvent" event="c.ButtonClickEvent" action="{! c.handleButtonClickEvent}" />
+  <aura:handler name="passVariablesEvent" event="c.PassVariablesEvent" action="{! c.handleCloseOrderRequestModal}" />
+  <aura:handler event="force:refreshView" action="{!c.init}" />
+  <aura:registerEvent name="orderCreated" type="c:OrderCreatedEvent"/>
+  <aura:handler name="searchEvent"
+                  event="c:ChangeVariablesEvent"
+                  action="{!c.handleSearchEvent}"/>
+  <aura:handler name="selectRowEvent" event="c:SelectRowEvent" action="{!c.changeTotalCost}" />
+                  
+  <aura:registerEvent name="changeVariablesEvent" type="c.ChangeVariablesEvent" />
+
+  <aura:html tag="style">
+    .cJntModalCmp .modal .modal__closeBtn{
+    display:none !important;
+    }
+    <!-- .cCampaignOrderModal {
+        width:100% !important;
+        max-width:none !important;
+    }
+    .cCampaignOrderModal .slds-modal__content {
+        padding:1rem !important;
+    }
+    .modal-body:has(.cCampaignOrderModal) {
+        width:40rem;
+        height:40rem;
+        margin: 0 auto;
+    }
+    .cCampaignOrderModal fieldset {
+        dispaly: flex;
+        gap:10rem;
+    } -->
+  </aura:html>
+
+  <div>
+    <c:SearchOrderSubTab 
+      campaignId="{! v.campaignId }"  
+      seaConCampaignObj="{!v.campaignObj}" 
+      selectedTotalCost="{! v.selectedTotalCost }"
+      selectedTotalRows="{! v.selectedTotalRows }"
+      selectedTotalGrossCost="{! v.selectedTotalGrossCost }"
+      selectedTotalAgencyCommission="{! v.selectedTotalAgencyCommission }"
+      selectedTotalMediaCommission="{! v.selectedTotalMediaCommission }"
+      isAdminEditMode="{! v.isAdminEditMode }"
+    ></c:SearchOrderSubTab>
+
+    <!-- Button Header -->
+    <div class="BtnHeader">
+      <div>
+        <aura:if isTrue="{! v.campaignObj.Id != null}">
+          <!-- <lightning:button label="Request Order(TV,Radio)" iconName="utility:add" onclick="{!c.doCreateTvAndRadioOrder}"/> -->
+          <lightning:button label="Order Request" iconName="utility:add" onclick="{!c.doCreateOrder}"
+            disabled="{! AND(!v.isEditUnable, !!v.isAdminEditMode)}" />
+          <lightning:button label="Refresh" iconName="utility:refresh" onclick="{!c.doRefresh}" disabled="{!v.isEditUnable}"/>
+          <lightning:button label="Cancel" iconName="utility:warning" onclick="{!c.doCancel}"
+            disabled="{! AND(!v.isEditUnable, !!v.isAdminEditMode)}" />
+          <lightning:button label="Revise" iconName="utility:warning" onclick="{!c.doRevise}"
+            disabled="{! AND(!v.isEditUnable, !!v.isAdminEditMode)}" />
+          <!-- <aura:if isTrue="{!!v.isAdminEditMode}">
+            <lightning:button label="Edit Campaign [Admin]" variant="brand" onclick="{!c.doAdminEditCampaign}"/>
+            <aura:set attribute="else">
+              <lightning:button label="Save Campaign [Admin]" variant="brand" onclick="{!c.doSaveAdminEditCampaign}"/>
+            </aura:set> 
+          </aura:if> -->
+        </aura:if>
+      </div>
+    </div>
+    <div>
+      <c:CampaignEditSubTabForMediaPlan aura:id="MediaPlanOfOrder" campaignObj="{!v.campaignObj}" isAdminEditMode="{!v.isAdminEditMode}"
+        mediaPlanList="{!v.mediaPlanList}" isOrder="true" isEstimate="false" start="{!v.start}" end="{!v.end}" pageRows="{!v.pageRows}" pageRowsOK="{!v.pageRowsOK}" />
+    </div>
+  </div>
+
+  <c:JntModalCmp isOpen="{! v.isOpenPopUp}" title="Order Request" size="large">
+    <lightning:spinner aura:id="orderRequestSpinner" variant="brand" class="slds-hide"/>
+    <!-- first page -->
+    <aura:if isTrue="{! v.isOpenPopUp}">
+      <aura:set attribute="body">
+        <aura:if isTrue="{! v.isNext == false}">
+          <div style="display: flex; justify-content: space-between; align-items:center; padding-right:1rem; padding-bottom:0.5rem;">
+            <p style="font-weight: bold; color: red; font-size: 16px;">Please check the Billing Year &amp; Month </p>
+            <div>
+              <label style="font-weight:bold;">Plan Tax Type</label>
+              <lightning:select aura:id="AllPlanTaxType" variant="label-hidden" value="{! v.allPlanTaxType}" onchange="{!c.onAllPlanTaxTypeChange}"
+                class="label-hidden">
+                <option value="Consignment">위수탁(Consignment)</option>
+                <option value="Bilateral">양자(Bilateral)</option>
+              </lightning:select>
+            </div>
+          </div>
+          <aura:iteration var="orderMediaPlan" items="{!v.mediaPlanListForOrder}" indexVar="mediaPlanIdx">
+            <div class="plan-for-order">
+              <!-- Media Plan Info -->
+              <div class="mediaplan-info">
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Plan Name</label>
+                  <p>{! orderMediaPlan.Name}</p>
+                </div>
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Plan Start Date</label>
+                  <p>{! orderMediaPlan.StartDate__c}</p>
+                </div>
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Plan End Date</label>
+                  <p>{! orderMediaPlan.EndDate__c}</p>
+                </div>
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Plan Gross Cost</label>
+                  <ui:outputCurrency value="{! orderMediaPlan.GrossCost__c}" />
+                </div>
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Plan Media Net</label>
+                  <ui:outputCurrency value="{! orderMediaPlan.MediaNet__c}" />
+                </div>
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Media</label>
+                  <p>{! orderMediaPlan.Media__r.Name}</p>
+                </div>
+
+                <div class="info-content">
+                  <label style="font-weight:bold;">Vendor</label>
+                  <p>{! orderMediaPlan.Vendor__r.Name}</p>
+                </div>
+                <!-- 요청사항 829 진행하면 이거 풀면됨 -->
+                <div class="info-content">
+                  <label style="font-weight:bold;">Agency Commission</label>
+                  <ui:outputCurrency value="{! orderMediaPlan.AgencyCommission__c}" />
+                </div>
+
+                <div class="display-grid info-content">
+                  <label style="font-weight:bold;">Plan Tax Type</label>
+                  <lightning:select aura:id="PlanTaxType" name="{!mediaPlanIdx}" variant="label-hidden"
+                    value="{! orderMediaPlan.TaxBillingType__c}" onchange="{!c.onPlanTaxTypeChange}"
+                    class="label-hidden">
+                    <option value="Consignment">위수탁(Consignment)</option>
+                    <option value="Bilateral">양자(Bilateral)</option>
+                  </lightning:select>
+                </div>
+              </div>
+
+              <div class="display-grid">
+
+                <!-- <div class="button-div">
+                  <div class="slds-form-element">
+                    <label class="slds-form-element__label" for="checkbox-unique-id-83">Merge</label>
+                    <div class="slds-form-element__control">
+                      <ui:inputCheckbox aura:id="merge" change="{!c.mergePlan}" name="{!mediaPlanIdx}"/>
+                    </div>
+                  </div>
+                </div> -->
+
+                <table
+                  class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped slds-table_col-bordered"
+                  style="table-layout: fixed">
+                  <thead id="theadscroll">
+                    <tr class="slds-text-title_caps">
+                      <th rowspan="1" scope="col" style="width: 5rem;">
+                        <div class="slds-truncate" title="Booking Year" style="text-transform:none;">
+                          Merge
+                        </div>
+                      </th>
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Booking Year" style="text-transform:none;">
+                          Booking Year
+                        </div>
+                      </th>
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Booking Month" style="text-transform:none;">
+                          Booking Month
+                        </div>
+                      </th>
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Billing Year" style="text-transform:none;">
+                          Billing Year
+                        </div>
+                      </th>
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Billing Month" style="text-transform:none;">
+                          Billing Month
+                        </div>
+                      </th>
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Plan Cost" style="text-transform:none;">
+                          Plan Cost
+                        </div>
+                      </th>
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Actual Cost" style="text-transform:none;">
+                          Actual Cost
+                        </div>
+                      </th>
+                      <!-- 요청사항 829 진행하면 이거 풀면됨 -->
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Agency Commission" style="text-transform:none;">
+                          Plan Agency Commission
+                        </div>
+                      </th>
+                      
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Agency Commission" style="text-transform:none;">
+                          Actual Agency Commission
+                        </div>
+                      </th>
+                     
+                      <th rowspan="1" scope="col">
+                        <div class="slds-truncate" title="Description" style="text-transform:none;">
+                          Description
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <!-- tbody -->
+                  <tbody>
+                    <aura:iteration var="planDetail" items="{! orderMediaPlan.planDetailList}" indexVar="detailIdx">
+                      <tr data-recordIdx="{! mediaPlanIdx+'-'+detailIdx}">
+                        <aura:if isTrue="{!detailIdx == 0}">
+                          <td style="padding:0.25rem 2rem;">
+                            <div>
+                              <ui:inputCheckbox aura:id="merge" change="{!c.mergePlan}" name="{!mediaPlanIdx}" disabled="{! orderMediaPlan.planDetailList.length == 1}"/>
+                            </div>
+                          </td>
+                          <aura:set attribute="else">
+                            <td>
+                              <!-- <ui:inputCheckbox aura:id="merge" change="{!c.mergePlan}" name="{!mediaPlanIdx}"/> -->
+                            </td>
+                          </aura:set>
+                        </aura:if>
+                        <td>
+                          <lightning:select aura:id="BookingYear" name="{! mediaPlanIdx+'-'+detailIdx}"
+                            variant="label-hidden" value="{! planDetail.BookingYear__c}">
+                            <aura:iteration var="year" items="{! v.yearList }">
+                              <option value="{! year}">{! year}</option>
+                            </aura:iteration>
+                          </lightning:select>
+                        </td>
+                        <td>
+                          <lightning:select aura:id="BookingMonth" name="{! mediaPlanIdx+'-'+detailIdx}"
+                            variant="label-hidden" value="{! planDetail.BookingMonth__c}">
+                            <aura:iteration var="BookingMonth" items="{! v.bookingMonthList }">
+                              <option value="{! BookingMonth}">{! BookingMonth}</option>
+                            </aura:iteration>
+                          </lightning:select>
+                        </td>
+                        <td>
+                          <lightning:select aura:id="billingYear" name="{! mediaPlanIdx+'-'+detailIdx}"
+                            variant="label-hidden" value="{! planDetail.BillingYear__c}">
+                            <aura:iteration var="year" items="{! v.yearList }">
+                              <option value="{! year}">{! year}</option>
+                            </aura:iteration>
+                          </lightning:select>
+                        </td>
+                        <td>
+                          <lightning:select aura:id="billingMonth" name="{! mediaPlanIdx+'-'+detailIdx}"
+                            variant="label-hidden" value="{! planDetail.BillingMonth__c}">
+                            <aura:iteration var="billingMonth" items="{! v.billingMonthList }">
+                              <option value="{! billingMonth}">{! billingMonth}</option>
+                            </aura:iteration>
+                          </lightning:select>
+                        </td>
+                        <td>
+                          <lightning:input type="number" value="{! planDetail.PlanCost__c}"
+                            name="{! mediaPlanIdx+'-'+detailIdx}" onblur="{! c.handlePlanCost}" />
+                        </td>
+                        <td>
+                          <lightning:input type="number" value="{! planDetail.ActualCost__c}"
+                            name="{! mediaPlanIdx+'-'+detailIdx}" disabled="true" />
+                        </td>
+                        <!-- 요청사항 829 진행하면 이거 풀면됨 -->
+                        <td>
+                          <lightning:input type="number" value="{! planDetail.AgencyCommission__c}"
+                            name="{! mediaPlanIdx+'-'+detailIdx}" onblur="{! c.handleAgencyCommission}"/>
+                        </td>
+                        
+                        <td>
+                          <lightning:input type="number" value="{! planDetail.AgencyCommission__c}" disabled="true"
+                            name="{! mediaPlanIdx+'-'+detailIdx}"  />
+                        </td>
+                       
+                        <td style="display: flex;" class="descriptionTd">
+                          <lightning:input type="text" value="{! planDetail.Description__c}" />
+                        </td>
+                      </tr>
+                    </aura:iteration>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display: flex; justify-content: end;">
+                <label style="font-weight: bold;">Sum of Plan Cost : </label>&nbsp;
+                <ui:outputCurrency value="{! orderMediaPlan.sumOfPlanCosts}" />
+              </div>
+              <div style="display: flex; justify-content: end;">
+                <label style="font-weight: bold;">Sum of Agency Commission : </label>&nbsp;
+                <ui:outputCurrency value="{! orderMediaPlan.sumACs}" />
+              </div>
+            </div>
+          </aura:iteration>
+        </aura:if>
+      </aura:set>
+    </aura:if>
+
+
+    <!-- second page -->
+    <aura:if isTrue="{! v.isNext}">
+      <aura:set attribute="body">
+        <lightning:layoutItem size="12">
+          <!-- slds-grid -->
+          <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-end participants-input_wrap">
+            <div class="input-custom slds-float_left">
+              <c:Lookup aura:Id="BuyerLookup" objectType="User" label="User" selectedRecordId="{! v.buyerId}"
+                selectedRecordTitle="{! v.buyerName}" selectedRecord="{! v.selectedBuyer}" readOnly="false"
+                showFiveRecent="true" widthPX="" lookupConditionField="Profile.Name"
+                lookupConditionVal="Buyer Profile','Planner Profile" lookupConditionField2="IsActive"
+                lookupConditionVal2="true" lookupSQLFreeCondition="Id" objectIconPath="standard:user"
+                change="{! c.AddBuyer}">
+              </c:Lookup>
+              <div class="info-text">
+                <!-- 1 : Vendor의 IsSkipBuying__c의 값이 True인 경우 -->
+                <!-- <aura:if isTrue="{!v.orderRequestWhen == 1}">
+                  <p>&#x24D8; Media Type이 Digital, Flex가 아닌 경우 반드시 Buyer를 선택해 주세요.</p>
+                  <p>&#x24D8; Digital, Flex와 같이 미디어 시스템 내에서 IO를 처리할 필요가 없는 경우&#40;Buying Process Skip&#41;에는, 요청자인 Planner가 본인 자신을 선택해야 합니다.</p>
+                </aura:if> -->
+                <!-- 2 : Vendor의 IsSkipBuying__c의 값이 False인 Order Request 요청이 포함되어 있을 때 -->
+                <aura:if isTrue="{!v.orderRequestWhen == 2}">
+                  <p>&#x24D8; Buying Process Skip이 아닌 Vendor가 포함되어 있습니다. 반드시 첫번째 User를 Buyer로 선택해주세요.</p>
+                  <p>&#x24D8; Digital과 같이 미디어 시스템 내에서 IO를 처리할 필요가 없는 경우&#40;Buying Process Skip&#41;에는, 요청자인 Planner가 본인 자신을 선택해야 합니다.</p>
+                </aura:if>
+                <!-- 3 : Order Request할 시 선택 된 모든 Vendor OR Media의 IsSkipBuying__c의 값이 True일 때 -->
+                <aura:if isTrue="{!v.orderRequestWhen == 3}">
+                  <p>&#x24D8; Media Plan이 모두 Digital(Buying process skip)인 경우, Planner 만 선택해 주세요.</p>
+                  <p>&#x24D8; Digital과 같이 미디어 시스템 내에서 IO를 처리할 필요가 없는 경우&#40;Buying Process Skip&#41;에는, 요청자인 Planner가 본인 자신을 선택해야 합니다.</p>
+                </aura:if>
+                <!-- 4 : Order Request할 시 선택 된 모든 Vendor OR Media의 IsSkipBuying__c의 값이 False일 때 -->
+                <aura:if isTrue="{!v.orderRequestWhen == 4}">
+                  <p>&#x24D8; Media Plan이 모두 Non-Digital인 경우, Buyer 만 선택해 주세요.</p>
+                  <p>&#x24D8; Digital과 같이 미디어 시스템 내에서 IO를 처리할 필요가 없는 경우&#40;Buying Process Skip&#41;에는, 요청자인 Planner가 본인 자신을 선택해야 합니다.</p>
+                </aura:if>                
+              </div>
+            </div>
+            <!-- <lightning:button class="slds-float_right" variant="destructive-text" label="Add" title="Add" onclick="{! c.AddBuyer}" aura:id="addBtn" disabled="true"/> -->
+          </div>
+        </lightning:layoutItem>
+        <lightning:layoutItem size="12">
+          <div class="slds-clearfix slds-truncate custom-pill">
+            <lightning:pillContainer items="{!v.selectedBuyers}" onitemremove="{! c.itemRemove}">
+            </lightning:pillContainer>
+          </div>
+        </lightning:layoutItem>
+        <lightning:textarea value="{! v.comments}" label="Comments" maxlength="255" />
+      </aura:set>
+    </aura:if>
+
+    <!-- footer -->
+    <aura:set attribute="footer">
+      <aura:if isTrue="{! v.isNext == false}">
+        <div class="modal-footer-right">
+          <lightning:button class="modal__button_create" label="Next" onclick="{! c.onClickNext }" />
+          <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+        </div>
+
+        <aura:set attribute="else">
+          <div class="modal-footer-right">
+            <lightning:button variant="brand" label="Back" onclick="{! c.backToDetail}"
+            disabled="{! v.buttonDisabled}" />
+            <lightning:button class="modal__button_create" label="Create" onclick="{! c.onClickCreate }"
+            disabled="{! v.buttonDisabled}" />
+            <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }"
+            disabled="{! v.buttonDisabled}" />
+          </div>
+        </aura:set>
+      </aura:if>
+    </aura:set>
+    <lightning:spinner aura:id="mySpinnerModal" variant="brand" class="slds-hide" />
+  </c:JntModalCmp>
+
+  <lightning:spinner aura:id="mySpinner" variant="brand" />
+</aura:component>

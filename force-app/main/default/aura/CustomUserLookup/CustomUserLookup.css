@@ -1,0 +1,77 @@
+/* 전체 컴포넌트 한 줄이 차지하는 세로 공간 축소 */
+.THIS.custom-user-lookup {
+    margin: 0.25rem 0;            /* 기본보다 작게 */
+}
+
+/* ✅ Lookup 전체 박스를 가운데 + 폭 제한 */
+.THIS .lookup-wrapper {
+    width: 420px;                 /* 원하는 폭: 360~480px 사이로 조절 가능 */
+    max-width: 100%;
+    margin: 0 auto;               /* 중앙 정렬 */
+}
+
+/* 라벨과 인풋 간 간격/폰트 줄이기 */
+.THIS .slds-form-element__label {
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+}
+
+/* 콤보박스 박스 자체 높이 줄이기 */
+.THIS .slds-combobox__form-element {
+    min-height: 1.9rem;           /* 기본보다 낮게 */
+    padding-top: 0.1rem;
+    padding-bottom: 0.1rem;
+    border-radius: 0.25rem;
+}
+
+/* 입력창 높이 줄이기 (pill/검색 둘 다 공통) */
+.THIS .slds-combobox__form-element .slds-input {
+    /* height: 1.5rem; */
+    line-height: 1.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-shadow: none;
+}
+
+/* 아이콘 때문에 높이가 더 커 보이는 것 보정 */
+.THIS .slds-combobox__input-entity-icon .slds-icon,
+.THIS .slds-input__icon .slds-icon {
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
+/* 결과 드롭다운은 폭을 래퍼에 맞추고 너무 길어지지 않게 */
+.THIS .slds-dropdown {
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.THIS .slds-combobox__form-element {
+    display: flex;
+    align-items: center;
+}
+
+/* 2025-12-11 Hyerin Ro */
+
+.THIS .slds-form-element__label.slds-no-flex {
+    display: none;
+}
+
+.THIS .slds-input-has-icon_left-right .slds-form-element__control .slds-input {
+    border: none !important;
+    min-height: 1.9rem !important;
+    padding-left: 0;
+}
+
+.THIS .slds-input-has-icon_left-right .slds-icon_container.slds-combobox__input-entity-icon {
+    width: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.THIS .slds-combobox__form-element .slds-pill__label {
+    padding-left: 1.5rem;
+    min-width: 6rem;
+}

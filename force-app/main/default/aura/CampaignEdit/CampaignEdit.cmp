@@ -1,0 +1,120 @@
+<!--
+  @description       :
+  @author            : deokjun.kim@sobetec.com
+  @group             :
+  @last modified on  : 10-19-2023
+  @last modified by  : deokjun.kim@sobetec.com
+-->
+<aura:component controller="CampaignEditController">
+    <aura:attribute name="isOpen"               type="Boolean"          default="false" />
+    <aura:attribute name="isNext"               type="Boolean"          default="false" />
+    <aura:attribute name="buttonDiable"         type="Boolean"          default="false" />
+    <aura:attribute name="campaignObj"          type="Campaign__c"      default="{'sobjectType': 'Campaign__c'}"/>
+    <aura:attribute name="recordTypeOptions"    type="List"             default="[]"/>
+    <aura:attribute name="recordType"           type="String"           default="{! v.campaignObj.RecordTypeId}" />
+    <aura:attribute name="recordTypeName"       type="String"           default="Campaign" />
+    <aura:attribute name="myAgency"             type="String"           default="EM" />
+
+
+    <!-- handler -->
+    <aura:handler name="init" value="{! this}" action="{! c.doInit}" />
+    <aura:handler name="passVariablesEvent" event="c.PassVariablesEvent" action="{! c.handlePassVariablesEvent}" />
+    <aura:registerEvent name="compEvent" type="c.BillingEvent"/>
+    <c:JntModalCmp isOpen="{! v.isOpen}" title="New Campaign" size="medium">
+        <!-- first page -->
+        <aura:if isTrue="{! v.isNext == false}" >
+            <aura:set attribute="body">
+                <aura:if isTrue="{! v.isOpen}" >
+                    <span class="title-div">
+                        <label>Campaign Type</label>
+                    </span>
+                    <span class="content-div">
+                        <lightning:radioGroup aura:id="recordTypeRadio"
+                            name="recordTypeRadio"
+                            options="{! v.recordTypeOptions}"
+                            value="{! v.campaignObj.RecordTypeId}"
+                            onchange="{! c.handleRecordType}"
+                            type="radio"/>
+                    </span>
+                </aura:if>
+            </aura:set>
+        </aura:if>
+
+        <!-- second page -->
+        <aura:if isTrue="{! v.isNext}" >
+            <aura:set attribute="body">
+                <aura:if isTrue="{! v.isOpen}" >
+                    <span>
+                        <label><span class="requiredClass">*</span>Client</label>
+                        <c:Lookup objectType="Client__c" aura:id="clientLookup"
+                            selectedRecordId="{!v.campaignObj.Client__c}"
+                            selectedRecordTitle="{!v.campaignObj.Client__r.Name}"
+                            selectedRecord="{!v.campaignObj.Client__r}"
+                            readOnly="false" showFiveRecent="true" widthPX=""
+                            lookupConditionField="Agency__c"
+                            lookupConditionVal="{!v.campaignObj.Client__c}"
+                            objectIconPath="custom:custom20" lookupDataClear="{!c.handleLookupClear}">
+                        </c:Lookup>
+                    </span>
+                    <span>
+                        <label><span class="requiredClass">*</span>Product</label>
+                        <c:Lookup objectType="Product__c" aura:id="productLookup"
+                            selectedRecordId="{!v.campaignObj.Product__c}"
+                            selectedRecordTitle="{!v.campaignObj.Product__r.Name}"
+                            selectedRecord="{!v.campaignObj.Product__r}"
+                            readOnly="{! v.campaignObj.Client__c == null? true : false}"
+                            showFiveRecent="true" widthPX=""
+                            lookupConditionField="Client__c"
+                            lookupConditionVal="{!v.campaignObj.Client__c}"
+                            objectIconPath="custom:custom5">
+                        </c:Lookup>
+                    </span>
+                    <span>
+                        <label><span class="requiredClass">*</span>Campaign</label>
+                        <lightning:input label="Campaign" aura:id="campaignName" variant="label-hidden"/>
+                    </span>
+                    <span>
+                        <label><span class="requiredClass">*</span>Start Date</label>
+                        <aura:if isTrue="{! v.recordTypeName == 'Fee'}">
+                            <ui:inputDate aura:id="startDate" displayDatePicker="true" format="yyyy-MM-dd" value="{! v.campaignObj.StartDate__c}"/>
+
+                            <aura:set attribute="else">
+                                <ui:inputDate aura:id="startDate" displayDatePicker="true" format="yyyy-MM-dd" />
+                            </aura:set>
+                        </aura:if>
+
+                    </span>
+                    <span>
+                        <label><span class="requiredClass">*</span>End Date</label>
+                        <aura:if isTrue="{! v.recordTypeName == 'Fee'}">
+                            <ui:inputDate aura:id="endDate" displayDatePicker="true" format="yyyy-MM-dd" value="{! v.campaignObj.EndDate__c}"/>
+
+                            <aura:set attribute="else">
+                                <ui:inputDate aura:id="endDate" displayDatePicker="true" format="yyyy-MM-dd" />
+                            </aura:set>
+                        </aura:if>
+
+                    </span>
+                </aura:if>
+            </aura:set>
+        </aura:if>
+
+        <!-- footer -->
+        <aura:set attribute="footer">
+            <aura:if isTrue="{! v.isNext == false}">
+                <div class="modal-footer-right">
+                    <lightning:button class="modal__button_create" label="Next" onclick="{! c.onClickNext }" />
+                    <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+                </div>
+
+                <aura:set attribute="else">
+                    <div class="modal-footer-right">
+                        <lightning:button variant="brand" label="Back" onclick="{! c.onClickBack}"/>
+                        <lightning:button class="modal__button_create" label="Create" onclick="{! c.onClickCreate }" disabled="{!v.buttonDiable}"/>
+                        <lightning:button class="modal__button_cancel" label="Cancel" onclick="{! c.onClickCancel }" />
+                    </div>
+                </aura:set>
+            </aura:if>
+        </aura:set>
+    </c:JntModalCmp>
+</aura:component>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsACBillingFinal__c</fullName>
+    <description>ACBillingNumberFinal__c 값 여부 체크</description>
+    <formula>NOT(OR(ISBLANK(ACBillingNumberFinal__c),ISNULL(ACBillingNumberFinal__c )))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>IsACBillingFinal</label>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

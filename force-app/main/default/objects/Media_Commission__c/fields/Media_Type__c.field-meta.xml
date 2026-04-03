@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Media_Type__c</fullName>
+    <label>Media Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Social</fullName>
+                <default>false</default>
+                <label>Social</label>
+            </value>
+            <value>
+                <fullName>Search</fullName>
+                <default>false</default>
+                <label>Search</label>
+            </value>
+            <value>
+                <fullName>SEO</fullName>
+                <default>false</default>
+                <label>SEO</label>
+            </value>
+            <value>
+                <fullName>eCommerce on platform</fullName>
+                <default>false</default>
+                <label>eCommerce on platform</label>
+            </value>
+            <value>
+                <fullName>Affiliate Marketing</fullName>
+                <default>false</default>
+                <label>Affiliate Marketing</label>
+            </value>
+            <value>
+                <fullName>Digital Biddable</fullName>
+                <default>false</default>
+                <label>Digital Biddable</label>
+            </value>
+            <value>
+                <fullName>Digital Non Biddable</fullName>
+                <default>false</default>
+                <label>Digital Non Biddable</label>
+            </value>
+            <value>
+                <fullName>Programmatic</fullName>
+                <default>false</default>
+                <label>Programmatic</label>
+            </value>
+            <value>
+                <fullName>Influencer / KOL</fullName>
+                <default>false</default>
+                <label>Influencer / KOL</label>
+            </value>
+            <value>
+                <fullName>Content and Production</fullName>
+                <default>false</default>
+                <label>Content and Production</label>
+            </value>
+            <value>
+                <fullName>Fee (unrelated to media type)</fullName>
+                <default>false</default>
+                <label>Fee (unrelated to media type)</label>
+            </value>
+            <value>
+                <fullName>TV</fullName>
+                <default>false</default>
+                <label>TV</label>
+            </value>
+            <value>
+                <fullName>Newspaper</fullName>
+                <default>false</default>
+                <label>Newspaper</label>
+            </value>
+            <value>
+                <fullName>Magazine</fullName>
+                <default>false</default>
+                <label>Magazine</label>
+            </value>
+            <value>
+                <fullName>Radio</fullName>
+                <default>false</default>
+                <label>Radio</label>
+            </value>
+            <value>
+                <fullName>OOH</fullName>
+                <default>false</default>
+                <label>OOH</label>
+            </value>
+            <value>
+                <fullName>Cinema</fullName>
+                <default>false</default>
+                <label>Cinema</label>
+            </value>
+            <value>
+                <fullName>Cable TV</fullName>
+                <default>false</default>
+                <label>Cable TV</label>
+            </value>
+            <value>
+                <fullName>Cable TV-Xaxis</fullName>
+                <default>false</default>
+                <label>Cable TV-Xaxis</label>
+            </value>
+            <value>
+                <fullName>Fees_Non-Specific</fullName>
+                <default>false</default>
+                <label>Fees_Non-Specific</label>
+            </value>
+            <value>
+                <fullName>Outdoor</fullName>
+                <default>false</default>
+                <label>Outdoor</label>
+            </value>
+            <value>
+                <fullName>Digi Content</fullName>
+                <default>false</default>
+                <label>Digi Content</label>
+            </value>
+            <value>
+                <fullName>Digi Content (M2digital)</fullName>
+                <default>false</default>
+                <label>Digi Content (M2digital)</label>
+            </value>
+            <value>
+                <fullName>Digital_Biddable</fullName>
+                <default>false</default>
+                <label>Digital_Biddable</label>
+            </value>
+            <value>
+                <fullName>Digital_Non Biddable</fullName>
+                <default>false</default>
+                <label>Digital_Non Biddable</label>
+            </value>
+            <value>
+                <fullName>Digital(M2digital)_Biddable</fullName>
+                <default>false</default>
+                <label>Digital(M2digital)_Biddable</label>
+            </value>
+            <value>
+                <fullName>Digital(M2digital)_Non Biddable</fullName>
+                <default>false</default>
+                <label>Digital(M2digital)_Non Biddable</label>
+            </value>
+            <value>
+                <fullName>Digi Others</fullName>
+                <default>false</default>
+                <label>Digi Others</label>
+            </value>
+            <value>
+                <fullName>Digi Others (M2digital)</fullName>
+                <default>false</default>
+                <label>Digi Others (M2digital)</label>
+            </value>
+            <value>
+                <fullName>eComm</fullName>
+                <default>false</default>
+                <label>eComm</label>
+            </value>
+            <value>
+                <fullName>eComm (M2digital)</fullName>
+                <default>false</default>
+                <label>eComm (M2digital)</label>
+            </value>
+            <value>
+                <fullName>Fees_Digital Others</fullName>
+                <default>false</default>
+                <label>Fees_Digital Others</label>
+            </value>
+            <value>
+                <fullName>Fees_eComm</fullName>
+                <default>false</default>
+                <label>Fees_eComm</label>
+            </value>
+            <value>
+                <fullName>Fees_SEM</fullName>
+                <default>false</default>
+                <label>Fees_SEM</label>
+            </value>
+            <value>
+                <fullName>Fees_SEO</fullName>
+                <default>false</default>
+                <label>Fees_SEO</label>
+            </value>
+            <value>
+                <fullName>SEM</fullName>
+                <default>false</default>
+                <label>SEM</label>
+            </value>
+            <value>
+                <fullName>SEM (M2digital)</fullName>
+                <default>false</default>
+                <label>SEM (M2digital)</label>
+            </value>
+            <value>
+                <fullName>SEO (M2digital)</fullName>
+                <default>false</default>
+                <label>SEO (M2digital)</label>
+            </value>
+            <value>
+                <fullName>Social_Biddable</fullName>
+                <default>false</default>
+                <label>Social_Biddable</label>
+            </value>
+            <value>
+                <fullName>Social_Non Biddable</fullName>
+                <default>false</default>
+                <label>Social_Non Biddable</label>
+            </value>
+            <value>
+                <fullName>Social(M2digital)_Biddable</fullName>
+                <default>false</default>
+                <label>Social(M2digital)_Biddable</label>
+            </value>
+            <value>
+                <fullName>Social(M2digital)_Non Biddable</fullName>
+                <default>false</default>
+                <label>Social(M2digital)_Non Biddable</label>
+            </value>
+            <value>
+                <fullName>Non-Media</fullName>
+                <default>false</default>
+                <label>Non-Media</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

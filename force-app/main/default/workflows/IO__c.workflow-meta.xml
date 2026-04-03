@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <alerts>
+        <fullName>IO_Approved_By_Finance</fullName>
+        <description>IO Approved By Finance</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/Estimate_Approval</template>
+    </alerts>
+    <alerts>
+        <fullName>IO_Final_Approved</fullName>
+        <description>IO Final Approved</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>NEXUS</recipient>
+            <type>roleSubordinatesInternal</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/IO_Final_Approved</template>
+    </alerts>
+    <alerts>
+        <fullName>IO_Reject_By_Vendor</fullName>
+        <description>IO Reject By Vendor</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>NEXUS</recipient>
+            <type>roleSubordinatesInternal</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>GMKR_Folder/IO_Reject</template>
+    </alerts>
+    <fieldUpdates>
+        <fullName>Update_To_Buyer_Accepted</fullName>
+        <field>Status__c</field>
+        <literalValue>Buyer Accepted</literalValue>
+        <name>Update To Buyer Accepted</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_To_Finance_Approval</fullName>
+        <field>Status__c</field>
+        <literalValue>Vendor Confirmed</literalValue>
+        <name>Update To Finance Approval</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_To_Revise</fullName>
+        <field>Status__c</field>
+        <literalValue>Request To Revise</literalValue>
+        <name>Update To Revise</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+</Workflow>

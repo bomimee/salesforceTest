@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BuyingBriefNo__c</fullName>
+    <description>BuyingBriefNo</description>
+    <displayFormat>{YYYY}{MM}-{000}</displayFormat>
+    <externalId>false</externalId>
+    <label>Buying Brief No.</label>
+    <trackHistory>false</trackHistory>
+    <type>AutoNumber</type>
+</CustomField>

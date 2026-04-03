@@ -1,0 +1,197 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 02-20-2024
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<apex:page standardController="Estimate__c" Extensions="QuotationPDFController" standardStylesheets="false" action="{!getExport}"
+  contentType="application/vnd.ms-excel#{!campaignName}_{!clientName}_{!estimateTitle}_{!TODAY()}.xls" cache="true">
+    
+  <head>
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+    <link href="https://fonts.googleapis.com/css?family=Nanum+Gothic" rel="stylesheet" />
+    <style type="text / css">
+        @page {margin:0; margin-bottom:32px; margin-top: 20px; {!IF(pagelayout,'size: A4 landscape; padding: 0; ','size: A4 portrait; padding: 0; ')}
+        @bottom-center { content: counter(page); font-family: Arial Unicode MS, Helvetica, sans-serif; font-size: 10px; }  }
+        @page:first{margin-top:0px}        
+    </style>
+  </head>
+
+  <body>
+    <table>
+        <tr></tr>
+        <tr><td>                
+                <img width="200" height="100" src="{!logoImgURL}" alt="Image"/>
+            </td></tr>
+        <tr></tr>
+        <tr>
+            <td colspan="{!selectedLabelsSize}" rowspan="3">
+                <h1 style="text-align:center; clear:both; margin-bottom:40px; " class="title">{!estimateTitle}</h1>        
+            </td>
+        </tr>
+        <tr></tr>
+        <tr></tr>
+        <tr></tr>
+        <tr></tr>
+        <tr>
+            <td>
+                <p style="color:#538CD5;">GroupM Korea</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>12F, KDB Life Tower</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>372 Hangang-daero, Yongsan-gu</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p>Seoul, Korea</p>
+            </td>
+        </tr>
+        <tr style="border-bottom: 1px black solid;border-top: 1px black solid">
+            <td colspan="3" style="border: none">
+                <h3>To. {!clientName}</h3>
+            </td>
+            <td colspan="{!selectedLabelsSize - 6}" style="text-align:right; border: none"></td>
+            <td style="text-align:left">PO.</td>
+            <td colspan="2" style="text-align:left">
+                {!poNumber}
+            </td>
+        </tr>
+        <tr style="border-bottom: 1px black solid">
+            <td colspan="3" style="border: none">
+                <p style="width:300px; text-indent: -5px;font-size: 12px">{!clientAddress}</p>
+            </td>
+            <td colspan="{!selectedLabelsSize - 6}" style="text-align:right; border: none"></td>
+            <td style="text-align:left">Campaign Name</td>
+            <td colspan="2" style="text-align:left">
+                {!campaignName}
+            </td>
+        </tr>
+        <tr style="border-bottom: 1px black solid">
+            <td colspan="3" style="border: none"></td>
+            <td colspan="{!selectedLabelsSize - 6}" style="text-align:right; border: none"></td>
+            <td style="text-align:left">Date</td>
+            <td colspan="2" style="text-align:left">
+                {!strDate}
+            </td>
+        </tr>
+        <tr style="border-bottom: 1px black solid">
+            <td colspan="3" style="border: none"></td>
+            <td colspan="{!selectedLabelsSize - 6}" style="text-align:right; border: none"></td>
+            <td style="text-align:left">Account Contact</td>
+            <td colspan="2" style="text-align:left">
+                {!contactName}
+            </td>
+        </tr>
+        <tr></tr>
+        <tr></tr>
+        <tr>
+            <td colspan="2">
+                <apex:outputText value="(Unit:KRW)" /> &nbsp;
+                <apex:outputPanel rendered="{!forCurrency}">
+                    <apex:outputText value="({!ForeignCurrency} - Exchange Rate:{!ForeignCurrencyRate}) " />
+                </apex:outputPanel>
+            </td>
+        </tr>     
+    </table>
+    <table>
+      <thead>
+        <tr style="border: solid black 1px">
+          <apex:repeat value="{!selectedLabels}" var="item">
+            <th>
+              <div>{!item}</div>
+            </th>
+          </apex:repeat>
+        </tr>
+      </thead>
+      <tbody>
+        <apex:repeat value="{!mWrapper}" var="data">
+          <apex:repeat value="{!data.plan}" var="record">
+            <tr style="border: solid black 1px">
+              <apex:repeat value="{!selectedFields}" var="f">
+                <td class="wordwrap">
+                  <div>
+                    <apex:outputText rendered="{!!IF(OR(CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'CTC')),true,false)}" value="{!record[f]}" escape="false"/>
+                    <apex:outputText rendered="{!IF(OR(CONTAINS(f,'Commission'),CONTAINS(f,'Fee'),CONTAINS(f,'Cost'),CONTAINS(f,'CTC')),true,false)}" value="{0, number, ###,##0;-###,##0}" escape="false" style="float: right;">
+                        <apex:param value="{!record[f]}"/>
+                    </apex:outputText>
+                  </div>
+                </td>
+              </apex:repeat>
+              <td style="text-align: right;">
+                {!data.totalCost}
+              </td>
+              <apex:outputPanel rendered="{!IF(forCurrency,true,false)}">
+              <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')};">
+                {!data.totalCost_Foreign}
+              </td>
+            </apex:outputPanel>
+              <td style="text-align: left;">
+                {!data.descript}
+              </td>
+            </tr>
+          </apex:repeat>
+        </apex:repeat>
+      </tbody>
+      <tfoot>
+        <tr style="border: solid black 1px">
+          <td colspan="{!colspanNumber}" style="text-align: center;">Total Amount</td>
+          <td style="text-align: right;">
+            {!totalPlanAmount}
+          </td>
+          <apex:outputPanel rendered="{!IF(forCurrency,true,false)}">
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}">
+            {!totalPlanAmount_f}
+          </td>
+        </apex:outputPanel>
+          <td></td>
+        </tr>
+        <tr style="border: solid black 1px">
+          <td colspan="{!colspanNumber}" style="text-align: center;">VAT ({!VAT}%)</td>
+          <td style="text-align: right;">
+            {!totalIncludingTax}
+          </td>
+          <apex:outputPanel rendered="{!IF(forCurrency,true,false)}">
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}">
+            {!totalIncludingTax_f}
+          </td>
+            </apex:outputPanel>
+          <td></td>
+        </tr>
+        <tr style="border: solid black 1px">
+          <td colspan="{!colspanNumber}" style="text-align: center;">Grand Total</td>
+          <td style="text-align: right;">
+            {!grandTotal}
+          </td>
+          <apex:outputPanel rendered="{!IF(forCurrency,true,false)}">
+          <td style="text-align: right; display:{!IF(forCurrency, 'table-cell', 'none')}" class="cost">
+            {!grandTotal_f}
+          </td>
+        </apex:outputPanel>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <br/>
+    <div class="table__footer pagebreak">
+      <div >        
+          Please note that Agency is buying terrestrial TV and general TV channels from KOBACO, Mediacreate and independent general TV stations.
+          <br/>
+          Digital Media is purchased through the authorized representatives of the publishers.
+          <br/>
+          Such representatives, including m2Digital Inc. and dtsi Inc., both of which are Part of WPP Group, shall receive and retain the remuneration
+          <br/>
+          from the publishers in accordance with the standard market practice.
+          <br/>
+      </div>
+    </div>
+  </body>
+
+</apex:page>

@@ -1,0 +1,272 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             :
+  @last modified on  : 01-06-2025
+  @last modified by  : geonsang.park@sobetec.com
+-->
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,force:hasRecordId" access="global"
+  controller="CampaignDetailController">
+  <aura:attribute name="isEditUnable" type="Boolean" default="false" />
+  <aura:attribute name="isOpen" type="Boolean" default="false" />
+  <aura:attribute name="isNext" type="Boolean" default="false" />
+  <aura:attribute name="campaignId" type="String" default="" />
+  <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}" />
+  <aura:attribute name="exchangedCTC" type="Integer" default="0" />
+  <aura:attribute name="lookupErrorNum" type="Integer" default="0" />
+  <aura:attribute name="planRowCnt" type="Integer" default="0" />
+
+  <aura:attribute name="isSaveUnable" type="Boolean" default="false" />
+  <aura:attribute name="mediaPlanList" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="originMediaPlanList" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="mediaPlanDetailList" type="MediaPlanDetail__c[]" default="[]" />
+  <aura:attribute name="mediaTypeOptions" type="List" default="[]" />
+  <aura:attribute name="mediaType" type="String" default="All" />
+  <aura:attribute name="utility_icons" type="String" default="utility:chevrondown" />
+  <aura:attribute name="utility_open" type="Boolean" default="true" />
+  <aura:attribute name="selectedTotalRows" type="Integer" default="0" />
+  <aura:attribute name="selectedTotalCost" type="Integer" default="0" />
+
+  <aura:attribute name="IsCreateMediaPlan" type="Boolean" default="false" />
+
+  <aura:attribute name="estimateList" type="Estimate__c[]" default="[]" />
+  <aura:attribute name="estimateObj" type="Estimate__c" default="{'sobjectType': 'Estimate__c'}" />
+  <aura:attribute name="mediaPlanListForEstimate" type="MediaPlan__c[]" default="[]" />
+  <aura:attribute name="attachmentListForEstimate" type="Attachment[]" default="[]" />
+  <aura:attribute name="approvalHistoryList" type="ProcessInstance[]" default="[]" />
+  <aura:attribute name="mediaPlanStatus" type="List" default="[]" />
+  <aura:attribute name="planStatus" type="String" default="" />
+  <aura:attribute name="isOrderBy" type="String" default="" />
+  <aura:attribute name="sortList" type="List" />
+  <aura:attribute name="strOrderBy" type="String" default="" />
+  <aura:attribute name="isBillingTabActive" type="Boolean" default="true" />
+  <aura:attribute name="isActive" type="Boolean" default="false" />
+  <aura:handler name="orderBy" event="c:multiSortingEvent" action="{!c.handleOrderBy}" />
+
+  <aura:method name="refreshFromChild" action="{!c.doInit}" access="public" />
+  <!-- handler -->
+  <aura:handler name="init" value="{! this }" action="{!c.doInit}" />
+  <aura:handler event="c:billingCancelEvent" action="{!c.doRefresh2}"/>
+  <aura:handler name="changeVariablesEvent" event="c.ChangeVariablesEvent" action="{! c.changeMediaPlanListEvent}" />
+  <aura:handler event="c.CopyMediaPlanTypeEvent" action="{!c.copyCallbackInfo}" />
+  <aura:registerEvent name="copyMediaType" type="c.CopyMediaPlanTypeEvent" />
+  <aura:handler name="changePlanDetailListEvent" event="c.ChangeVariablesEvent"
+    action="{! c.changePlanDetailListEvent}" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+  <aura:html tag="style">
+    .cCampaignDetailCmp .slds-tabs_default__nav,
+    .cFeeCampaignDetailCmp .slds-tabs_default__nav{
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 9;
+    background-color: #fff;
+    width: calc(100vw - 1.6rem);
+    }
+
+    .cCampaignDetailCmp .slds-tabs_default,
+    .cFeeCampaignDetailCmp .slds-tabs_default{
+    width: fit-content !important;
+    }
+  </aura:html>
+
+
+  <div class="container-div"
+    style=" display: flex; flex-direction: column; justify-content: flex-start; height: calc(100vh - 8.6rem); overflow: hidden;">
+    <div class="campaignInfoDiv">
+      <lightning:card iconName="standard:campaign">
+        <aura:set attribute="title">
+          <div style="font-size:1.2rem;font-weight:bold;">[Fee] {!v.campaignObj.Name} <aura:if
+              isTrue="{! v.campaignObj.Cancel__c}">&nbsp;&nbsp;&nbsp;<label style="color: red;">[Cancelled]</label>
+            </aura:if>
+          </div>
+
+        </aura:set>
+        <aura:set attribute="actions">
+          <span style="margin-right: 17px; color: #0080ff; font-size: 14px; font-weight: bold;">
+            Media Plan 작성 후 Save 버튼을 눌러서 반드시 저장해 주세요.
+          </span>
+          <lightning:button label="Disposed" class="disposed" onclick="{!c.doDisposed}" disabled="{!v.isEditUnable}"/>
+          <aura:if isTrue="{!v.isBillingTabActive}">
+            <lightning:button accesskey="s" iconName="utility:sort" name="multiSort" label="Custom Sort" disabled="{!v.isEditUnable}"
+                    onclick="{!c.doSorting}" />
+          </aura:if>
+          <lightning:button label="Save" variant="brand" onclick="{!c.doSave}" disabled="{!v.isEditUnable}" />
+          <lightning:button label="Copy Campaign" variant="brand" onclick="{!c.doCopyCampaign}"
+            disabled="{!v.isEditUnable}" />
+          <lightning:button label="Cancel Campaign" variant="destructive" iconName="action:delete"
+            onclick="{!c.doCancel}" disabled="{!v.isEditUnable}" />
+          <aura:if isTrue="{! v.campaignObj.Id != null}">
+            <aura:if isTrue="{! v.originMediaPlanList == null || v.originMediaPlanList.length == 0}">
+              <lightning:button label="Delete" variant="destructive" iconName="action:delete" onclick="{!c.doDelete}"
+                disabled="{!v.isEditUnable}" />
+            </aura:if>
+          </aura:if>
+          <aura:if isTrue="{!v.campaignObj.Id != null}">
+            <lightning:button label="Refresh" iconName="utility:refresh" onclick="{!c.doRefresh}"  disabled="{!v.isEditUnable}"/>
+          </aura:if>
+        </aura:set>
+
+        <div style="border-top:1px solid #c0c0c0;padding:0.3rem 0.3rem 0rem;">
+          <div class="MI-button">
+            <div onclick="{!c.moreInformationDisplayToggle}" class="MI">More Information</div>
+            <button class="up-button" onclick="{!c.handleOpenUp}" data-isopen="{! v.utility_open }" data-name="utility">
+              <lightning:icon iconName="{!v.utility_icons}" alternativeText='up' size='xx-small' title='up'
+                aura:id="utilityUpDown">
+              </lightning:icon>
+            </button>
+
+          </div>
+
+          <div aura:id="isFoldDiv" class="foldItem">
+            <c:JntPanelCmp model="simple" columns="1">
+              <div style="display: flex; flex-direction:column; gap:0.5rem; margin:0.5rem 1rem;">
+                <div style="display: flex; justify-content: space-between; gap:1.75rem;">
+                  <div style="width: 16%;">
+                    <label>Fee Campaign Name</label>
+                    <lightning:input label="Campaign Name" value="{!v.campaignObj.Name}" maxlength="60"
+                      variant="label-hidden" />
+                  </div>
+                  <div class="display-grid" style="width: 16%;">
+                    <label>Client <br /></label>
+                    <ui:outputURL value="{!'/' + v.campaignObj.Client__c}" label="{!v.campaignObj.Client__r.Name}"
+                      target="_blank" />
+                  </div>
+                  <div class="display-grid" style="width: 16%;">
+                    <label>Product</label>
+                    <ui:outputURL value="{!'/' + v.campaignObj.Product__c}" label="{!v.campaignObj.Product__r.Name}"
+                      target="_blank" />
+                  </div>
+                  <div style="width: 16%;">
+                    <label>Start Date</label>
+                    <ui:inputDate aura:id="startDat" value="{!v.campaignObj.StartDate__c}" displayDatePicker="true"
+                      format="yyyy-MM-dd" />
+                  </div>
+                  <div style="width: 16%;">
+                    <label>End Date</label>
+                    <ui:inputDate aura:id="endDate" value="{!v.campaignObj.EndDate__c}" displayDatePicker="true"
+                      format="yyyy-MM-dd" />
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; gap:1.75rem;">
+                  <div style="width: 16%;">
+                    <label>Agency <br /></label>
+                    <ui:outputText value="{!v.campaignObj.Agency__c}" />
+                  </div>
+                  <div style="width: 16%;">
+                    <label>Client Total Cost<br /></label>
+                    <c:CurrencyInputText value="{!v.campaignObj.CTC__c}" disabled="True" />
+                  </div>
+                  <div style="width: 16%;">
+                    <label>Currency<br /></label>
+                    <c:Lookup objectType="Currency__c" selectedRecordId="{!v.campaignObj.Currency__c}"
+                      selectedRecordTitle="{!v.campaignObj.Currency__r.Name}"
+                      selectedRecord="{!v.campaignObj.Currency__r}" readOnly="false" showFiveRecent="true" widthPX=""
+                      objectIconPath="custom:custom17" errorNum="{!v.lookupErrorNum}">
+                    </c:Lookup>
+                  </div>
+                  <div style="width: 16%;">
+                    <label>Exchange Rate Won</label>
+                    <lightning:input class="label-hidden" variant="label-hidden" type="number"
+                      value="{!v.campaignObj.ForeignCurrencyRate__c}" onblur="{!c.onChangeForeignCurrencyRate}"
+                      pattern=".{0,12}" step="0.00001" />
+                  </div>
+                  <div style="width: 16%;">
+                    <label>Exchanged CTC (on Net)</label>
+                    <lightning:input class="label-hidden" variant="label-hidden" type="number" value="{!v.exchangedCTC}"
+                      disabled="true" />
+                  </div>
+                </div>
+              </div>
+            </c:JntPanelCmp>
+            <!-- </div> -->
+          </div>
+        </div>
+      </lightning:card>
+    </div>
+
+    <div class="tab-list-div">
+      <div style='background-color: #ffffff;'>
+        <lightning:tabset aura:id="campTabs">
+          <!-- media plan tab -->
+          <lightning:tab onactive="{!c.handleActive}" id="mediaPlans">
+            <aura:set attribute="label">
+              <div style="text-transform:none;">Media Plan</div>
+            </aura:set>
+
+            <div class="plan-div">
+              <div class="button-div">
+                <div class="left-div">
+                  <lightning:button variant="brand" iconName="action:new" name="newPlan" label="New Plan"
+                    onclick="{!c.newPlan}" disabled="{!v.isEditUnable}" />
+                  <lightning:button variant="brand" iconName="utility:copy" name="copyPlan" label="Copy Plan"
+                    onclick="{!c.copyPlan}" disabled="{!v.isEditUnable}" />
+                  <lightning:button variant="destructive" iconName="action:delete" name="delPlan" label="Delete Plan"
+                    onclick="{!c.delPlan}" disabled="{!v.isEditUnable}" />
+                  <!-- <lightning:button variant="destructive" iconName="utility:close" name="cancelPlan" label="Cancel Plan"
+                    onclick="{!c.cancelPlan}" disabled="{!v.isEditUnable}" /> -->
+                  <lightning:button variant="brand" iconName="action:new" name="newEstimate" label="New Estimate"
+                    onclick="{!c.newEstimate}" disabled="{!v.isEditUnable}" />
+                  <lightning:button variant="brand" iconName="action:new" name="allEstimate" label="All New Estimate"
+                    onclick="{!c.allNewEstimate}" disabled="{!v.isEditUnable}" />                  
+                </div>
+                <div class="second-div">
+                  <div class="templateBtn" style="float:left;">
+                    <c:excelTest recordId="{!v.campaignId}" disabled="{!v.isEditUnable}" />
+                  </div>
+                  <div class="templateBtn" style="float:left;padding-left:0.2rem">
+                    <lightning:button label="Upload" onclick="{!c.handleUpload}" disabled="{!v.isEditUnable}"/>                    
+                  </div>
+                  <div style="float:left;padding-left:0.2rem;">
+                    <lightning:select aura:id="mediaStatus" variant="label-hidden" onchange="{! c.onChangeMediaStatus}"
+                      class="label-hidden">
+                      <aura:iteration var="type" items="{! v.mediaPlanStatus}">
+                        <option value="{! type.value}" selected="{! type.label == v.planStatus}">{! type.label}</option>
+                      </aura:iteration>
+                    </lightning:select>
+                  </div> 
+                  <div class="info-text" style="display: inline-table; padding-left: 1rem;">
+                  <span style="padding-right: 2rem;">Selected Media Plans : {!v.selectedTotalRows}</span>
+                  <span style="padding-right: 2rem;">Client Total Cost :
+                    <lightning:formattedNumber value="{!v.selectedTotalCost}" />
+                  </span>
+                </div>
+                </div>
+               
+              </div>
+              <div class="media-plan-content">
+                <c:FeeCampaignEditSubTabForMediaPlan aura:id="mediaPlanOfCampaign" campaignObj="{!v.campaignObj}"
+                  selectedTotalRows="{!v.selectedTotalRows}" selectedTotalCost="{!v.selectedTotalCost}"
+                  mediaPlanList="{!v.mediaPlanList}" mediaType="{!v.mediaType}" isEditUnable="{!v.isEditUnable}" />
+              </div>
+            </div>
+          </lightning:tab>
+
+          <!-- estimate tab -->
+          <lightning:tab onactive="{!c.handleActive}" id="estimates">
+            <aura:set attribute="label">
+              <div style="text-transform:none;">Estimate</div>
+            </aura:set>
+
+            <c:CampaignEditSubTabForEstimate campaignObj="{!v.campaignObj}" estimateList="{!v.estimateList}"
+              parents="{! this }" estimateObj="{!v.estimateObj}" mediaPlanList="{!v.mediaPlanList}"
+              mediaPlanListForEstimate="{!v.mediaPlanListForEstimate}"
+              attachmentListForEstimate="{!v.attachmentListForEstimate}" approvalHistoryList="{!v.approvalHistoryList}"
+              isEditUnable="{!v.isEditUnable}" lookupErrorNum="{!v.lookupErrorNum}" />
+          </lightning:tab>
+
+          <lightning:tab onactive="{!c.handleActive}" id="billing">
+            <aura:set attribute="label">
+              <div style="text-transform:none;">Billing</div>
+            </aura:set>
+          </lightning:tab>
+        </lightning:tabset>
+      </div>
+
+      <aura:if isTrue="{! v.IsCreateMediaPlan}">
+        <c:CreateMediaPlan isOpen="{! v.IsCreateMediaPlan}" campaignObj="{! v.campaignObj}" />
+      </aura:if>
+    </div>
+  </div>
+  <lightning:spinner aura:id="mySpinner" variant="brand" />
+</aura:component>

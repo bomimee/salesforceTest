@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>MP-20260350625</name>
+    <queueMembers>
+        <users>
+            <user>buyer@groupm.com</user>
+            <user>ethan.kim@wppmedia.com</user>
+            <user>hanbyul.kim@wppmedia.com</user>
+            <user>mija.noh1@wppmedia.com</user>
+            <user>semi.park@wppmedia.com</user>
+            <user>eunhee.park@wppmedia.com</user>
+            <user>minjoo.yang@wppmedia.com</user>
+            <user>jonggeol.yang@wppmedia.com</user>
+            <user>damhee.lee@wppmedia.com</user>
+            <user>sooeun.jeong@wppmedia.com</user>
+        </users>
+    </queueMembers>
+</Queue>

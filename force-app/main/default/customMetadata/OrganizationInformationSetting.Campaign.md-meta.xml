@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Campaign</label>
+    <protected>false</protected>
+    <values>
+        <field>Description__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>StandardField__c</field>
+        <value xsi:type="xsd:string">AgencyMapping__c</value>
+    </values>
+    <values>
+        <field>StandardObject__c</field>
+        <value xsi:type="xsd:string">Client__c</value>
+    </values>
+    <values>
+        <field>TargetField__c</field>
+        <value xsi:type="xsd:string">Agency__c</value>
+    </values>
+    <values>
+        <field>TargetObject__c</field>
+        <value xsi:type="xsd:string">Campaign__c</value>
+    </values>
+    <values>
+        <field>UserDivision__c</field>
+        <value xsi:type="xsd:string">Division</value>
+    </values>
+</CustomMetadata>

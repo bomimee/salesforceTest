@@ -1,0 +1,317 @@
+<!--
+  @description       :
+  @author            : GeonSang.Park@sobetec.com
+  @group             :
+  @last modified on  : 07-22-2025
+  @last modified by  : JangJunHee
+-->
+<aura:component controller="BillingPDFController"
+  implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction"
+  access="global">
+  <aura:attribute name="recordId" type="String" />
+  <aura:attribute name="recordType" type="String" />
+  <aura:attribute name="subject" type="String" />
+  <aura:attribute name="body" type="String" />
+  <aura:attribute name="url" type="String" />
+  <aura:attribute name="PIType" type="String" default="PI" />
+  <aura:attribute name="SignSection" type="Boolean" />
+  <aura:attribute name="ItemsPage1" type="Integer" />
+  <aura:attribute name="ItemsPage2" type="Integer" />
+  <aura:attribute name="agencyList" type="List" />
+  <aura:attribute name="pickAgency" type="String" />
+
+  <aura:attribute name="isSettingOpen" type="Boolean" default="true" />
+  <aura:attribute name="isSettingTitleOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSettingFieldOpen" type="Boolean" default="false" />
+  <aura:attribute name="isClientContactOpen" type="Boolean" default="false" />
+
+  <aura:attribute name="isSettingCurrencyOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSettingNameplateStamp" type="Boolean" default="false" />
+
+  <aura:attribute name="isSettingBankInfo" type="Boolean" default="false" />
+  <!-- 2025.07.08 Vendor Select 창 추가 -->
+  <aura:attribute name="isSettingVendorBank" type="Boolean" default="false" />
+  <aura:attribute name="vendorBankInfoList" type="List" default="[]" />
+  <aura:attribute name="selectedVendorBank" type="String"/>
+  <!-- 2025.07.08 bankInfo 에서 Client, Vendor 선택시 활성화, 비활성화 -->
+  <aura:attribute name="saveBtnBlock" type="Boolean" default="false"/>
+  <aura:attribute name="nextBtnBlock" type="Boolean" default="false"/>
+
+  <!-- 2025.07.08 bankSetting Option -->
+  <aura:attribute name="bankInfoOptions" type="List" default="[
+    {'label': 'Client', 'value': 'Client'},
+    {'label': 'Vendor', 'value': 'Vendor'}
+    ]" />
+  <aura:attribute name="selectedBankOption" type="String"/>
+
+  
+  <aura:attribute name="isSettingPageLayoutOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSettingShowSubtotalOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSettingShowCreditNoteOpen" type="Boolean" default="false" />
+  <!-- 2024-10-15 Client Centric 부분에 추가 -->
+  <aura:attribute name="isSettingShowTotalRowOpen" type="Boolean" default="false" />
+  <!--  -->
+  <aura:attribute name="isSettingLanguageOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSettingLVMHOpen" type="Boolean" default="false" />
+  <aura:attribute name="isSettingTotalLayoutOpen" type="Boolean" default="false"/>
+  
+  <aura:attribute name="ableOptionField" type="List" default="[]" />
+  <aura:attribute name="ableContactAble" type="List" default="[]" />
+
+  <aura:attribute name="selectedField" type="List" default="[]" />
+  <aura:attribute name="selectedContact" type="List" default="[]" />
+
+  <aura:attribute name="options" type="List" default="[{'label':'Fields','value':'items column'},
+                                                        {'label':'Title','value':'SelectTitle'},
+                                                        {'label':'Currency','value':'ForeignCurrency'},
+                                                        {'label':'Language','value':'Language'},
+                                                        {'label':'Page Layout','value':'PageLayout'},                                                        
+                                                        {'label':'BankInfo Option','value':'BankInfoOption'},                                                        
+                                                        ]" />
+  <aura:attribute name="defaultOption" type="String" default="Fields" />
+  <aura:attribute name="isLoading" type="Boolean" default="false" />
+  <aura:attribute name="titleOptions" type="List" default="[{'label':'Invoice', 'value':'Invoice'},
+                                                            {'label':'Estimate','value':'Estimate'},
+                                                            {'label':'Credit Note','value':'Credit Note'}]" />
+  <aura:attribute name="currencyOptions" type="List" default="[
+    {'label': 'TRUE', 'value': 'TRUE'},
+    {'label': 'FALSE', 'value': 'FALSE'}
+    ]" />
+  <aura:attribute name="selectedCurrencyOption" type="String" default="FALSE" />
+  <aura:attribute name="selectedTitle" type="String" />
+  <aura:attribute name="namePlateOptions" type="List" default="[
+    {'label': 'WPP Kor', 'value': 'GroupM_Kor'},
+    {'label': 'WPP Eng', 'value': 'GroupM_Eng'},
+    {'label': 'DTSI Kor', 'value': 'DTSI_Kor'},
+    {'label': 'DTSI Eng', 'value': 'DTSI_Eng'},
+    {'label': 'None', 'value': 'None'}
+    ]" />
+  <aura:attribute name="selectednamePlate" type="String" />
+
+  <aura:attribute name="selectedpageLayoutOptions" type="String" default="FALSE" />
+
+  <aura:attribute name="pageLayoutOptions" type="List" default="[
+    {'label': 'Horizontal', 'value': 'TRUE'},
+    {'label': 'Vertical', 'value': 'FALSE'}
+    ]" />
+
+  <aura:attribute name="selectedshowSubtotalOptions" type="String" default="TRUE" />
+
+  <aura:attribute name="showSubtotalOptions" type="List" default="[
+    {'label': 'Show', 'value': 'TRUE'},
+    {'label': 'Not Shown', 'value': 'FALSE'}
+    ]" />
+
+  <aura:attribute name="selectedshowCreditNoteOptions" type="String" default="TRUE" />
+
+  <aura:attribute name="showCreditNoteOptions" type="List" default="[
+    {'label': 'Show', 'value': 'TRUE'},
+    {'label': 'Not Shown', 'value': 'FALSE'}
+    ]" />    
+
+  <!-- 2024-10-15 Client Centric 부분에 추가 -->
+  <aura:attribute name="selectedshowTotalRowOptions" type="String" default="TRUE" />
+
+  <aura:attribute name="showTotalRowOptions" type="List" default="[
+    {'label': 'Show', 'value': 'TRUE'},
+    {'label': 'Not Shown', 'value': 'FALSE'}
+    ]" />
+  <!--  -->
+
+  <aura:attribute name="selectedLanguageOptions" type="String" default="FALSE" />
+
+  <aura:attribute name="languageOptions" type="List" default="[
+    {'label': 'Korean', 'value': 'FALSE'},
+    {'label': 'English', 'value': 'TRUE'}
+    ]" />
+
+  <aura:attribute name="selectedTotalLayoutOptions" type="String" default="FALSE" />
+  <aura:attribute name="totalLayoutOptions" type="List" default="[
+    {'label': 'Total by row', 'value': 'FALSE'},
+    {'label': 'Total by column', 'value': 'TRUE'}
+    ]" />
+
+  <aura:attribute name="displayValue" type="Boolean" default="false" />
+  <aura:attribute name="pageValue" type="Boolean" />
+  <aura:attribute name="showSubtotalValue" type="Boolean" />
+  <aura:attribute name="showCreditNoteValue" type="Boolean" />
+  <aura:attribute name="showTotalRowValue" type="Boolean" />
+  <aura:attribute name="totalLayoutValue" type="Boolean" />
+  <aura:attribute name="invoiceType" type="String" />
+
+  <!-- LVMH Product -->
+  <aura:attribute name="LVMHProductList" type="Product__c[]" default="[]" />
+  <aura:attribute name="selectedLVMHProduct" type="String" />
+  <aura:attribute name="selectedLVMHKorEng" type="String" default="Company_Kor" />
+  <aura:attribute name="LVMHKorEng" type="List" default="[{'label': '법인명(국문)', 'value': 'Company_Kor'},
+                                                            {'label': '법인명(영문)', 'value': 'Company_Eng'}]" />
+  <aura:attribute name="LVMHProductOptions" type="List" default="[]" />
+
+
+  <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+  <aura:attribute name="showModalSpinner" type="boolean" />
+  <lightning:overlayLibrary aura:id="overlayLib" />
+
+  <aura:html tag="style">
+    .slds-modal__container {
+    <!-- width: 100% !important; -->
+    height: 100% !important;
+    margin: 0 auto;
+    margin-top: auto !important;
+    padding: 0;
+    }
+    .modal-body {
+    padding:0 !important;
+    }
+    .slds-modal__content {
+    padding: 0 !important;
+    }
+  </aura:html>
+  <div class="slds-modal__container m-container">
+    <header class="slds-modal__header">
+      <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close"
+        onclick="{!c.modalClose}">
+        <lightning:icon iconName="utility:close" alternativeText="close" variant="inverse" title="close" size="small" />
+        <span class="slds-assistive-text">Close</span>
+      </button>
+      <h2 id="modal-heading-01" class="slds-modal__title slds-hyphenate">Settings</h2>
+    </header>
+
+    <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1" style="position:relative;">
+      <aura:if isTrue="{!v.showModalSpinner}">
+        <lightning:spinner />
+      </aura:if>
+      <div aura:id="ex_content" class="frame_wrap" style="max-height:500px; overflow-y: auto;">
+        <aura:if isTrue="{! v.isSettingOpen }">
+          <div class="slds-modal__content" aura:id="choiceRadio">
+            <lightning:radioGroup name="radioGroup" label="Select" options="{!v.options}" value="{!v.defaultOption}"
+              type="radio" onchange="{!c.handleTypeChange}" required="true" />
+          </div>
+
+        </aura:if>
+
+
+        <aura:if isTrue="{! v.isSettingTitleOpen }">
+          <div class="" style="padding:10px;">
+            <lightning:radioGroup name="Title" label="Title" options="{! v.titleOptions }" value="{! v.selectedTitle }"
+              type="radio" />
+          </div>
+        </aura:if>
+
+
+        <aura:if isTrue="{! v.isSettingFieldOpen }">
+          <lightning:dualListbox aura:id="selectField" name="Field" label="Select Field" sourceLabel="Available Field"
+            selectedLabel="Selected Field" options="{!v.ableOptionField}" value="{!v.selectedField}"
+            onchange="{!c.handleFieldChange}" />
+        </aura:if>
+
+        <aura:if isTrue="{! v.isClientContactOpen }">
+          <lightning:dualListbox aura:id="selectContact" name="Contact" label="Select Client Contact" sourceLabel="Available Client Contact"
+            selectedLabel="Selected Contact" options="{!v.ableContactAble}" value="{!v.selectedContact}"
+            onchange="{!c.handleContactChange}" />
+        </aura:if>
+
+
+        <aura:if isTrue="{! v.isSettingCurrencyOpen }">
+          <lightning:radioGroup name="Foreign Currency" label="Display" options="{! v.currencyOptions }"
+            value="{! v.selectedCurrencyOption }" type="radio" />
+        </aura:if>
+
+        <!--
+        <aura:if isTrue="{! v.isSettingNameplateStamp }">
+          <lightning:radioGroup name="NamePlate Stamp" label="Display" options="{! v.namePlateOptions }"
+            value="{! v.selectednamePlate }" type="radio" />
+        </aura:if>
+        -->
+
+        <!-- 2025.07.07 isSettingBankInfo 수정  
+             2025.07.08 Vendor, Client 선택에 따른 버튼 Disabled 추가
+        -->
+        <aura:if isTrue="{! v.isSettingBankInfo }">
+          <lightning:radioGroup name="Bank Information" label="Bank Information" options="{! v.bankInfoOptions }"
+            onchange="{! c.handleBankOptionChange }" value="{! v.selectedBankOption }" type="radio" />
+        </aura:if>
+        <!-- 2025.07.08 vendor 선택 페이지 추가  -->
+        <aura:if isTrue="{! v.isSettingVendorBank }">
+          <lightning:radioGroup name="Vendor Bank" label="Select Bank" options="{! v.vendorBankInfoList }"
+            value="{! v.selectedVendorBank }" type="radio" />
+        </aura:if>
+      
+
+        <aura:if isTrue="{! v.isSettingPageLayoutOpen }">
+          <lightning:radioGroup name="Page Layout" label="PageLayout" options="{! v.pageLayoutOptions }"
+            value="{! v.selectedpageLayoutOptions }" type="radio" />
+        </aura:if>
+        
+        <aura:if isTrue="{! v.isSettingShowSubtotalOpen }">
+          <lightning:radioGroup name="Show SubTotal" label="Show SubTotal" options="{! v.showSubtotalOptions }"
+            value="{! v.selectedshowSubtotalOptions }" type="radio" />
+        </aura:if>
+
+        <aura:if isTrue="{! v.isSettingShowCreditNoteOpen }">
+          <lightning:radioGroup name="Show CreditNote" label="Show CreditNote" options="{! v.showCreditNoteOptions }"
+            value="{! v.selectedshowCreditNoteOptions }" type="radio" />
+        </aura:if>
+        
+        <aura:if isTrue="{! v.isSettingShowTotalRowOpen }">
+          <lightning:radioGroup name="Show TotalRow" label="Show Total Row" options="{! v.showTotalRowOptions }"
+            value="{! v.selectedshowTotalRowOptions }" type="radio" />
+        </aura:if>
+
+        <aura:if isTrue="{! v.isSettingTotalLayoutOpen }">
+          <lightning:radioGroup name="Total Layout" label="Total Layout" options="{! v.totalLayoutOptions }"
+            value="{! v.selectedTotalLayoutOptions }" type="radio" />
+        </aura:if>
+
+        <aura:if isTrue="{! v.isSettingLanguageOpen }">
+          <lightning:radioGroup name="Language" label="Language" options="{! v.languageOptions }"
+            value="{! v.selectedLanguageOptions }" type="radio" />
+        </aura:if>
+
+        <aura:if isTrue="{! v.isSettingLVMHOpen }">
+          <lightning:combobox name="Product" label="Product" placeholder="Select a Product"
+            options="{! v.LVMHProductOptions }" onchange="{! c.handleLVMHProduct }" />
+
+          <lightning:radioGroup name="LVMH Setting" label="LVMH" options="{! v.LVMHKorEng }"
+            value="{! v.selectedLVMHKorEng }" type="radio" />
+        </aura:if>
+
+
+
+        <div style="display: none;">
+          <lightning:recordEditForm aura:id="recordEditForm" recordId="{!v.recordId}" objectApiName="Billing__c"
+            onsubmit="{!c.handleOnSubmit}" onsuccess="{!c.handleOnSave}" onerror="{!c.handleOnError}">
+
+            <lightning:inputField aura:id="selectTitle" fieldName="SelectTitle__c" />
+            <lightning:inputField aura:id="selectedFields" fieldName="SelectedFields__c" />
+            <lightning:inputField aura:id="selectedContacts" fieldName="selectedClientContact__c" />
+            <lightning:inputField aura:id="displayCurrency" fieldName="ForCurrency__c"  />
+            <lightning:inputField aura:id="language" fieldName="IsLanguage__c"  />
+            <lightning:inputField aura:id="pageLayoutField" fieldName="PageLayout__c" />
+            <lightning:inputField aura:id="showSubtotal" fieldName="Show_Subtotal__c" />
+            <lightning:inputField aura:id="showCreditNote" fieldName="Show_CreditNote__c" />
+            <lightning:inputField aura:id="totalLayout" fieldName="Total_Layout__c" />
+            <lightning:inputField aura:id="totalRow" fieldName="Total_Row__c" />
+            <!-- <lightning:inputField aura:id="selectednamePlate" fieldName="Nameplate_Stamp__c" value="{!v.selectednamePlate}" /> -->
+            <lightning:inputField aura:id="selectedBankOption" fieldName="SelectedBankOption__c" value="{!v.selectedBankOption}" />
+            <lightning:inputField aura:id="selectedVendorBank" fieldName="SelectedVendorBank__c" value="{!v.selectedVendorBank}" />
+            <!-- <lightning:inputField aura:id="selectedBankInfo" fieldName="BankInfo__c" value="{!v.selectedBankInfo}" /> -->
+          </lightning:recordEditForm>
+        </div>
+
+      </div>
+    </div>
+
+
+    <footer class="slds-modal__footer">
+      <!-- 2025.07.08 bank Info client 선택시 Save 활성화 + vendor 선택시 Next 활성화 -->
+      <button class="slds-button slds-button_neutral" onclick="{!c.modalClose}">Cancel</button>
+      <button aura:id="preBtn" class="slds-button slds-button_brand off" onclick="{!c.handlePrevious}">Previous</button>
+      <button aura:id="nextBtn" disabled="{!v.nextBtnBlock}" class="slds-button slds-button_brand" onclick="{!c.nextModal}">Next</button>
+      <button aura:Id="saveBtn" disabled="{!v.saveBtnBlock}" class="slds-button slds-button_brand off" onclick="{!c.handleSave}">Save</button>
+    </footer>
+  </div>
+
+
+</aura:component>

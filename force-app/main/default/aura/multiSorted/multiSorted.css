@@ -1,0 +1,7 @@
+.THIS table tbody tr td:nth-child(1){
+    padding-right: 1rem;
+  }
+
+  .THIS .slds-modal__content {
+    height: 60vh;
+  }

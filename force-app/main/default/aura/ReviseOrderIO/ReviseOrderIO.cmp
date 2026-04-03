@@ -1,0 +1,86 @@
+<aura:component
+  implements="force:appHostable,force:hasRecordId,force:hasSObjectName,force:lightningQuickActionWithoutHeader"
+  access="global" controller="ReviseOrderIOController">
+  <aura:attribute name="IsDisable" type="Boolean" default="false" />
+  <aura:attribute name="targetObj" type="SObject" default="{}" />
+
+  <aura:attribute name="ioRecord" type="Object" />
+  <aura:attribute name="targetIOObj" type="Order__c" default="{sobjectType:'IO__c'}" />
+  <aura:attribute name="comments" type="String" />
+
+  <aura:registerEvent name="buttonClickEvent" type="c:ButtonClickEvent" />
+
+  <aura:if isTrue="{! v.sObjectName == 'IO__c'}">
+    <force:recordData aura:id="recordEditor" layoutType="FULL"
+      fields="['Cancel__c','MediaPlanDetail__c','MediaPlanDetail__r.IO__c', 'MediaPlanDetail__r.MediaPlan__c', 'MediaPlanDetail__r.MediaPlan__r.Estimate__c', 'MediaPlanDetail__r.MediaPlan__r.Estimate__c']"
+      recordId="{! v.recordId}" targetRecord="{! v.ioRecord}" targetFields="{! v.targetIOObj}"
+      recordUpdated="{! c.handleRecordUpdated}" mode="VIEW" />
+  </aura:if>
+  <aura:html tag="style">
+    .quick-actions-panel .slds-modal__content:has(.cReviseOrderIO) {
+    padding: 0;
+    }
+    .cuf-content:has(.cReviseOrderIO) {
+    padding:0 !important;
+    }
+    .cReviseOrderIO .slds-spinner_container{
+      position: absolute !important;
+    }
+
+    .forceChatterLightningComponent .bodyWrapper{
+      position: relative;
+    }
+  </aura:html>
+
+  <div>
+
+    <!-- IO -->
+    <aura:if isTrue="{! v.sObjectName == 'IO__c'}">
+      <header class="header">
+        <h1>Request to Revise</h1>
+      </header>
+
+      <div class="body">
+        <!-- <lightning:icon iconName='utility:change_record_type' alternativeText='change_record_type' variant='inverse' size='large' title='change_record_type'></lightning:icon> -->
+        <lightning:icon iconName='utility:change_record_type' alternativeText='change_record_type' size='large'
+          title='change_record_type'></lightning:icon>
+
+        <p>Would you like to revise this IO?</p>
+
+        <lightning:textarea value="{! v.comments}" label="Comments" maxlength="255" />
+      </div>
+
+      <footer class="footer">
+        <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{! c.close}" />
+        <lightning:button aura:Id="confirmedBtn" variant="brand" label="Revise" onclick="{! c.doRevise}" />
+      </footer>
+
+
+
+      <!-- Order -->
+      <aura:set attribute="else">
+        <header class="header">
+          <h1>Request to Revise</h1>
+        </header>
+        <div class="body">
+
+          <lightning:icon iconName='utility:change_record_type' alternativeText='change_record_type' size='large'
+            title='change_record_type'></lightning:icon>
+
+          <p>Are you sure request to revise this Order?</p>
+
+          <lightning:textarea value="{! v.comments}" label="Comments" maxlength="255" />
+        </div>
+        
+        <footer class="footer">
+          <lightning:button variant="neutral" label="Cancel" onclick="{!c.close}" />
+          <lightning:button variant="brand" label="Revise" onclick="{!c.doRevise}" />
+        </footer>
+
+      </aura:set>
+    </aura:if>
+
+    <lightning:spinner aura:id="mySpinner" variant="brand" class="slds-hide" />
+  </div>
+  
+</aura:component>

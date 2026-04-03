@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>By_users</fullName>
+    <columns>NAME</columns>
+    <columns>Status__c</columns>
+    <columns>AnswerBy__c</columns>
+    <columns>Subject__c</columns>
+    <columns>Answer__c</columns>
+    <columns>CREATED_DATE</columns>
+    <columns>LAST_UPDATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Q_A_created_by_user__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>By users</label>
+</ListView>

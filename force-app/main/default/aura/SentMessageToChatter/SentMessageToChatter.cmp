@@ -1,0 +1,38 @@
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global" controller="SentMessageTochatterController">
+    <aura:attribute name="campaignObj" type="Campaign__c" default="{'sobjectType': 'Campaign__c'}"/>
+    <aura:attribute name="campaignId" type="String" default=""/>
+    <aura:attribute name="campaignRType" type="String" default="Campaign"/>
+    <aura:attribute name="estimateId" type="String" default=""/>
+    <aura:attribute name="isOpenSentMessage" type="Boolean" default="false"/>
+    
+    <div aura:id="lookupField" class="slds-show">
+        <lightning:button label="Chatter" variant="neutral" onclick="{!c.setMessageDisplay}"/>
+    </div>
+
+    <c:PopUpPage id="sentMessage" isOpen="{!v.isOpenSentMessage}" title="Chatter">
+        <div class="contents">
+            <div>
+                <div class="to">TO</div>
+                <div class="lookup">
+                    <c:Lookup objectType="User"
+                            label="User"
+                            selectedRecordId="{!v.campaignObj.OwnerId}"
+                            selectedRecordTitle="{!v.campaignObj.Owner.Name}"
+                            selectedRecord="{!v.campaignObj.Owner}"
+                            readOnly="false"
+                            showFiveRecent="true" widthPX=""
+                            objectIconPath="standard:user"
+                            >
+                    </c:Lookup>
+                </div>
+                
+            </div>
+            <div class="textarea">
+                <lightning:textarea aura:id="chatterMessage" label="Message" name="chatterMessage" value="" class="textCls"/>
+            </div>
+        </div>
+        <div class="footer">
+            <lightning:button variant="brand" iconName="utility:chat" label="Send" onclick="{!c.doSentMessageToChatter}"/>
+        </div>
+    </c:PopUpPage>
+</aura:component>

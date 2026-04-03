@@ -1,0 +1,107 @@
+.THIS {
+}
+
+.THIS .wrap{
+  display: flex;
+  /* flex-direction: column; */
+  border: 1px solid #C9C9C9;
+  background-color: #fff;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  color: #181818;
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.10);
+}
+
+.THIS .container{
+  width: 50%;
+}
+
+.THIS .break{
+  width: 0.5rem;
+  border-right: 1px solid #c9c9c9;
+  border-left: 1px solid #c9c9c9;
+  background-color: #F8F9FA;
+}
+
+.THIS .header{
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #F3F3F3;
+  border-bottom: 1px solid #C9C9C9;
+}
+
+.THIS .header .header-title{
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.THIS .header .header-title .iconWrap{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.THIS .header .header-title h1{
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.THIS .header .buttonWrap{}
+.THIS .header .buttonWrap button{
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  border: 1px solid #747474;
+  background-color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+
+
+
+
+.THIS .header .buttonWrap .button .slds-icon_xx-small{
+  width: 0.75rem !important;
+  height: 0.75rem !important;
+}
+.THIS .header .buttonWrap button:hover .slds-icon{
+  fill: #354665 !important;
+}
+
+.THIS .body{
+  /* padding: 1.75rem 0; */
+  display: flex; 
+  flex-wrap: wrap; 
+}
+
+.THIS .body .field{
+  width: 50%;
+  padding: 0.75rem 0.25rem 0.75rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 3.9rem;
+  
+  border-top: 1px solid #F1F3F5;
+  border-bottom: 1px solid #F1F3F5;
+}
+.THIS .MediaPlan .body .field:last-of-type{
+  border-bottom: none;
+}
+.THIS .body .field:first-of-type{
+  border-top: none;
+}
+
+.THIS .body .field .title{
+  color: #6B6D7A;
+  font-weight: 600;
+}
+
+.THIS .body .field .data{
+  /* font-weight: 600; */
+}

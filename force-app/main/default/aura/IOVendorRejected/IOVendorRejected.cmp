@@ -1,0 +1,116 @@
+<!--
+  @description       : 
+  @author            : GeonSang.Park@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 10-04-2023
+  @last modified by  : GeonSang.Park@UserSettingsUnder.SFDoc
+-->
+<aura:component implements="force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global"
+  controller="IOFinishController">
+  <aura:attribute name="relatedIOList" type="List" default="[]" />
+  <aura:attribute name="ioGenerateId" type="String" default="" />
+  <aura:attribute name="targetObj" type="IO__c" default="{sobjectType:'IO__c'}" />
+  <aura:attribute name="start" type="Integer" default="0" />
+  <aura:attribute name="end" type="Integer" default="10" />
+
+  <force:recordData recordId="{!v.recordId}" layoutType="FULL" fields="IO_Generate__c" targetFields="{!v.targetObj}"
+    recordUpdated="{!c.handleRecordUpdated}" />
+
+  <aura:html tag="style">
+    .slds-p-around--medium{
+    padding: 0 !important;
+    height: fit-content !important;
+    max-height: none !important;
+    }
+    .forceChatterBasePublisher :not(.PHONE) .cuf-content{
+    padding: 0 !important;
+    }
+    .footer .slds-button{
+      font-size: 13px;
+    }
+
+  </aura:html>
+    <div class="wrapper">
+      <!-- Header -->
+      <div class="header">
+        <h1>Related IO List</h1>
+      </div>
+
+      <!-- Body -->
+      <!-- subject -->
+      <div class="body">
+        <div>해당 IO는 하위에 표기된 IO와 함께 발송되었습니다.</div>
+        <div>전체 거절 처리하시겠습니까?</div><br />
+        <div>IO의 Status가 다시 Draft로 전환됩니다.</div><br />
+        <div>Total : {! v.relatedIOList.length } </div>
+
+        <!-- IO List -->
+        <div style="overflow:auto;margin-top:0.2rem;">
+          <table data-name="ioListTable"
+            class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_striped slds-table_col-bordered">
+            <thead>
+              <tr class="slds-text-title_caps">
+                <th scope="col" rowspan="2">
+                  <div class="slds-truncate" title="No." style="text-transform:none; text-align:center;">
+                    No.
+                  </div>
+                </th>
+                <th scope="col" rowspan="2">
+                  <div class="slds-truncate" title="IO No." style="text-transform:none; text-align:center;">
+                    IO No.
+                  </div>
+                </th>
+                <th scope="col" rowspan="2">
+                  <div class="slds-truncate" title="IO Status" style="text-transform:none; text-align:center;">
+                    IO Status
+                  </div>
+                </th>
+                <th scope="col" rowspan="2">
+                  <div class="slds-truncate" title="IO Send Date" style="text-transform:none; text-align:center;">
+                    IO Send Date
+                  </div>
+                </th>
+                <th scope="col" rowspan="2">
+                  <div class="slds-truncate" title="Booking Month" style="text-transform:none; text-align:center;">
+                    Booking Month
+                  </div>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <aura:iteration var="relatedIOList" items="{!v.relatedIOList}" start="{!v.start}" end="{! v.relatedIOList.length}"
+                indexVar="index">
+                <tr>
+                  <td data-label="No.">
+                    <ui:outputText value="{!index + 1 }" />
+                  </td>
+                  <td data-label="IO No.">
+                    <ui:outputText value="{!relatedIOList.Name}" />
+                  </td>
+                  <td data-label="IO Status">
+                    <ui:outputText value="{!relatedIOList.Status__c}" />
+                  </td>
+                  <td data-label="IO Send Date">
+                    <ui:outputDate value="{!relatedIOList.SendDate__c}" format="yyyy-MM-dd" />
+                  </td>
+                  <td data-label="Booking Month">
+                    <ui:outputText value="{!relatedIOList.BookingMonth__c}" />
+                  </td>
+                </tr>
+              </aura:iteration>
+
+            </tbody>
+
+          </table>
+
+        </div>
+      </div>
+
+      <!-- footer -->
+      <div class="footer">
+        <lightning:button aura:Id="cancelBtn" variant="neutral" label="Cancel" onclick="{!c.close}" />
+        <lightning:button aura:Id="rejectedBtn" variant="destructive" label="Rejected" onclick="{!c.allRejected}" />
+      </div>
+    </div>
+</aura:component>
